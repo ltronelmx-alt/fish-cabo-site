@@ -29,7 +29,13 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
                alt="Exotic Fish Cabo angler fighting a jumping blue marlin off San José del Cabo">
         </picture>
         <!-- Obsolete decor removed: it contained the black rectangular panel and former lettering. -->
-        <img class="efd-glossy-wordmark" src="/media/efd/Glossy%20Exotic%20Sportfishing%20Logo.png" width="1909" height="824" alt="" loading="eager" decoding="async">
+        <!-- Performance (2026-11-29): the owner's glossy logo PNG (1.5 MB, kept unchanged as the fallback) is also served as
+             AVIF/WebP copies made from it at the sizes the hero actually shows (≈30 % of the width on desktop, ≈57 % on phones). -->
+        <picture>
+          <source type="image/avif" srcset="/media/efd/glossy-logo-480.avif 480w, /media/efd/glossy-logo-800.avif 800w, /media/efd/glossy-logo-1200.avif 1200w" sizes="(max-width: 860px) 57vw, 30vw">
+          <source type="image/webp" srcset="/media/efd/glossy-logo-480.webp 480w, /media/efd/glossy-logo-800.webp 800w, /media/efd/glossy-logo-1200.webp 1200w" sizes="(max-width: 860px) 57vw, 30vw">
+          <img class="efd-glossy-wordmark" src="/media/efd/Glossy%20Exotic%20Sportfishing%20Logo.png" width="1909" height="824" alt="" loading="eager" decoding="async">
+        </picture>
         <!-- Photo overlay roosterfish logo removed. Header/menu branding is unaffected. -->
       </div>
     </div>
@@ -68,35 +74,35 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
           <clipPath id="efd-c4"><polygon points="2990,20 3891,20 3627,740 2718,740"/></clipPath>
           <clipPath id="efd-c5"><polygon points="3891,20 4812,20 4676,740 3627,740"/></clipPath>
         </defs>
-        <image href="/media/efd/strip-2400.webp" width="4796" height="840" preserveAspectRatio="none"/>
+        <image data-href="/media/efd/strip-2400.webp" width="4796" height="840" preserveAspectRatio="none"/>
         <g clip-path="url(#efd-c1)">
-          <image href="/media/efd/marlin-photo.webp" x="-150" y="-58" width="1695" height="961" preserveAspectRatio="xMidYMid meet"/>
+          <image data-href="/media/efd/marlin-photo.webp" x="-150" y="-58" width="1695" height="961" preserveAspectRatio="xMidYMid meet"/>
           <polygon points="364,20 1255,20 991,740 100,740" fill="url(#efd-fade)"/>
         </g>
-        <image href="/media/efd/marlin-label.png" x="420" y="580" width="440" height="150" preserveAspectRatio="none"/>
+        <image data-href="/media/efd/marlin-label.png" x="420" y="580" width="440" height="150" preserveAspectRatio="none"/>
         <g clip-path="url(#efd-c2)">
-          <image href="/media/efd/tuna-photo.webp" x="958" y="-152" width="1308" height="894" preserveAspectRatio="xMidYMid meet"/>
+          <image data-href="/media/efd/tuna-photo.webp" x="958" y="-152" width="1308" height="894" preserveAspectRatio="xMidYMid meet"/>
           <polygon points="1255,20 2164,20 1891,740 991,740" fill="url(#efd-fade)"/>
         </g>
-        <image href="/media/efd/tuna-label.png" x="1340" y="580" width="320" height="150" preserveAspectRatio="none"/>
+        <image data-href="/media/efd/tuna-label.png" x="1340" y="580" width="320" height="150" preserveAspectRatio="none"/>
         <g clip-path="url(#efd-c3)">
-          <image href="/media/efd/dorado-photo.webp" x="1860" y="5" width="1170" height="780" preserveAspectRatio="xMidYMid meet"/>
+          <image data-href="/media/efd/dorado-photo.webp" x="1860" y="5" width="1170" height="780" preserveAspectRatio="xMidYMid meet"/>
           <polygon points="2164,20 2990,20 2718,740 1891,740" fill="url(#efd-fade)"/>
         </g>
-        <image href="/media/efd/dorado-label.png" x="2150" y="580" width="440" height="150" preserveAspectRatio="none"/>
+        <image data-href="/media/efd/dorado-label.png" x="2150" y="580" width="440" height="150" preserveAspectRatio="none"/>
         <g clip-path="url(#efd-c4)">
-          <image href="/media/efd/wahoo-photo.webp" x="2712" y="10" width="1183" height="780" preserveAspectRatio="xMidYMid meet"/>
+          <image data-href="/media/efd/wahoo-photo.webp" x="2712" y="10" width="1183" height="780" preserveAspectRatio="xMidYMid meet"/>
           <polygon points="2990,20 3891,20 3627,740 2718,740" fill="url(#efd-fade)"/>
         </g>
-        <image href="/media/efd/wahoo-label.png" x="3060" y="580" width="380" height="150" preserveAspectRatio="none"/>
+        <image data-href="/media/efd/wahoo-label.png" x="3060" y="580" width="380" height="150" preserveAspectRatio="none"/>
         <g clip-path="url(#efd-c5)">
-          <image href="/media/efd/rooster-photo.webp" x="3523" y="-126" width="1330" height="912" preserveAspectRatio="xMidYMid meet"/>
+          <image data-href="/media/efd/rooster-photo.webp" x="3523" y="-126" width="1330" height="912" preserveAspectRatio="xMidYMid meet"/>
           <polygon points="3891,20 4812,20 4676,740 3627,740" fill="url(#efd-fade)"/>
         </g>
-        <image href="/media/efd/rooster-label.png" x="3870" y="580" width="650" height="150" preserveAspectRatio="none"/>
+        <image data-href="/media/efd/rooster-label.png" x="3870" y="580" width="650" height="150" preserveAspectRatio="none"/>
         <g stroke="#05070b" stroke-width="26" stroke-linecap="square" aria-hidden="true"><line x1="1255" y1="14" x2="991" y2="746"/><line x1="2164" y1="14" x2="1891" y2="746"/><line x1="2990" y1="14" x2="2718" y2="746"/><line x1="3891" y1="14" x2="3627" y2="746"/></g>
         <g fill="none" stroke="#fb7704" stroke-width="20" pointer-events="none" aria-hidden="true"><polygon clip-path="url(#efd-c1)" points="364,20 1255,20 991,740 100,740"/><polygon clip-path="url(#efd-c2)" points="1255,20 2164,20 1891,740 991,740"/><polygon clip-path="url(#efd-c3)" points="2164,20 2990,20 2718,740 1891,740"/><polygon clip-path="url(#efd-c4)" points="2990,20 3891,20 3627,740 2718,740"/><polygon clip-path="url(#efd-c5)" points="3891,20 4812,20 4676,740 3627,740"/></g>
-        <image href="/media/efd/strip-strokes.png" width="4796" height="840" preserveAspectRatio="none" pointer-events="none" aria-hidden="true"/>
+        <image data-href="/media/efd/strip-strokes.png" width="4796" height="840" preserveAspectRatio="none" pointer-events="none" aria-hidden="true"/>
         <a class="efd-fish" href="/marlin-fishing-cabo" role="listitem" aria-label="Marlin fishing"><g clip-path="url(#efd-c1)"><polygon class="efd-shade" points="364,20 1255,20 991,740 100,740"/><rect class="efd-sheen" x="500" y="0" width="420" height="840" fill="url(#efd-sh)"/></g><polygon class="efd-edge" points="364,20 1255,20 991,740 100,740"/></a>
         <a class="efd-fish" href="/tuna-fishing-cabo" role="listitem" aria-label="Tuna fishing"><g clip-path="url(#efd-c2)"><polygon class="efd-shade" points="1255,20 2164,20 1891,740 991,740"/><rect class="efd-sheen" x="1400" y="0" width="420" height="840" fill="url(#efd-sh)"/></g><polygon class="efd-edge" points="1255,20 2164,20 1891,740 991,740"/></a>
         <a class="efd-fish" href="/dorado-fishing-cabo" role="listitem" aria-label="Dorado fishing"><g clip-path="url(#efd-c3)"><polygon class="efd-shade" points="2164,20 2990,20 2718,740 1891,740"/><rect class="efd-sheen" x="2230" y="0" width="420" height="840" fill="url(#efd-sh)"/></g><polygon class="efd-edge" points="2164,20 2990,20 2718,740 1891,740"/></a>
@@ -119,13 +125,13 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
                   <linearGradient id={`efd-kf${i}`} x1="0" y1="20" x2="0" y2="740" gradientUnits="userSpaceOnUse"><stop offset=".45" stop-color="#05070b" stop-opacity="0" /><stop offset=".97" stop-color="#05070b" stop-opacity=".85" /></linearGradient>
                 </defs>
                 <g clip-path={`url(#efd-k${i})`}>
-                  <image href="/media/efd/strip-2400.webp" width="4796" height="840" preserveAspectRatio="none" />
-                  <image href={f.photo} x={f.px} y={f.py} width={f.pw} height={f.ph} preserveAspectRatio="xMidYMid meet" />
+                  <image data-href="/media/efd/strip-2400.webp" width="4796" height="840" preserveAspectRatio="none" />
+                  <image data-href={f.photo} x={f.px} y={f.py} width={f.pw} height={f.ph} preserveAspectRatio="xMidYMid meet" />
                   <polygon points={f.pts} fill={`url(#efd-kf${i})`} />
-                  <image href="/media/efd/strip-strokes.png" width="4796" height="840" preserveAspectRatio="none" />
+                  <image data-href="/media/efd/strip-strokes.png" width="4796" height="840" preserveAspectRatio="none" />
                 </g>
-                <g clip-path={`url(#efd-kb${i})`}><image href="/media/efd/strip-2400.webp" width="4796" height="840" preserveAspectRatio="none" /><image href="/media/efd/strip-strokes.png" width="4796" height="840" preserveAspectRatio="none" /></g>
-                <image href={f.label} x={f.lx} y="580" width={f.lw} height="150" preserveAspectRatio="none" />
+                <g clip-path={`url(#efd-kb${i})`}><image data-href="/media/efd/strip-2400.webp" width="4796" height="840" preserveAspectRatio="none" /><image data-href="/media/efd/strip-strokes.png" width="4796" height="840" preserveAspectRatio="none" /></g>
+                <image data-href={f.label} x={f.lx} y="580" width={f.lw} height="150" preserveAspectRatio="none" />
                 <polygon class="efd-card-edge" points={f.pts} clip-path={`url(#efd-k${i})`} />
               </svg>
             </a>
@@ -158,6 +164,17 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
 </div>
 
 <script>
+  // Performance (2026-11-29): the species strip / carousel pictures (SVG <image>, ~1.5 MB of the owner's photos, files
+  // unchanged) are fetched right after the page has loaded — or as soon as the strip comes near the screen — so they no
+  // longer compete with the hero photo during the first paint.
+  {
+    const imgs = Array.from(document.querySelectorAll<SVGImageElement>('image[data-href]'));
+    let done = false;
+    const fill = () => { if (done) return; done = true; imgs.forEach((i) => i.setAttribute('href', i.getAttribute('data-href')!)); };
+    const zones = document.querySelectorAll('.efd-strip, .efd-car');
+    if ('IntersectionObserver' in window && zones.length) { const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io.disconnect(); fill(); } }, { rootMargin: '800px 0px' }); zones.forEach((z) => io.observe(z)); }
+    if (document.readyState === 'complete') setTimeout(fill, 50); else addEventListener('load', () => setTimeout(fill, 50), { once: true });
+  }
   // Species carousel (≤860px): manual only, endless in both directions (Marlin → … → Roosterfish → Marlin),
   // position indicator, prev/next buttons. The loop uses a copy of the five cards on each side that are made here in the
   // browser (not in the HTML): hidden from screen readers and from the keyboard, and never seen by search engines.
