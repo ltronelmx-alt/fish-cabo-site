@@ -1,6 +1,5 @@
 ---
-// HOME — content, headings, links, alt texts, meta and JSON-LD are the ORIGINAL ones (verbatim,
-// from src/data/original/home.json). This file only decides the layout/design.
+// Homepage layout uses the original content blocks and the current public boat catalogue.
 import Base from '../layouts/Base.astro';
 import HomeHeroDesign from '../components/HomeHeroDesign.astro';
 import Rich from '../components/Rich.astro';
@@ -8,6 +7,8 @@ import OImg from '../components/OImg.astro';
 import OBtn from '../components/OBtn.astro';
 import LatestLog from '../components/LatestLog.astro';
 import Reviews from '../components/Reviews.astro';
+import catalogue from '../data/boats.json';
+import { BOOKING_OPEN, bookHref } from '../lib/launch';
 import { PAGES, byH2 } from '../lib/original';
 
 const P = PAGES.home;
@@ -26,8 +27,29 @@ const c4 = byH2(txt(s4)[0].html!); // areas · different · fish
     <link rel="preload" href="/fonts/efd/montserrat-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin />
   </Fragment>
 
-  <!-- Top of the page: owner-approved design (2026-11-15). Replaces the former photo hero; H1 text unchanged. -->
+  <!-- Top of the page: owner-approved design (2026-11-15). -->
   <HomeHeroDesign />
+
+  <section id="compare-charters" class="section bg-sand" aria-labelledby="compare-charters-title">
+    <div class="container">
+      <h2 id="compare-charters-title">Compare Private Fishing Charters</h2>
+      <p>Every trip departs from Puerto Los Cabos Marina. Pick a boat for your group, then choose a 6- or 8-hour trip and check the price for your date.</p>
+      <table class="charter-comparison" aria-labelledby="compare-charters-title">
+        <thead><tr><th scope="col">Boat</th><th scope="col">Guests</th><th scope="col">Trip length</th>{BOOKING_OPEN && <th scope="col">Price</th>}</tr></thead>
+        <tbody>
+          {catalogue.boats.map((boat) => (
+            <tr>
+              <th scope="row"><a href={boat.url}>{boat.name}</a></th>
+              <td>Up to {boat.capacity}</td>
+              <td>{boat.number === 1 ? '6 hours' : '6 or 8 hours'}</td>
+              {BOOKING_OPEN && <td><a href={bookHref(`/book-now?boat=${boat.id}`)} aria-label={`Check price for ${boat.name}`}>Check price</a></td>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>See <a href="/fishing-charters">what’s included on a private fishing charter</a> or <a href="/fishing-reports">read the latest local fishing reports</a>.</p>
+    </div>
+  </section>
 
   <!-- Section 1 (one original text block, shown as 4 bands) -->
   <section class="section bg-white"><div class="container"><Rich html={c1[0]} class="reveal intro" /></div></section>
@@ -78,6 +100,13 @@ const c4 = byH2(txt(s4)[0].html!); // areas · different · fish
     </div>
   </section>
 </Base>
+
+<style>
+  .charter-comparison { width: 100%; border-collapse: collapse; margin-block: 24px; }
+  .charter-comparison :is(th, td) { padding: 10px clamp(4px, 2vw, 20px); border-bottom: 1px solid var(--line); text-align: left; }
+  .charter-comparison a { text-decoration: underline; }
+  @media (max-width: 560px) { .charter-comparison { font-size: 0.875rem; } }
+</style>
 
 <style is:global>
   .hero-text h1 { margin-bottom: 0.4em; }
