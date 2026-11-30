@@ -25,7 +25,7 @@ const bt = b1.filter((b) => b.kind === 'button');
       {s1.blocks.slice().sort((x, y) => (x as any).dom - (y as any).dom).map((bl) => {
         const k = (bl as any).dom;
         const cls = ['main', 'amber', 'grounds', 'gh2', 'img1', 'img2', 'btnA', 'btnB'][k];
-        return bl.kind === 'text' ? (k === 0 ? <Fragment><Rich html={bl.html!} class={`${cls} reveal`} /><div class="main-cta"><OBtn block={{ href: '/book-now', text: 'Book Now' }} primary track="charters_book_now" /></div></Fragment> : <Rich html={bl.html!} class={`${cls} reveal`} />)
+        return bl.kind === 'text' ? (k === 0 ? <Fragment><Rich html={bl.html!} class={`${cls} reveal`} /><div class="main-cta"><p><a href="/#compare-charters">Compare our San José del Cabo charter boats</a> by group size and trip length.</p><OBtn block={{ href: '/book-now', text: 'Book Now' }} primary track="charters_book_now" /></div></Fragment> : <Rich html={bl.html!} class={`${cls} reveal`} />)
           : bl.kind === 'img' ? <OImg block={bl} class={`${cls} ratio-3x2 reveal`} sizes="(min-width: 900px) 46vw, 92vw" />
           : <div class={cls}><OBtn block={bl} /></div>;
       })}

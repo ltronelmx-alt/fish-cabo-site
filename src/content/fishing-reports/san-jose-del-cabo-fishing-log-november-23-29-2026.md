@@ -66,4 +66,4 @@ For yellowfin, recent reports from both banks and the afternoon wind forecast ca
 
 ## Plan Your Private Fishing Charter
 
-Explore [private fishing charters in San Jose del Cabo](/fishing-charters) or [contact Exotic Fish Cabo](/contact) to discuss your preferred target and the latest wind and bait conditions.
+Compare [private charter boats departing from Puerto Los Cabos](/#compare-charters), see [what the trips include](/fishing-charters), or [contact Exotic Fish Cabo](/contact) to discuss your preferred target and the latest wind and bait conditions.
