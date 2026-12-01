@@ -5,7 +5,7 @@ description: "San Jose del Cabo fishing conditions for November 9–15, 2026, in
 date: 2026-11-22
 category: "San Jose del Cabo Fishing Log"
 tags: ["San Jose del Cabo fishing", "yellowfin tuna", "Gordo Banks", "November 2026"]
-author: "EXOTIC FISH-CABO"
+author: "Exotic Fish Cabo"
 image: {"src": "1792370269004-2IYWHB1TV9VQO3C9V0RP/Weekly+Fishing+Log+Data+Banner.webp", "alt": "San Jose del Cabo weekly fishing log banner"}
 thumbnail: {"src": "1792368523318-BWMJG78P4VUPDDURU2LP/Weekly+Fishing+Log+Data+Banner.webp", "alt": "San Jose del Cabo weekly fishing log thumbnail"}
 excerpt: "Outer Gordo held the week's larger yellowfin, while Inner Gordo produced weekend billfish hookups and water temperatures eased into the low 80s."

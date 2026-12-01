@@ -1,11 +1,11 @@
 ---
 title: "San Jose del Cabo Fishing Log — November 2–8, 2026"
-seoTitle: "November 2–8 Fishing Log | Fishing Charters San Jose del Cabo"
+seoTitle: "November 2–8 Fishing Log | San José del Cabo"
 description: "November 2–8, 2026 fishing log: yellowfin tuna at Gordo Banks, changing wahoo activity, water temperatures and conditions near San Jose del Cabo."
 date: 2026-11-10
 category: "San Jose del Cabo Fishing Log"
 tags: ["San Jose del Cabo fishing", "yellowfin tuna", "wahoo fishing", "Gordo Banks", "November 2026"]
-author: "EXOTIC FISH-CABO"
+author: "Exotic Fish Cabo"
 image: {"src": "1792370269004-2IYWHB1TV9VQO3C9V0RP/Weekly+Fishing+Log+Data+Banner.webp", "alt": "San Jose del Cabo weekly fishing log banner for November 2–8, 2026"}
 thumbnail: {"src": "1792368523318-BWMJG78P4VUPDDURU2LP/Weekly+Fishing+Log+Data+Banner.webp", "alt": "November 2–8 San Jose del Cabo fishing log thumbnail"}
 excerpt: "Large yellowfin tuna at Outer Gordo contrasted with a wahoo bite that faded after an active Monday, while shifting winds and current shaped fishing choices."

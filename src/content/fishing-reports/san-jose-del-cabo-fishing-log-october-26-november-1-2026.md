@@ -1,12 +1,12 @@
 ---
 title: "San Jose del Cabo Fishing Log – October 26 to November 1, 2026"
-seoTitle: "San Jose del Cabo Fishing Report Nov 1, 2026 | Exotic Fish Cabo"
+seoTitle: "Fishing Log Oct 26–Nov 1, 2026 | San José del Cabo"
 description: "San Jose del Cabo fishing report for Nov 1, 2026. Discover big yellowfin tuna, improving wahoo fishing, ocean conditions and the latest fishing outlook."
 date: 2026-11-01
 updated: 2026-11-04
 category: "San Jose del Cabo Fishing Log"
 tags: ["yellowfin tuna fishing", "Wahoo fishing", "Tuna Fishing", "bottom fishing", "snapper fishing", "Grouper fishing"]
-author: "EXOTIC FISH-CABO"
+author: "Exotic Fish Cabo"
 image: {"src": "1792370269004-2IYWHB1TV9VQO3C9V0RP/Weekly+Fishing+Log+Data+Banner.webp", "alt": "San Jose del Cabo weekly fishing log banner – Exotic Fish Cabo"}
 thumbnail: {"src": "1792368523318-BWMJG78P4VUPDDURU2LP/Weekly+Fishing+Log+Data+Banner.webp", "alt": "San Jose del Cabo weekly fishing log banner – Exotic Fish Cabo"}
 excerpt: "Big yellowfin tuna and improving wahoo activity highlighted the final week of October around San Jose del Cabo. Discover the latest fishing conditions, offshore action, and early November outlook."

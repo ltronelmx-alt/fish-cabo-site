@@ -6,7 +6,7 @@ date: 2026-11-04
 updated: 2026-11-04
 category: "Fishing Report"
 tags: ["Wahoo fishing"]
-author: "EXOTIC FISH-CABO"
+author: "Exotic Fish Cabo"
 image: {"src": "cms/monster-wahoo-fishing-san-jose-del-cabo-alan.webp", "alt": "Alan holding his personal-best monster wahoo caught during a fishing trip with Exotic Fish Cabo in San Jose del Cabo, Mexico."}
 thumbnail: {"src": "cms/monster-wahoo-fishing-san-jose-del-cabo-alan.webp", "alt": "Alan holding his personal-best monster wahoo caught during a fishing trip with Exotic Fish Cabo in San Jose del Cabo, Mexico."}
 imageTitle: "Alan's Monster Wahoo Catch – Exotic Fish Cabo"

@@ -1,6 +1,6 @@
 ---
 title: "San Jose del Cabo Monthly Fishing Log — October 2026 Recap"
-seoTitle: "October 2026 Fishing Log | Fishing Charters San Jose del Cabo"
+seoTitle: "October 2026 Fishing Log Recap | San José del Cabo"
 description: "October 2026 fishing recap: tuna, wahoo, bottom fish and changing ocean conditions for anglers exploring Fishing Charters San Jose del Cabo."
 date: 2026-10-31
 category: "Fishing Report"
@@ -10,7 +10,7 @@ tags:
   - "yellowfin tuna"
   - "wahoo"
   - "bottom fishing"
-author: "EXOTIC FISH-CABO"
+author: "Exotic Fish Cabo"
 excerpt: "October brought a storm-disrupted start, changing tuna grounds, limited live bait and the first more regular wahoo reports along the San Jose del Cabo coast."
 image: {"src": "1792370269004-2IYWHB1TV9VQO3C9V0RP/Weekly+Fishing+Log+Data+Banner.webp", "alt": "San Jose del Cabo monthly fishing log banner – Exotic Fish Cabo"}
 thumbnail: {"src": "1792368523318-BWMJG78P4VUPDDURU2LP/Weekly+Fishing+Log+Data+Banner.webp", "alt": "San Jose del Cabo monthly fishing log banner – Exotic Fish Cabo"}

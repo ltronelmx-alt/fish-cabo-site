@@ -73,6 +73,7 @@ export const FOOTER_NAV = [
     links: [
       ['Fishing Charters', '/fishing-charters'],
       ['Fishing Boats', '/fishing-boats'],
+      ['Fishing Charter Cost', '/fishing-charter-cost-san-jose-del-cabo'],
       ['Family Fishing Charters', '/family-fishing-charters-san-jose-del-cabo'],
       ['Cabo San Lucas Charters', '/cabo-san-lucas-fishing-charters'],
       // F8 — these two indexed pages had no internal link (orphans; reachable only via the sitemap)

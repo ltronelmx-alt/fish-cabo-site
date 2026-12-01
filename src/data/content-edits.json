@@ -1883,6 +1883,54 @@
    "_note": "Audit 2026-12-01 agent 02 (GEO): GEO-007 direct answer for guests staying in Cabo San Lucas + link to the comparison page.",
    "find": "<p>Please plan your transportation to the departure marina before your scheduled fishing trip.</p>",
    "replace": "<p>Please plan your transportation to the departure marina before your scheduled fishing trip.</p><p>San José del Cabo is about 30 km (19 miles) from Cabo San Lucas, around half an hour by road, and our trips normally depart at 6:30 AM. Compare both towns in <a href=\"/san-jose-del-cabo-vs-cabo-san-lucas-fishing\">San José del Cabo vs Cabo San Lucas for Sportfishing</a>.</p>"
+  },
+  {
+   "page": "cabo-san-lucas-fishing-charters",
+   "find": "<h4>Why Choose a Fishing Charter from San José del Cabo?</h4>",
+   "replace": "<h3>Why Choose a Fishing Charter from San José del Cabo?</h3>",
+   "note": "2026-12-01 audit 360 (coordinator, from agent 01 integration request): SEO-003 heading skip H2→H4"
+  },
+  {
+   "page": "cabo-san-lucas-fishing-charters",
+   "find": "<h4>6-Hour Private Fishing Charter</h4>",
+   "replace": "<h3>6-Hour Private Fishing Charter</h3>",
+   "note": "2026-12-01 audit 360 (coordinator, from agent 01 integration request): SEO-003 heading skip H2→H4"
+  },
+  {
+   "page": "cabo-san-lucas-fishing-charters",
+   "find": "<h4>8-Hour Offshore Fishing Charter</h4>",
+   "replace": "<h3>8-Hour Offshore Fishing Charter</h3>",
+   "note": "2026-12-01 audit 360 (coordinator, from agent 01 integration request): SEO-003 heading skip H2→H4"
+  },
+  {
+   "page": "cabo-san-lucas-fishing-charters",
+   "find": "<h4>What Fish Can You Catch in Los Cabos?</h4>",
+   "replace": "<h3>What Fish Can You Catch in Los Cabos?</h3>",
+   "note": "2026-12-01 audit 360 (coordinator, from agent 01 integration request): SEO-003 heading skip H2→H4"
+  },
+  {
+   "page": "cabo-san-lucas-fishing-charters",
+   "find": "<h4>Staying in Cabo San Lucas? Here's Where Your Fishing Trip Starts</h4>",
+   "replace": "<h3>Staying in Cabo San Lucas? Here's Where Your Fishing Trip Starts</h3>",
+   "note": "2026-12-01 audit 360 (coordinator, from agent 01 integration request): SEO-003 heading skip H2→H4"
+  },
+  {
+   "page": "cabo-san-lucas-fishing-charters",
+   "find": "<h4>Book Your Cabo Fishing Adventure</h4>",
+   "replace": "<h3>Book Your Cabo Fishing Adventure</h3>",
+   "note": "2026-12-01 audit 360 (coordinator, from agent 01 integration request): SEO-003 heading skip H2→H4"
+  },
+  {
+   "page": "cabo-san-lucas-fishing-charters",
+   "find": "<p><strong>Explore Our Private Fishing Charters</strong> to view trip options, pricing, and booking information.</p>",
+   "replace": "<p><strong><a href=\"/fishing-charters\">Explore Our Private Fishing Charters</a></strong> to view trip options, pricing, and booking information, or see <a href=\"/fishing-charter-cost-san-jose-del-cabo\">how much a fishing charter costs</a>.</p><p>Ready to fish San José del Cabo? Check real-time availability and get your exact price online.</p><p><a href=\"/book-now\">CHECK DATES &amp; PRICE</a></p>",
+   "note": "2026-12-01 audit 360 (coordinator, from agent 01 integration request): CRO-008 booking CTA in content + SEO-002 link"
+  },
+  {
+   "page": "cabo-fishing-faq",
+   "find": "<p>We aim to provide transparent pricing, reliable service, and a personalized fishing experience.</p>",
+   "replace": "<p>We aim to provide transparent pricing, reliable service, and a personalized fishing experience. See <a href=\"/fishing-charter-cost-san-jose-del-cabo\">how much a fishing charter costs in San José del Cabo</a>.</p>",
+   "note": "2026-12-01 audit 360 (coordinator, from agent 01 integration request): SEO-002 internal link"
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"

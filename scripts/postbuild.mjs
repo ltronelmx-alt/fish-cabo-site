@@ -1,7 +1,7 @@
 // Runs after `astro build`. Writes _headers, robots.txt and sitemap.xml.
 // Staging (default): everything is noindex and robots.txt blocks all crawlers.
 // Production: only when PUBLIC_SITE_ENV=production is set explicitly.
-import { readdirSync, statSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { readdirSync, statSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const DIST = 'dist';
@@ -103,6 +103,9 @@ try {
     extra.push(`<url><loc>${SITE}${path}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}</url>`);
   }
 } catch {}
+// New pages (audit 2026-12-01, agent 02 GEO): About + San José del Cabo vs Cabo San Lucas. lastmod = date the content was written.
+for (const [p, d] of [['/about-exotic-fish-cabo', '2026-12-01'], ['/san-jose-del-cabo-vs-cabo-san-lucas-fishing', '2026-12-01']])
+  if (existsSync(join(DIST, p.slice(1) + '.html')) && !known.has(p)) extra.push(`<url><loc>${SITE}${p}</loc><lastmod>${d}</lastmod></url>`);
 // Booking page (new URL, indexable). Its private sub-pages (/book-now/confirmation, /book-now/canceled) are noindex.
 try { readFileSync(join(DIST, 'book-now.html')); if (!known.has('/book-now')) extra.push(`<url><loc>${SITE}/book-now</loc></url>`); } catch {}
 // F7 — /cabo-fishing is a duplicate of the homepage and canonicalises to "/": list the canonical homepage URL instead

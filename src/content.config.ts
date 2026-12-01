@@ -14,7 +14,7 @@ const reports = defineCollection({
     date: z.coerce.date(),
     category: z.string().default('Fishing Report'),
     tags: z.array(z.string()).default([]),
-    author: z.string().default('EXOTIC FISH-CABO'),
+    author: z.string().default('Exotic Fish Cabo'),
     image: z.object({ src: z.string(), alt: z.string().default('') }).nullable().optional(),
     thumbnail: z.object({ src: z.string(), alt: z.string().default('') }).nullable().optional(),
     thumbnailSource: z.string().optional(),

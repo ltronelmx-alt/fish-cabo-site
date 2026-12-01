@@ -1,11 +1,11 @@
 ---
 title: "San Jose del Cabo Fishing Log — November 16–22, 2026"
-seoTitle: "November 16–22 Fishing Log | Fishing Charters San Jose del Cabo"
+seoTitle: "November 16–22 Fishing Log | San José del Cabo"
 description: "San Jose del Cabo fishing log for November 16–22, 2026. Steadier yellowfin at both Gordo Banks, improved wahoo near Punta Gorda and 83°F water."
 date: 2026-11-23
 category: "San Jose del Cabo Fishing Log"
 tags: ["San Jose del Cabo fishing", "yellowfin tuna", "wahoo fishing", "Gordo Banks", "November 2026"]
-author: "EXOTIC FISH-CABO"
+author: "Exotic Fish Cabo"
 image: {"src": "1792370269004-2IYWHB1TV9VQO3C9V0RP/Weekly+Fishing+Log+Data+Banner.webp", "alt": "San Jose del Cabo weekly fishing log banner for November 16–22, 2026"}
 thumbnail: {"src": "1792368523318-BWMJG78P4VUPDDURU2LP/Weekly+Fishing+Log+Data+Banner.webp", "alt": "November 16–22 San Jose del Cabo fishing log thumbnail"}
 excerpt: "Yellowfin action became more consistent at both Gordo Banks while Punta Gorda and Inner Gordo produced the week's strongest wahoo reports."
