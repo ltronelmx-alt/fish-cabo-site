@@ -58,4 +58,4 @@ For anglers prioritizing yellowfin size, Outer Gordo had the strongest evidence 
 
 Explore [private fishing charters in San Jose del Cabo](/fishing-charters) or [contact Exotic Fish Cabo](/contact) to discuss current bait availability, fishing grounds and target species for your trip.
 
-*This regional log draws on the [November 15 Gordo Banks fishing report](https://gordobanks.com/slow-tuna-bite-opportunities-for-big-ones/). Fishing results vary by trip.*
+*Regional observations are not verified Exotic Fish Cabo catches. Fishing results vary by trip.*
