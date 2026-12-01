@@ -1,0 +1,87 @@
+---
+// SAN JOSÉ DEL CABO vs CABO SAN LUCAS (new page, audit 2026-12-01 GEO-007): a direct, factual answer.
+// Facts: site's own published distances (Gordo Banks 10 mi / under an hour, Iman Bank 13–15 mi / about an hour — grounds pages),
+// neutral geography checked 2026-12-01 (Los Cabos Corridor ≈30 km / 19 mi; ≈half-hour drive between the towns; the airport is
+// closer to San José del Cabo: 13 km vs 48 km). No catch-rate comparison (not verifiable), no competitor, no exact price.
+import Base from '../layouts/Base.astro';
+import OriginalPage from '../components/OriginalPage.astro';
+import type { Page } from '../lib/original';
+import { SITE } from '../data/site';
+import { graph, webPageLd, breadcrumbLd } from '../lib/geo-ld';
+import { media } from '../lib/media';
+
+const path = '/san-jose-del-cabo-vs-cabo-san-lucas-fishing';
+const title = 'San José del Cabo vs Cabo San Lucas for Sportfishing';
+const description =
+  'San José del Cabo or Cabo San Lucas for a fishing charter? Distances, travel time and the fishing grounds reached from Puerto Los Cabos Marina, in plain facts.';
+const HERO = '2049b5ed-5bed-4640-821f-53b0bdd40f4b/freeman+cruise2.webp';
+const og = `${SITE.url}${media(HERO)!.at(1500)}`;
+const reviewed = '2026-12-01';
+
+const body = `<h2>The Short Answer</h2>
+<p><strong>Both towns are good bases for sportfishing in Los Cabos. Choose by where you are staying and where you want to fish: boats leaving Puerto Los Cabos Marina in San José del Cabo are about 10 miles, or under an hour, from Gordo Banks. Cabo San Lucas is about 30 km (19 miles) to the west, at the tip of the peninsula.</strong></p>
+<p>Exotic Fish Cabo departs only from Puerto Los Cabos Marina in San José del Cabo. We do not depart from Cabo San Lucas Marina, but guests staying in Cabo San Lucas are welcome.</p>
+<h3>Key Facts at a Glance</h3>
+<h4>Distance between the two towns</h4>
+<p>About 30 km (19 miles) along the coastal highway known as the Los Cabos Corridor. The drive takes around half an hour, depending on traffic and where you are staying.</p>
+<h4>Gordo Banks from Puerto Los Cabos</h4>
+<p>About 10 miles from Puerto Los Cabos Marina, reachable in under an hour. Gordo Banks lie off San José del Cabo, so they are a longer run from Cabo San Lucas. See our <a href="/gordo-banks-fishing">Gordo Banks Fishing Guide</a>.</p>
+<h4>Iman Bank from Puerto Los Cabos</h4>
+<p>About 13–15 miles from the marina, often around an hour of travel depending on sea conditions and route. See <a href="/iman-bank-fishing-san-jose-del-cabo">Iman Bank Fishing</a>.</p>
+<h4>Airport</h4>
+<p>San José del Cabo is the town closest to Los Cabos International Airport (SJD), about 13 km away. Cabo San Lucas is about 48 km from the airport.</p>
+<h4>Departure time</h4>
+<p>Our trips normally depart at 6:30 AM from Puerto Los Cabos Marina. Guests coming from Cabo San Lucas should plan their transportation to arrive on time.</p>
+<h4>Trip length</h4>
+<p>Private 6-hour or 8-hour charters. The duration includes travel time to and from the fishing grounds.</p>
+<h3>Which One Should You Choose?</h3>
+<h4>Choose San José del Cabo if…</h4>
+<ul><li><p>You are staying in San José del Cabo, Puerto Los Cabos or near the airport.</p></li><li><p>You want to fish the banks off San José del Cabo, such as Gordo Banks and Iman Bank, with a shorter run from the marina.</p></li></ul>
+<h4>Staying in Cabo San Lucas?</h4>
+<ul><li><p>You can still book a private charter with us: allow about half an hour by road to Puerto Los Cabos Marina, and arrive before the 6:30 AM departure.</p></li><li><p>Transportation is not included, so please arrange it before your trip.</p></li><li><p>Read more on our <a href="/cabo-san-lucas-fishing-charters">Cabo San Lucas Fishing Charters</a> page.</p></li></ul>
+<h3>What We Do Not Claim</h3>
+<p>We do not compare catch rates between San José del Cabo and Cabo San Lucas. Fishing results depend on the season, water temperature, bait and weather, and no particular species or catch can be guaranteed. For seasonal patterns, see our <a href="/fishing-calendar">Fishing Calendar</a> and our latest <a href="/fishing-reports">Fishing Reports</a>.</p>
+<h3>Plan Your Trip</h3>
+<p>Questions about booking, what is included or bad weather? Read our <a href="/cabo-fishing-faq">Fishing FAQ</a> or <a href="/about-exotic-fish-cabo">About Exotic Fish Cabo</a>. Private 6-hour charters from $350 and 8-hour charters from $600; your exact price is shown on our <a href="/book-now">Book Now</a> page.</p>
+<p><em>Last reviewed: <time datetime="${reviewed}">December 1, 2026</time>.</em></p>`;
+
+const page: Page = {
+  lang: 'en-US',
+  head: [],
+  bodyLd: [],
+  sections: [
+    { theme: 'dark', bg: { path: HERO, alt: 'Private center console fishing boat running offshore near San José del Cabo' }, blocks: [{ kind: 'text', html: `<h1>${title}</h1>`, ga: [] }] },
+    {
+      theme: 'white',
+      bg: null,
+      blocks: [
+        { kind: 'text', html: body, ga: [] },
+        { kind: 'button', href: SITE.bookUrl, text: 'Book Now', ga: [] },
+        { kind: 'button', href: '/fishing-boats', text: 'Explore Our Fishing Boats', ga: [] },
+      ],
+    },
+  ],
+};
+
+const ld = graph(
+  webPageLd({ path, name: title, description, image: HERO, extra: { dateModified: reviewed } }),
+  breadcrumbLd(path, 'San José del Cabo vs Cabo San Lucas'),
+);
+---
+<Base title={title} description={description}>
+  <Fragment slot="head">
+    <link rel="canonical" href={`${SITE.url}${path}`} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={`${SITE.url}${path}`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og} />
+    <script type="application/ld+json" set:html={ld} />
+  </Fragment>
+  <OriginalPage page={page} slug="san-jose-del-cabo-vs-cabo-san-lucas-fishing" />
+</Base>
