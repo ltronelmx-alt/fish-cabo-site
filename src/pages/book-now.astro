@@ -540,9 +540,32 @@ const wa = SITE.whatsapp.replace(/\D/g, '');
 
   function details(scroll = true) { show('s-details', true); save(); if (scroll) goTo('s-details'); }
 
+  // a11y 2026-12-01 (UX-005): a clear message under each contact field that needs attention (aria-invalid + aria-describedby).
+  // Presentation only: the same browser checks (required, email) decide, exactly as before.
+  type Fld = HTMLInputElement | HTMLSelectElement;
+  const NEED: Record<string, string> = { fname: 'Please enter your first name.', lname: 'Please enter your last name.', email: 'Please enter your email address.', phone: 'Please enter your phone number.', people: 'Please choose how many people will be aboard.' };
+  const fldName = (el: Fld) => [...(el.closest('label')?.childNodes || [])].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').replace(/\*/g, '').trim() || el.name;
+  const clearErr = (el: Fld) => { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); document.getElementById('bkerr-' + el.name)?.remove(); };
+  const markErr = (el: Fld) => {
+    clearErr(el);
+    const t = document.createElement('span'); t.className = 'bk-err'; t.id = 'bkerr-' + el.name; t.setAttribute('aria-hidden', 'true');
+    t.textContent = el.validity.typeMismatch && el.type === 'email' ? 'Please enter a valid email address, for example name@example.com.' : (NEED[el.name] || `Please fill in “${fldName(el)}”.`);
+    el.after(t); el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', t.id);
+  };
+  const showErrs = (names: string[]) => {
+    const all = names.map((n) => f.elements.namedItem(n) as Fld | null).filter((el): el is Fld => !!el && 'validity' in el);
+    const bad = all.filter((el) => { if (el.checkValidity()) { clearErr(el); return false; } markErr(el); return true; });
+    if (!bad.length) return '';
+    bad[0].focus();
+    const list = bad.map(fldName).join(', '), s = bad.length > 1 ? 's' : '';
+    return bad.some((el) => el.validity.valueMissing) ? `Please complete the required field${s} highlighted above: ${list}.` : `Please check the highlighted field${s}: ${list}.`;
+  };
+  ['input', 'change'].forEach((ev) => f.addEventListener(ev, (e) => { const el = e.target as Fld; if (el.getAttribute?.('aria-invalid') === 'true' && el.checkValidity()) clearErr(el); }));
+
   async function toPay(scroll = true) {
     const need = ['fname', 'lname', 'email', 'phone', 'people'];
-    for (const n of need) { const el = f.elements.namedItem(n) as HTMLInputElement; if (!el.checkValidity()) { if (scroll) { el.reportValidity(); $('#dmsg').textContent = 'Please complete all required fields.'; } return; } }
+    for (const n of need) { const el = f.elements.namedItem(n) as HTMLInputElement; if (!el.checkValidity()) { if (scroll) { $('#dmsg').textContent = showErrs(need) || 'Please complete all required fields.'; } return; } }
+    need.forEach((n) => clearErr(f.elements.namedItem(n) as Fld));
     if (!quote) return;
     $('#dmsg').textContent = ''; show('dalts', false);
     // availability is checked again right before the payment step
@@ -610,7 +633,7 @@ const wa = SITE.whatsapp.replace(/\D/g, '');
     if (!quote || !sum) { msg.textContent = 'Please check your price first.'; return; }
     if (val('payment') !== 'stripe' && val('payment') !== 'wise' && val('payment') !== 'paypal') { msg.textContent = 'Please choose a payment method.'; return; }
     if (val('payment') === 'paypal' && !paypalOn) { show('paypal-note', true); msg.textContent = 'PayPal checkout is not yet available. Please choose Card via Stripe or Wise — your booking details are kept.'; return; }
-    if (!f.checkValidity()) { f.reportValidity(); msg.textContent = 'Please complete all required fields.'; return; }
+    if (!f.checkValidity()) { const t = showErrs(['fname', 'lname', 'email', 'phone', 'people']); if (!t) f.reportValidity(); msg.textContent = t || 'Please complete all required fields.'; return; }
     const btn = $('.bk-go') as HTMLButtonElement; btn.disabled = true; msg.textContent = 'Reserving your date…'; show('palts', false);
     try {
       // an earlier card checkout from this tab that was not completed is closed first (its date is released),
@@ -646,11 +669,21 @@ const wa = SITE.whatsapp.replace(/\D/g, '');
   init();
 </script>
 <style is:global>
-  .bk-top { padding-block: clamp(110px, 12vw, 160px) clamp(32px, 4vw, 56px); }
+  /* UX-001 (2026-12-01): step 1 visible on arrival — same texts, tighter spacing under the fixed header; on wide screens the
+     four booking facts sit beside the title (the space on the right was empty) instead of below it. */
+  .bk-top { padding-block: calc(74px + 18px) 22px; }
+  @media (min-width: 861px) { .bk-top { padding-block: calc(max(64px, 266 * 100vw / 4796) + clamp(24px, 3vw, 44px)) clamp(24px, 2.5vw, 36px); } }
+  @media (min-width: 1024px) {
+    .bk-top .container { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: clamp(32px, 4vw, 72px); align-items: start; }
+    .bk-h1, .bk-lead { grid-column: 1; }
+    .bk-facts { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  }
+  @media (max-width: 559px) { .bk-facts { font-size: 14.5px; line-height: 1.5; gap: 5px; } .bk-lead { margin-bottom: 14px; } }
   .bk-h1 { font-family: var(--font-head); font-size: clamp(30px, 4vw, 54px); line-height: 1.05; margin: 0 0 16px; max-width: 18ch; }
   .bk-lead { font-size: var(--fs-lead); max-width: 60ch; margin: 0 0 20px; }
   .bk-facts { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; font-size: var(--fs-p); }
-  .bk-sec { padding-top: clamp(32px, 4vw, 56px); }
+  .bk-sec { padding-top: 22px; }
+  @media (min-width: 861px) { .bk-sec { padding-top: clamp(24px, 2.5vw, 36px); } }
   .bk { display: grid; gap: clamp(28px, 3vw, 44px); max-width: 980px; margin-inline: auto; }
   .bk-step h2 { font-family: var(--font-head); font-size: clamp(20px, 2vw, 28px); margin: 0 0 16px; display: flex; gap: 12px; align-items: center; }
   .bk-step h2 span { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--orange); color: #fff; font-size: 16px; flex: none; }
@@ -686,7 +719,7 @@ const wa = SITE.whatsapp.replace(/\D/g, '');
   .bk-grid .dow { text-align: center; font-size: 12px; color: var(--muted); font-weight: 700; }
   .bk-grid .day { min-height: 44px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--white); font: inherit; font-weight: 700; cursor: pointer; }
   .bk-grid .day.s-available { border-color: #9ad5a8; background: #f0fbf3; }
-  .bk-grid .day.s-unavailable { background: #f2f2f2; color: #888; text-decoration: line-through; }
+  .bk-grid .day.s-unavailable { background: #f2f2f2; color: #6b6b6b; text-decoration: line-through; } /* a11y 2026-12-01: was #888 (3.2:1) → 4.8:1 */
   .bk-grid .day:disabled { background: transparent; color: #c4c4c4; border-color: transparent; cursor: default; }
   .bk-grid .day.sel { outline: 3px solid var(--orange); outline-offset: 1px; }
   .bk-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 12px 0 0; }
@@ -741,6 +774,8 @@ const wa = SITE.whatsapp.replace(/\D/g, '');
   .bk .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .bk-go { margin-top: 12px; }
   .bk-msg { font-weight: 700; font-family: var(--font-ui); min-height: 1.4em; }
+  .bk .bk-err { display: block; font-size: 14px; font-weight: 600; line-height: 1.35; color: #b42318; }
+  .bk [aria-invalid='true'] { border-color: #b42318 !important; }
   .bk-test { font-size: 13px; color: #075985; font-family: var(--font-ui); }
   .bk-note { font-family: var(--font-ui); }
   /* one boat per row on phones: photo left, details right (readable names, all 10 boats directly accessible) */

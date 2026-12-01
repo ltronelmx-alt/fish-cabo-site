@@ -498,22 +498,70 @@ function showWelcome() { push({ who: 'bot', kind: 'welcome' }); }
 // ============================================
 // OPEN / CLOSE / SEND
 // ============================================
-function toggleChat(auto) {
+// a11y 2026-12-01: the element that opened the chat gets the focus back when it closes (on phones the bubble is hidden,
+// the opener is the WhatsApp button of the phone bar); while the chat fills the whole screen, Tab stays inside it.
+let opener = null;
+const FULL = matchMedia('(max-width: 480px)');
+const shown = (el) => !!el && el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+function setModal() { const win = $('efc-chat-window'); if (chatOpen && FULL.matches) win.setAttribute('aria-modal', 'true'); else win.removeAttribute('aria-modal'); }
+function toggleChat(auto, from) {
   chatOpen = !chatOpen;
   const win = $('efc-chat-window'), bubble = $('efc-chat-bubble');
   if (chatOpen) {
+    const a = from || document.activeElement;
+    opener = a && a !== document.body && !win.contains(a) ? a : null;
     win.classList.add('active');
     bubble.style.display = 'none';
     bubble.setAttribute('aria-expanded', 'true');
+    setModal();
     if (!history.length) setTimeout(showWelcome, 300);
     if (auto !== true) $('efc-input').focus(); // no focus steal (and no mobile keyboard) on the automatic opening
   } else {
     win.classList.remove('active');
     bubble.style.display = 'flex';
     bubble.setAttribute('aria-expanded', 'false');
-    bubble.focus();
+    setModal();
+    const back = shown(opener) ? opener : bubble;
+    opener = null;
+    if (shown(back)) back.focus({ preventScroll: true });
+    placeBubble();
   }
 }
+function trapTab(e) {
+  if (e.key !== 'Tab' || !chatOpen || !FULL.matches) return;
+  const win = $('efc-chat-window');
+  const items = Array.from(win.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])')).filter(shown);
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1], cur = document.activeElement;
+  if (!win.contains(cur)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }
+  if (e.shiftKey && cur === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && cur === last) { e.preventDefault(); first.focus(); }
+}
+
+// UX 2026-12-01: the bubble keeps its place and look, but moves up just enough while a BOOK button (or another main
+// action button) would be under it, e.g. the BOOK NOW button of the homepage photo on large screens.
+const AVOID = 'a[href*="book-now"], .efd-btn-orange, .btn-primary, .bk-go';
+let placeQueued = false;
+function placeBubble() {
+  placeQueued = false;
+  const b = $('efc-chat-bubble'); if (!b || chatOpen) return;
+  if (!b.offsetWidth) return; // hidden (phones: the phone bar has its own chat button)
+  // resting place of the fixed bubble, without the lift (offset* ignore translate/scale, also during the transition)
+  const lift0 = parseFloat(b.style.getPropertyValue('--efc-lift')) || 0;
+  const top = b.offsetTop, bottom = top + b.offsetHeight, left = b.offsetLeft, right = left + b.offsetWidth, GAP = 12;
+  let lift = 0;
+  document.querySelectorAll(AVOID).forEach((el) => {
+    if (b.contains(el) || $('efc-chat-window').contains(el)) return;
+    const t = el.getBoundingClientRect();
+    if (!t.width || !t.height || t.bottom <= 0 || t.top >= innerHeight) return;
+    if (t.right <= left - GAP || t.left >= right + GAP || t.bottom <= top - GAP || t.top >= bottom + GAP) return;
+    if (getComputedStyle(el).visibility === 'hidden') return;
+    lift = Math.max(lift, bottom - t.top + GAP);
+  });
+  lift = Math.min(Math.round(lift), Math.max(0, Math.round(top - 80)));
+  if (lift !== lift0) b.style.setProperty('--efc-lift', lift + 'px');
+}
+const queuePlace = () => { if (!placeQueued) { placeQueued = true; requestAnimationFrame(placeBubble); } };
 
 function sendMessage() {
   const input = $('efc-input');
@@ -565,13 +613,22 @@ function init() {
 
   $('efc-chat-bubble').addEventListener('click', () => toggleChat());
   // owner 2026-11-11: the WhatsApp button of the phone bar opens the chat assistant (the link stays a WhatsApp link without JS)
-  document.querySelectorAll('[data-efc-chat-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); toggleChat(); }));
+  document.querySelectorAll('[data-efc-chat-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); toggleChat(false, a); }));
   $('efc-chat-bubble').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleChat(); } });
   $('efc-close').addEventListener('click', () => toggleChat());
   ['en', 'es', 'fr'].forEach((l) => { const b = $('btn-' + l); if (b) b.addEventListener('click', () => setLang(l, true)); });
   $('efc-send').addEventListener('click', sendMessage);
   $('efc-input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); sendMessage(); } });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && chatOpen) toggleChat(); });
+  document.addEventListener('keydown', trapTab);
+  FULL.addEventListener?.('change', setModal);
+  // bubble position (see placeBubble): after load, on scroll / resize, and when the page layout changes
+  addEventListener('scroll', queuePlace, { passive: true });
+  addEventListener('resize', queuePlace, { passive: true });
+  if (document.readyState === 'complete') queuePlace(); else addEventListener('load', queuePlace, { once: true });
+  if ('ResizeObserver' in window) new ResizeObserver(queuePlace).observe(document.body);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queuePlace);
+  setTimeout(queuePlace, 1500);
 
   // Auto-open after 50 seconds of inactivity (original behaviour)
   let autoOpenTimer;

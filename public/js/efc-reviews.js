@@ -175,6 +175,10 @@
     return { root: root, state: function () { return { idx: idx, pv: pv, loop: loop, playing: !!timer, reasons: Object.assign({}, reasons) }; } };
   }
 
-  var list = Array.prototype.slice.call(section.querySelectorAll('[data-rv]')).map(Carousel);
-  window.__efcReviews = list; // read-only hook used by the automated tests
+  // PERF-005 (2026-12-01): the carousels (far below the first screen) are measured once the page has loaded, not during start-up
+  function start() {
+    var list = Array.prototype.slice.call(section.querySelectorAll('[data-rv]')).map(Carousel);
+    window.__efcReviews = list; // read-only hook used by the automated tests
+  }
+  if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
 })();
