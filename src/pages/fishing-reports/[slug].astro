@@ -66,7 +66,19 @@ const ld = {
     },
   ],
 };
-const head = d.originalHead?.map(fixGeo) ?? [
+// SEO-013 round 2 (audit 2026-12-01): an imported head keeps its own title/description, except when it is out of range
+// (title > 60, description outside 70–160) and the front-matter carries a reviewed in-range value (seoTitle / description).
+const unq = (x: string) => x.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+const oTitle = unq((d.originalHead ?? []).join('').match(/<title>([^<]*)<\/title>/)?.[1] ?? '');
+const oDesc = unq((d.originalHead ?? []).join('').match(/<meta[^>]*name="description"[^>]*content="([^"]*)"|<meta[^>]*content="([^"]*)"[^>]*name="description"/)?.slice(1).find(Boolean) ?? '');
+const useT = d.seoTitle && oTitle.length > 60 && d.seoTitle.length <= 60 && d.seoTitle.length >= 30;
+const useD = d.description && (oDesc.length > 160 || (oDesc.length > 0 && oDesc.length < 70)) && d.description.length >= 70 && d.description.length <= 160;
+const fixLen = (t: string) => {
+  if (useT && (/^<title>/.test(t) || /property="og:title"|name="twitter:title"/.test(t))) t = /^<title>/.test(t) ? `<title>${q(d.seoTitle!)}</title>` : t.replace(/content="[^"]*"/, `content="${q(d.seoTitle!)}"`);
+  if (useD && /name="description"|property="og:description"|name="twitter:description"/.test(t)) t = t.replace(/content="[^"]*"/, `content="${q(d.description)}"`);
+  return t;
+};
+const head = d.originalHead?.map(fixGeo).map(fixLen) ?? [
   `<title>${q(seoT)}</title>`, `<meta name="description" content="${q(d.description)}"/>`, `<link rel="canonical" href="${url}"/>`,
   `<meta property="og:site_name" content="${SITE.name}"/>`, `<meta property="og:title" content="${q(seoT)}"/>`, `<meta property="og:description" content="${q(d.description)}"/>`,
   `<meta property="og:type" content="article"/>`, `<meta property="og:url" content="${url}"/>`, `<meta property="og:locale" content="en_US"/>`,
