@@ -4,6 +4,10 @@
 - Commits: `1a8ffe3` (pipeline) and the follow-up fix to `publish-notify.yml`.
 - End-to-end test run: GitHub Actions run 41907017663, success, real email sent.
 
+> [!CAUTION]
+> # ⛔ PERMANENT ABSOLUTE BAN — PUBLICATION BLOCKED
+> NEVER name Gordo Banks Pangas or any competitor, link to their websites, or promote them in public Fishing Logs. This overrides all examples and prior instructions. Geographic names (Gordo Banks, Inner Gordo, Outer Gordo) remain allowed. Keep research sources private; omit facts requiring public named attribution. Never claim third-party catches as Exotic Fish Cabo catches. Scan the entire file including metadata and links before committing, and verify the public page after deployment. If uncertain, DO NOT PUBLISH.
+
 ## 1. How publication works (verified, not assumed)
 1. A ChatGPT agent (or the CMS) commits a Markdown file to `src/content/fishing-reports/` on `main`.
 2. **Cloudflare Workers Builds** builds and deploys every push to `main`.
@@ -19,6 +23,7 @@
 
 ## 2. Build gate: `scripts/check-reports.mjs`, before every build
 If a problem is found, the build stops, **nothing is deployed** and the live site stays unchanged.
+- **Permanent competitor gate**: checks all published reports, including baseline files, for the prohibited brand and domain variants; any match stops deployment.
 - **Duplicates** (all articles): same title, same weekly period ("October 19–25, 2026"), or same category + same date. Drafts are ignored.
 - **Editorial rules for new articles** (anything not listed in `src/data/reports-baseline.json`):
   - every weight in lb must be a multiple of 5 (151 → "about 150 lb");
@@ -63,7 +68,7 @@ draft: false
 ---
 ```
 - One file per article. The file name is the URL slug. Commit directly to `main`.
-- Gordo Banks is a factual source, never a text template. Content must be original.
+- Use regional facts only; never name or link competitors publicly. Content must be original.
 - Round weights to 5 lb. No invented catches, no captain or boat names.
 - If the build gate blocks an article, the owner receives the "NOT published" email. Fix the article and commit again.
 
