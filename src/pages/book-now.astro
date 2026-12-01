@@ -13,7 +13,7 @@ import BookingHelp from '../components/BookingHelp.astro';
 import BookingReassurance from '../components/BookingReassurance.astro';
 import { BOOKING_CARD } from '../lib/launch';
 
-const title = 'Book a Fishing Charter in San José del Cabo';
+const title = 'Book a Fishing Charter in San Jose del Cabo | Exotic Fish Cabo';
 const description = `Book your private fishing charter from Puerto Los Cabos Marina online: choose your boat, date and 6 or 8 hour trip, and pay the deposit by ${BOOKING_CARD ? 'card or Wise' : 'Wise'}.`;
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY || '0x4AAAAAAFyrH2-R96GEy7AN'; // real key; replaced by the test key off fish-cabo.com (public/js/efc-turnstile.js)
 // public data only: number, size, capacity, photo (prices/deposits are server-side, worker/booking/pricing.ts)

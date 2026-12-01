@@ -54,6 +54,9 @@ ${isProd ? '' : '  X-Robots-Tag: noindex, nofollow\n'}
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /media/*
   Cache-Control: public, max-age=31536000, immutable
 
