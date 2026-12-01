@@ -1931,6 +1931,66 @@
    "find": "<p>We aim to provide transparent pricing, reliable service, and a personalized fishing experience.</p>",
    "replace": "<p>We aim to provide transparent pricing, reliable service, and a personalized fishing experience. See <a href=\"/fishing-charter-cost-san-jose-del-cabo\">how much a fishing charter costs in San José del Cabo</a>.</p>",
    "note": "2026-12-01 audit 360 (coordinator, from agent 01 integration request): SEO-002 internal link"
+  },
+  {
+   "page": "cabo-fishing",
+   "find": " Fishing licenses, live bait, food, transportation, and fish-cleaning services may vary by charter.",
+   "replace": " Fishing licenses (if applicable) and live bait are not included and are paid in cash at the marina. Food, transportation, and fish-cleaning services may vary by charter.",
+   "note": "2026-12-01 audit 360 (coordinator, CRO-006/R3-C1): licence and live bait are NOT included, paid in cash at the marina — source: the owner's own confirmation template (worker/booking/emails.ts). No amounts published."
+  },
+  {
+   "page": "cabo-fishing-faq",
+   "find": " Fishing licenses, live bait, food, transportation, and fish-cleaning services may vary by charter.",
+   "replace": " Fishing licenses (if applicable) and live bait are not included and are paid in cash at the marina. Food, transportation, and fish-cleaning services may vary by charter.",
+   "note": "2026-12-01 audit 360 (coordinator, CRO-006/R3-C1): licence and live bait are NOT included, paid in cash at the marina — source: the owner's own confirmation template (worker/booking/emails.ts). No amounts published."
+  },
+  {
+   "page": "home",
+   "find": " Fishing licenses, live bait, food, transportation, and fish-cleaning services may vary by charter.",
+   "replace": " Fishing licenses (if applicable) and live bait are not included and are paid in cash at the marina. Food, transportation, and fish-cleaning services may vary by charter.",
+   "note": "2026-12-01 audit 360 (coordinator, CRO-006/R3-C1): licence and live bait are NOT included, paid in cash at the marina — source: the owner's own confirmation template (worker/booking/emails.ts). No amounts published."
+  },
+  {
+   "page": "fishing-boats",
+   "find": " Additional services, including fishing licenses, live bait, food, and fish cleaning, vary by charter and must be confirmed before booking.",
+   "replace": " Fishing licenses (if applicable) and live bait are not included and are paid in cash at the marina. Other services, including food and fish cleaning, vary by charter and must be confirmed before booking.",
+   "note": "2026-12-01 audit 360 (coordinator, CRO-006/R3-C1): licence and live bait are NOT included, paid in cash at the marina — source: the owner's own confirmation template (worker/booking/emails.ts). No amounts published."
+  },
+  {
+   "page": "fishing-boats",
+   "find": " Fishing licenses, live bait, food, and fish-cleaning services may vary by charter.",
+   "replace": " Fishing licenses (if applicable) and live bait are not included and are paid in cash at the marina. Food and fish-cleaning services may vary by charter.",
+   "note": "2026-12-01 audit 360 (coordinator, CRO-006/R3-C1): licence and live bait are NOT included, paid in cash at the marina — source: the owner's own confirmation template (worker/booking/emails.ts). No amounts published."
+  },
+  {
+   "page": "deep-sea-fishing-cabo",
+   "find": "Mexican fishing licenses, live bait, food, other beverages (bottled water and soft drinks are included), transportation, and fish-cleaning services vary by charter. Our team will confirm all inclusions and any additional costs before booking.",
+   "replace": "Mexican fishing licenses (if applicable) and live bait are not included and are paid in cash at the marina. Food, other beverages (bottled water and soft drinks are included), transportation, and fish-cleaning services vary by charter. Our team will confirm all inclusions and any additional costs before booking.",
+   "note": "2026-12-01 audit 360 (coordinator, CRO-006/R3-C1): licence and live bait are NOT included, paid in cash at the marina — source: the owner's own confirmation template (worker/booking/emails.ts). No amounts published."
+  },
+  {
+   "page": "family-fishing-charters-san-jose-del-cabo",
+   "find": " Food, other beverages, fishing licenses, live bait, and other services vary by charter. Confirm the inclusions before booking.",
+   "replace": " Fishing licenses (if applicable) and live bait are not included and are paid in cash at the marina. Food, other beverages, and other services vary by charter. Confirm the inclusions before booking.",
+   "note": "2026-12-01 audit 360 (coordinator, CRO-006/R3-C1): licence and live bait are NOT included, paid in cash at the marina — source: the owner's own confirmation template (worker/booking/emails.ts). No amounts published."
+  },
+  {
+   "page": "fishing-boats/31ft-premium-center-console",
+   "find": " Fishing licenses, live bait, food, other beverages (bottled water and soft drinks are included), transportation, and fish-cleaning services vary by charter and must be confirmed before booking.",
+   "replace": " Fishing licenses (if applicable) and live bait are not included and are paid in cash at the marina. Food, other beverages (bottled water and soft drinks are included), transportation, and fish-cleaning services vary by charter and must be confirmed before booking.",
+   "note": "2026-12-01 audit 360 (coordinator, CRO-006/R3-C1): licence and live bait are NOT included, paid in cash at the marina — source: the owner's own confirmation template (worker/booking/emails.ts). No amounts published."
+  },
+  {
+   "page": "family-fishing-charters-san-jose-del-cabo",
+   "find": "Water and snacks if not included in your package",
+   "replace": "Snacks, and extra water if you like (bottled water and soft drinks are included)",
+   "note": "2026-12-01 audit 360 (coordinator, R3 consistency C2/C3)"
+  },
+  {
+   "page": "deep-sea-fishing-cabo",
+   "find": "Cabo San Lucas boasts deep drop-offs just miles from the marina",
+   "replace": "Los Cabos has deep drop-offs just a few miles from Puerto Los Cabos Marina",
+   "note": "2026-12-01 audit 360 (coordinator, R3 consistency C2/C3)"
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"

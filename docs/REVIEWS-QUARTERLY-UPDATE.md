@@ -27,7 +27,7 @@ The design (`src/components/Reviews.astro`) and the animation (`public/js/efc-re
    - `date`: approximate year-month derived from the relative date. `dateLabel`: the year only.
 3. **Tripadvisor:** walk down the most-recent list. Read each card's rating ("5 of 5 bubbles"); skip anything below 5. Keep the first **five** 5-star reviews.
    - Record: username, location, title, the "Written …" date (ISO `YYYY-MM-DD`) and the review URL (`ShowUserReviews-…-r<ID>-…`).
-4. Compare with the current `reviews.json`. Replace the entries, keep **newest first**, and keep **exactly 5 per platform**.
+4. Compare with the current `reviews.json`. Replace the entries, keep **newest first**, and keep **5 per platform minus the reviews listed in `excluded`**; never re-add an excluded review id (owner decisions 2026-12-01, CRO-004/CRO-005) and keep the `writeReviewUrl` fields.
    - If fewer than 5 qualifying reviews exist, publish fewer and say so in the PR.
 5. Set `verifiedAt` to today for each platform.
 6. Run the tests:
