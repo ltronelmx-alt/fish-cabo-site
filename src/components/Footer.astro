@@ -33,9 +33,13 @@ const year = new Date().getFullYear();
     <div class="ftr-loc">
       <div>
         <p class="ftr-h">YOUR FISHING ADVENTURE STARTS HERE</p>
-        <p><strong>Puerto Los Cabos Marina</strong></p>
-        <p>San José del Cabo, Baja California Sur</p>
-        <p>Mexico</p>
+        <!-- SEO-010 (audit 2026-12-01): business address visible, identical to the JSON-LD (src/data/site.ts). No phone/email added. -->
+        <address class="ftr-addr">
+          <p><strong>Puerto Los Cabos Marina</strong></p>
+          <p>{SITE.address.streetAddress}, {SITE.address.postalCode}</p>
+          <p>{SITE.address.addressLocality}, {SITE.address.addressRegion}</p>
+          <p>Mexico</p>
+        </address>
       </div>
       <div class="ftr-trip">
         <p class="ftr-h">FISHING CHARTER INFORMATION</p>
@@ -91,6 +95,7 @@ const year = new Date().getFullYear();
   .ftr-loc { display: flex; flex-wrap: wrap; gap: 40px; padding: 33px 0; }
   .ftr-loc > div { flex: 1 1 270px; }
   .ftr-loc p { font-size: 14px; margin-bottom: 5px; }
+  .ftr-addr { font-style: normal; }
   .ftr-loc .ftr-h { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
   .ftr-trip p:not(.ftr-h) { font-size: 13px; line-height: 1.8; }
   .ftr-rev { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 15px 24px; padding: 26px 0; text-align: center; }

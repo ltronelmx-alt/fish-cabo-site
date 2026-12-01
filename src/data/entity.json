@@ -1,0 +1,64 @@
+{
+ "_doc": "GEO-004 / SEO-009 (audit 2026-12-01): the ONE business entity + WebSite node of fish-cabo.com, as literal JSON so src/lib/geo-ld.ts (build) and scripts/seo_fixes.py (verifier mirror) emit byte-identical JSON-LD. Must stay consistent with src/data/site.ts (checked by tests/geo-entity.test.mjs). Validated facts only: no Review/AggregateRating, no founder name, no opening hours.",
+ "business": {
+  "@type": "LocalBusiness",
+  "@id": "https://fish-cabo.com/#business",
+  "name": "Exotic Fish Cabo",
+  "alternateName": [
+   "Fish Cabo",
+   "Fish-Cabo"
+  ],
+  "url": "https://fish-cabo.com/",
+  "description": "Private sportfishing charters (6 or 8 hours) departing from Puerto Los Cabos Marina in San José del Cabo, Mexico: marlin, tuna, dorado, wahoo and roosterfish. Family friendly. In business since 2014.",
+  "foundingDate": "2014",
+  "telephone": "+52-624-122-3506",
+  "email": "contact@fish-cabo.com",
+  "image": "https://fish-cabo.com/media/1762995762950-518K5X7NK9ADDTOV6H61/fishing-gordo-banks-on-a-panga-for-striped-marlin-1000.webp",
+  "logo": "https://fish-cabo.com/media/ed1a80e6-474f-4efc-ad03-6795b1f1754b/logo-low-res-fishing-san-jose-del-cabo-216.webp",
+  "priceRange": "$350-$600+",
+  "address": {
+   "@type": "PostalAddress",
+   "streetAddress": "Bd Tiburón, La Playa",
+   "addressLocality": "San José del Cabo",
+   "addressRegion": "Baja California Sur",
+   "postalCode": "23403",
+   "addressCountry": "MX"
+  },
+  "geo": {
+   "@type": "GeoCoordinates",
+   "latitude": 23.060275,
+   "longitude": -109.670677
+  },
+  "hasMap": "https://maps.app.goo.gl/d3TAakiLjgiS9kNM7",
+  "areaServed": [
+   {
+    "@type": "City",
+    "name": "San José del Cabo"
+   },
+   {
+    "@type": "City",
+    "name": "Cabo San Lucas"
+   }
+  ],
+  "sameAs": [
+   "https://www.instagram.com/exoticfishcabo/",
+   "https://www.youtube.com/@Exoticpechemexiquechannel",
+   "https://www.facebook.com/pechemexique/",
+   "https://www.tripadvisor.com/Attraction_Review-g152516-d9569970-Reviews-Exotic_Fish_Cabo_Sportfishing_Charter-San_Jose_del_Cabo_Los_Cabos_Baja_California.html",
+   "https://x.com/pechemexique/",
+   "https://www.yelp.com/biz/exotic-fish-cabo-san-jos%C3%A9-del-cabo-3",
+   "https://www.threads.com/@exoticfishcabo",
+   "https://g.page/r/CVkU9WoXqp_DEBM"
+  ]
+ },
+ "website": {
+  "@type": "WebSite",
+  "@id": "https://fish-cabo.com/#website",
+  "url": "https://fish-cabo.com",
+  "name": "Exotic Fish Cabo",
+  "inLanguage": "en-US",
+  "publisher": {
+   "@id": "https://fish-cabo.com/#business"
+  }
+ }
+}

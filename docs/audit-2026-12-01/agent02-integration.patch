@@ -1,0 +1,155 @@
+diff --git a/scripts/postbuild.mjs b/scripts/postbuild.mjs
+index 1aabe21..12577c7 100644
+--- a/scripts/postbuild.mjs
++++ b/scripts/postbuild.mjs
+@@ -1,7 +1,7 @@
+ // Runs after `astro build`. Writes _headers, robots.txt and sitemap.xml.
+ // Staging (default): everything is noindex and robots.txt blocks all crawlers.
+ // Production: only when PUBLIC_SITE_ENV=production is set explicitly.
+-import { readdirSync, statSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
++import { readdirSync, statSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
+ import { join, relative } from 'node:path';
+ 
+ const DIST = 'dist';
+@@ -103,6 +103,9 @@ try {
+     extra.push(`<url><loc>${SITE}${path}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}</url>`);
+   }
+ } catch {}
++// New pages (audit 2026-12-01, agent 02 GEO): About + San José del Cabo vs Cabo San Lucas. lastmod = date the content was written.
++for (const [p, d] of [['/about-exotic-fish-cabo', '2026-12-01'], ['/san-jose-del-cabo-vs-cabo-san-lucas-fishing', '2026-12-01']])
++  if (existsSync(join(DIST, p.slice(1) + '.html')) && !known.has(p)) extra.push(`<url><loc>${SITE}${p}</loc><lastmod>${d}</lastmod></url>`);
+ // Booking page (new URL, indexable). Its private sub-pages (/book-now/confirmation, /book-now/canceled) are noindex.
+ try { readFileSync(join(DIST, 'book-now.html')); if (!known.has('/book-now')) extra.push(`<url><loc>${SITE}/book-now</loc></url>`); } catch {}
+ // F7 — /cabo-fishing is a duplicate of the homepage and canonicalises to "/": list the canonical homepage URL instead
+diff --git a/scripts/seo_fixes.py b/scripts/seo_fixes.py
+index c9fbab8..9946f70 100644
+--- a/scripts/seo_fixes.py
++++ b/scripts/seo_fixes.py
+@@ -6,6 +6,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
+ MAN = json.load(open(os.path.join(HERE, '..', 'src', 'data', 'media-manifest.json')))
+ ALTS = {k: v for k, v in json.load(open(os.path.join(HERE, '..', 'src', 'data', 'alt-fixes.json'))).items() if not k.startswith('_')}
+ OG = json.load(open(os.path.join(HERE, '..', 'src', 'data', 'og-mirror.json')))
++ENTITY = json.load(open(os.path.join(HERE, '..', 'src', 'data', 'entity.json'), encoding='utf-8'))  # F14
++_ent = lambda k: '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', **ENTITY[k]}, ensure_ascii=False, separators=(',', ':')) + '</script>'
+ SITE = 'https://fish-cabo.com'
+ CDN = re.compile(r'(?:https?:)?//images\.squarespace-cdn\.com/content/v1/6911316472567617bebc28b5/([^"?\s)]+)(?:\?[^"\s)]*)?')
+ 
+@@ -42,6 +44,13 @@ def hero_fallback(slug):
+ def fix_head_tag(t, fb=None, used=None):
+     if re.search(r'application/ld\+json', t) and re.search(r'"name"\s*:\s*"Fish Cabo"', t) and '"@id"' not in t:
+         return None  # F2
++    if re.search(r'application/ld\+json', t) and '"@graph"' not in t:  # F14 (GEO-004 / SEO-009): one entity
++        if '"https://fish-cabo.com/#business"' in t and '"LocalBusiness"' in t: return _ent('business')
++        if re.search(r'"@type"\s*:\s*"WebSite"', t): return _ent('website')
++        if re.search(r'"@type"\s*:\s*"Article"', t):
++            t = re.sub(r'"author"\s*:\s*"EXOTIC FISH-CABO"', '"author":{"@id":"https://fish-cabo.com/#business"}', t, count=1)
++            t = re.sub(r'"publisher"\s*:\s*\{"name":"EXOTIC FISH CABO"[^{}]*\{[^{}]*\}[^{}]*\}', '"publisher":{"@id":"https://fish-cabo.com/#business"}', t, count=1)
++    if re.search(r'property="og:site_name"', t): t = t.replace('content="EXOTIC FISH CABO"', 'content="Exotic Fish Cabo"')  # F14
+     if t.startswith('<title') or re.search(r'property="og:title"|name="twitter:title"|itemprop="name"', t):
+         t = re.sub(r'\s*(?:&lt;|<)br\s*/?(?:&gt;|>)', '', t, flags=re.I)  # F1
+     if re.search(r'og:image|twitter:image|itemprop="image"|thumbnailUrl|application/ld\+json', t):
+diff --git a/src/components/Header.astro b/src/components/Header.astro
+index 216f146..a19c972 100644
+--- a/src/components/Header.astro
++++ b/src/components/Header.astro
+@@ -12,7 +12,7 @@ const wa = `https://wa.me/${SITE.whatsapp.replace(/\D/g, '')}`;
+ <a class="skip-link" href="#main">Skip to Content</a>
+ <header class="efd-hdr" id="header">
+   <a class="efd-hdr-logo" href="/" aria-label="Exotic Fish Cabo — home">
+-    <img src={logo.at(216)} alt="EXOTIC FISH CABO" width={logo.width} height={logo.height} />
++    <img src={logo.at(216)} alt={SITE.name} width={logo.width} height={logo.height} />
+   </a>
+   <nav class="efd-nav" aria-label="Main">
+     <ul>
+diff --git a/src/content.config.ts b/src/content.config.ts
+index 326ecc1..a894350 100644
+--- a/src/content.config.ts
++++ b/src/content.config.ts
+@@ -14,7 +14,7 @@ const reports = defineCollection({
+     date: z.coerce.date(),
+     category: z.string().default('Fishing Report'),
+     tags: z.array(z.string()).default([]),
+-    author: z.string().default('EXOTIC FISH-CABO'),
++    author: z.string().default('Exotic Fish Cabo'),
+     image: z.object({ src: z.string(), alt: z.string().default('') }).nullable().optional(),
+     thumbnail: z.object({ src: z.string(), alt: z.string().default('') }).nullable().optional(),
+     thumbnailSource: z.string().optional(),
+diff --git a/src/lib/seo-fixes.ts b/src/lib/seo-fixes.ts
+index c774254..d7c64fb 100644
+--- a/src/lib/seo-fixes.ts
++++ b/src/lib/seo-fixes.ts
+@@ -3,6 +3,7 @@
+ // scripts/seo_fixes.py so the verbatim verifier accepts exactly these changes and nothing else.
+ import manifest from '../data/media-manifest.json';
+ import ogMirror from '../data/og-mirror.json';
++import { entityScript } from './geo-ld';
+ 
+ const SITE = 'https://fish-cabo.com';
+ const SQS_CDN = /(?:https?:)?\/\/images\.squarespace-cdn\.com\/content\/v1\/6911316472567617bebc28b5\/([^"?\s)]+)(?:\?[^"\s)]*)?/g;
+@@ -43,6 +44,15 @@ export function fixHead(tags: string[], opts: { canonical?: string; fallback?: {
+     // F2 — legacy second LocalBusiness block ("Fish Cabo", www host, other coordinates, unverifiable rating) conflicts with the main @id entity
+     .filter((t) => !(/application\/ld\+json/.test(t) && /"name"\s*:\s*"Fish Cabo"/.test(t) && !/"@id"/.test(t)))
+     .map((t) => {
++      // F14 (GEO-004 / SEO-009, audit 2026-12-01) — ONE entity: the original LocalBusiness (#business) and WebSite blocks are
++      // replaced by the shared literal entity (src/data/entity.json via src/lib/geo-ld.ts); imported Articles point to it.
++      if (/application\/ld\+json/.test(t) && /"@id"\s*:\s*"https:\/\/fish-cabo\.com\/#business"/.test(t) && /"LocalBusiness"/.test(t) && !/"@graph"/.test(t)) return entityScript('business');
++      if (/application\/ld\+json/.test(t) && /"@type"\s*:\s*"WebSite"/.test(t) && !/"@graph"/.test(t)) return entityScript('website');
++      if (/application\/ld\+json/.test(t) && /"@type"\s*:\s*"Article"/.test(t)) {
++        t = t.replace(/"author"\s*:\s*"EXOTIC FISH-CABO"/, '"author":{"@id":"https://fish-cabo.com/#business"}')
++             .replace(/"publisher"\s*:\s*\{"name":"EXOTIC FISH CABO"[^{}]*\{[^{}]*\}[^{}]*\}/, '"publisher":{"@id":"https://fish-cabo.com/#business"}');
++      }
++      if (/property="og:site_name"/.test(t)) t = t.replace(/content="EXOTIC FISH CABO"/, 'content="Exotic Fish Cabo"');
+       // F1 — literal "<br/>" left inside the SEO title by the Squarespace editor
+       if (/^<title>/.test(t) || /property="og:title"|name="twitter:title"|itemprop="name"/.test(t)) t = t.replace(/\s*(?:&lt;|<)br\s*\/?(?:&gt;|>)/gi, '');
+       // F3 — canonical of the paginated archive must point to its own (Squarespace) URL, not to page one
+diff --git a/src/pages/[...slug].astro b/src/pages/[...slug].astro
+index b1bdd2f..e74bd14 100644
+--- a/src/pages/[...slug].astro
++++ b/src/pages/[...slug].astro
+@@ -4,6 +4,7 @@
+ import Base from '../layouts/Base.astro';
+ import OriginalPage from '../components/OriginalPage.astro';
+ import type { Page } from '../lib/original';
++import { faqPageLd } from '../lib/geo-ld';
+ 
+ export function getStaticPaths() {
+   const files = import.meta.glob<{ default: Page }>('../data/original/**/*.json', { eager: true });
+@@ -14,8 +15,11 @@ export function getStaticPaths() {
+     .map(([slug, page]) => ({ params: { slug }, props: { page, slug } }));
+ }
+ const { page, slug } = Astro.props;
++// GEO-012 / SEO-009 (audit 2026-12-01): FAQPage built at build time from the VISIBLE FAQ text (never drifts from the page)
++const faqLd = slug === 'cabo-fishing-faq' ? JSON.stringify({ '@context': 'https://schema.org', ...faqPageLd(page.sections.flatMap((s) => s.blocks.map((b) => b.html || '')).join(''), '/cabo-fishing-faq') }) : '';
+ const heroFirst = !!page.sections[0] && (!!page.sections[0].bg || page.sections[0].blocks.some((b) => b.kind === 'img')) && page.sections[0].blocks.some((b) => /<h1[\s>]/.test(b.html || ''));
+ ---
+ <Base original={page} solidHeader={!heroFirst}>
++  {faqLd && <script slot="head" type="application/ld+json" set:html={faqLd} />}
+   <OriginalPage page={page} slug={slug} />
+ </Base>
+diff --git a/src/pages/fishing-reports/[slug].astro b/src/pages/fishing-reports/[slug].astro
+index e5163f4..1d7a6bf 100644
+--- a/src/pages/fishing-reports/[slug].astro
++++ b/src/pages/fishing-reports/[slug].astro
+@@ -1,4 +1,5 @@
+ ---
++import { businessLd } from '../../lib/geo-ld';
+ // A Fishing Report / weekly Fishing Log. Imported articles: ORIGINAL head + ORIGINAL HTML body.
+ // New CMS articles (Markdown): head built from the SEO fields; same layout.
+ import Base from '../../layouts/Base.astro';
+@@ -38,6 +39,7 @@ const q = (x: string) => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+ const ld = {
+   '@context': 'https://schema.org',
+   '@graph': [
++    businessLd(), // SEO-009 (audit 2026-12-01): the referenced #business entity is now defined on the page
+     {
+       '@type': 'BlogPosting', '@id': `${url}#article`, headline: d.title, description: d.description,
+       ...(ogImg ? { image: { '@type': 'ImageObject', url: ogImg, width: ogW, height: ogH, ...(d.caption ? { caption: d.caption } : {}) } } : {}),
+@@ -57,7 +59,7 @@ const ld = {
+ };
+ const head = d.originalHead ?? [
+   `<title>${q(seoT)}</title>`, `<meta name="description" content="${q(d.description)}"/>`, `<link rel="canonical" href="${url}"/>`,
+-  `<meta property="og:site_name" content="EXOTIC FISH CABO"/>`, `<meta property="og:title" content="${q(seoT)}"/>`, `<meta property="og:description" content="${q(d.description)}"/>`,
++  `<meta property="og:site_name" content="${SITE.name}"/>`, `<meta property="og:title" content="${q(seoT)}"/>`, `<meta property="og:description" content="${q(d.description)}"/>`,
+   `<meta property="og:type" content="article"/>`, `<meta property="og:url" content="${url}"/>`, `<meta property="og:locale" content="en_US"/>`,
+   ...(ogImg ? [`<meta property="og:image" content="${ogImg}"/>`, `<meta property="og:image:width" content="${ogW}"/>`, `<meta property="og:image:height" content="${ogH}"/>`, ...(d.image?.alt ? [`<meta property="og:image:alt" content="${q(d.image.alt)}"/>`] : [])] : []),
+   `<meta property="article:published_time" content="${d.date.toISOString().slice(0, 10)}"/>`, `<meta property="article:section" content="Fishing Reports"/>`,
