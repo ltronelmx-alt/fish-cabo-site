@@ -10,9 +10,10 @@ import PriceScale from '../components/PriceScale.astro';
 import { SITE } from '../data/site';
 import { media } from '../lib/media';
 import BookingHelp from '../components/BookingHelp.astro';
+import BookingReassurance from '../components/BookingReassurance.astro';
 import { BOOKING_CARD } from '../lib/launch';
 
-const title = 'Book a Fishing Charter in San Jose del Cabo | Exotic Fish Cabo';
+const title = 'Book a Fishing Charter in San José del Cabo';
 const description = `Book your private fishing charter from Puerto Los Cabos Marina online: choose your boat, date and 6 or 8 hour trip, and pay the deposit by ${BOOKING_CARD ? 'card or Wise' : 'Wise'}.`;
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY || '0x4AAAAAAFyrH2-R96GEy7AN'; // real key; replaced by the test key off fish-cabo.com (public/js/efc-turnstile.js)
 // public data only: number, size, capacity, photo (prices/deposits are server-side, worker/booking/pricing.ts)
@@ -101,6 +102,7 @@ const wa = SITE.whatsapp.replace(/\D/g, '');
           <h2><span>4</span> Your price</h2>
           <button type="button" class="btn btn-primary no-arrow" id="show-price">SHOW MY PRICE</button>
           <div class="bk-quote" id="quote" hidden aria-live="polite"></div>
+          <BookingReassurance variant="compact" />
           <p class="bk-msg" id="qmsg" role="status" aria-live="polite"></p>
           <div class="bk-alts" id="qalts" hidden></div>
           <BookingHelp />
@@ -144,12 +146,13 @@ const wa = SITE.whatsapp.replace(/\D/g, '');
             <p>Booking a last-minute fishing trip? Please contact us directly via <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" data-track="wise_note_whatsapp">WhatsApp</a> or our <a href="/contact" target="_blank" rel="noopener" data-track="wise_note_contact">Contact Form</a> before proceeding.</p>
           </div>
           <div class="bk-sum" id="sum"></div>
+          <BookingReassurance />
           <div class="bk-cond">
             <p><b>Booking and cancellation conditions</b></p>
             <ul>
               <li>Once your deposit has been verified, your date is reserved and you receive a deposit receipt by email. Our team will then personally send your official booking confirmation, including your departure time, meeting point and marina directions.</li>
               <li>The remaining balance is paid in cash on the fishing day (there is no ATM at the marina).</li>
-              <li>Deposits are not refunded if you cancel or do not show up.</li>
+              <li>Deposits are not refunded if you cancel or do not show up. If bad weather or a port closure prevents your trip, it is rescheduled, or you receive a voucher for a future trip if rescheduling is not possible (<a href="/terms-conditions" target="_blank" rel="noopener">Terms &amp; Conditions</a>, section 10).</li>
             </ul>
           </div>
           <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
