@@ -54,19 +54,58 @@ const strip = (h: string) =>
  * FAQPage built from the VISIBLE FAQ text at build time (H4 = question, everything up to the next H3/H4 = answer),
  * so the structured data can never drift from what the page shows.
  */
-export function faqPageLd(html: string, path: string) {
+export function faqPageLd(html: string, path: string, opts: { questionsOnly?: boolean } = {}) {
   const items: { q: string; a: string }[] = [];
   const re = /<h4[^>]*>([\s\S]*?)<\/h4>([\s\S]*?)(?=<h[1-4][\s>]|$)/g;
   for (const m of html.matchAll(re)) {
-    const q = strip(m[1]); const a = strip(m[2]);
+    const q = strip(m[1]); const a = strip(m[2].replace(/<p><em>Last (?:reviewed|updated):[\s\S]*?<\/p>/, ''));
+    if (opts.questionsOnly && !q.endsWith('?')) continue; // pages that mix labels and questions: only real questions
     if (q && a) items.push({ q, a });
   }
+  // GEO (round 2): the visible "Last reviewed/updated: <time datetime>" line, when the page has one, becomes dateModified
+  const reviewed = html.match(/Last (?:reviewed|updated):\s*<time datetime="(\d{4}-\d{2}-\d{2})"/)?.[1];
   return {
     '@type': 'FAQPage',
     '@id': `${SITE.url}${path}#faq`,
     url: `${SITE.url}${path}`,
     isPartOf: { '@id': SITE.websiteId },
     publisher: { '@id': SITE.id },
+    ...(reviewed ? { dateModified: reviewed } : {}),
     mainEntity: items.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
   };
 }
+
+/**
+ * Service node: the private charter offer (GEO round 2). Only validated, already-public facts: private 6- or 8-hour charters
+ * from Puerto Los Cabos Marina, public lead prices "From $350" (6 h) and "From $600" (8 h) expressed as minimum prices
+ * (never an exact price), booking on /book-now. No rating, no review, no availability claim.
+ */
+export function serviceLd(path: string) {
+  const from = (name: string, min: number) => ({
+    '@type': 'Offer', name, url: `${SITE.url}/book-now`, priceCurrency: 'USD',
+    priceSpecification: { '@type': 'PriceSpecification', minPrice: min, priceCurrency: 'USD' },
+  });
+  return {
+    '@type': 'Service',
+    '@id': `${SITE.url}${path}#service`,
+    name: 'Private sportfishing charters from Puerto Los Cabos Marina',
+    serviceType: 'Private sportfishing charter',
+    description: 'Private 6-hour or 8-hour sportfishing charters departing from Puerto Los Cabos Marina in San José del Cabo, Mexico. The boat is reserved for your group only.',
+    provider: { '@id': SITE.id },
+    areaServed: [{ '@type': 'City', name: 'San José del Cabo' }, { '@type': 'City', name: 'Cabo San Lucas' }],
+    offers: [from('Private 6-hour fishing charter', 350), from('Private 8-hour fishing charter', 600)],
+  };
+}
+
+/** HowTo node built from visible numbered steps (name + text). Used only where the same steps are shown on the page. */
+export function howToLd(path: string, name: string, steps: { name: string; text: string }[]) {
+  return {
+    '@type': 'HowTo',
+    '@id': `${SITE.url}${path}#howto`,
+    name,
+    step: steps.map((x, i) => ({ '@type': 'HowToStep', position: i + 1, name: x.name, text: strip(x.text) })),
+  };
+}
+
+/** Plain text of an HTML fragment (for structured data that must mirror visible text). */
+export const plain = strip;

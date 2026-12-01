@@ -1,0 +1,58 @@
+diff --git a/src/content.config.ts b/src/content.config.ts
+index a894350..80d135a 100644
+--- a/src/content.config.ts
++++ b/src/content.config.ts
+@@ -27,6 +27,9 @@ const reports = defineCollection({
+     format: z.enum(['html', 'markdown']).default('markdown'),
+     draft: z.boolean().default(false),
+     originalHead: z.array(z.string()).optional(),
++    // GEO-006 (audit 2026-12-01, round 2): owner's own trip notes for a weekly log (plain text, paragraphs separated by a blank line).
++    // Rendered under "On our boats this week"; left empty when there were no trips, so nothing is ever invented.
++    ourTrips: z.string().optional(),
+   }),
+ });
+ export const collections = { reports };
+diff --git a/src/pages/fishing-reports/[slug].astro b/src/pages/fishing-reports/[slug].astro
+index ff0c240..a424d45 100644
+--- a/src/pages/fishing-reports/[slug].astro
++++ b/src/pages/fishing-reports/[slug].astro
+@@ -16,6 +16,8 @@ const noSkip = (html: string) => { let prev = 0; return html.replace(/<(\/?)h([1
+   return ok === lv ? m : `<h${ok}${attrs} data-was="h${lv}">`; }).replace(/<h(\d)([^>]*) data-was="h(\d)">([\s\S]*?)<\/h\3>/g, '<h$1$2>$4</h$1>'); };
+ // SEO-008 (audit 2026-12-01): Squarespace left og:latitude/og:longitude of New York (40.72, -74.00) in the imported heads.
+ // They now carry the departure point: Puerto Los Cabos Marina, San José del Cabo (23.060275, -109.670677).
++// GEO-004 (round 2): the 36 imported heads still carry <meta itemprop="publisher" content="EXOTIC FISH CABO"> → the official name.
++const fixPub = (t: string) => (/itemprop="publisher"/.test(t) ? t.replace('content="EXOTIC FISH CABO"', `content="${SITE.name}"`) : t);
+ const fixGeo = (t: string) => /property="og:latitude"/.test(t) ? t.replace(/content="[^"]*"/, 'content="23.060275"') : /property="og:longitude"/.test(t) ? t.replace(/content="[^"]*"/, 'content="-109.670677"') : t;
+ import { SITE } from '../../data/site';
+ import { bookHref } from '../../lib/launch';
+@@ -66,7 +68,7 @@ const ld = {
+     },
+   ],
+ };
+-const head = d.originalHead?.map(fixGeo) ?? [
++const head = d.originalHead?.map((t) => fixPub(fixGeo(t))) ?? [
+   `<title>${q(seoT)}</title>`, `<meta name="description" content="${q(d.description)}"/>`, `<link rel="canonical" href="${url}"/>`,
+   `<meta property="og:site_name" content="${SITE.name}"/>`, `<meta property="og:title" content="${q(seoT)}"/>`, `<meta property="og:description" content="${q(d.description)}"/>`,
+   `<meta property="og:type" content="article"/>`, `<meta property="og:url" content="${url}"/>`, `<meta property="og:locale" content="en_US"/>`,
+@@ -76,6 +78,10 @@ const head = d.originalHead?.map(fixGeo) ?? [
+   ...(ogImg ? [`<meta name="twitter:image" content="${ogImg}"/>`] : []),
+   `<script type="application/ld+json">${JSON.stringify(ld)}</script>`,
+ ];
++// GEO-006 (round 2): weekly logs say what they are built from. Regional conditions and our own trips are kept apart:
++// the scope line is shown on every weekly Fishing Log; "On our boats this week" only when the owner wrote trip notes.
++const isLog = !isHtml && d.category === 'San Jose del Cabo Fishing Log';
++const tripsHtml = (d.ourTrips ?? '').trim().split(/\n\s*\n/).filter(Boolean).map((x) => `<p>${x.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>`).join('');
+ const mdy = d.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+ ---
+ <Base original={{ lang: 'en-US', head, bodyLd: [] }} solidHeader>
+@@ -90,7 +96,10 @@ const mdy = d.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric',
+             {d.image && (d.caption || d.imageTitle
+               ? <figure class="art-figure"><Fragment set:html={pictures(`<img alt="${q(d.image.alt)}" data-path="${d.image.src}"/>`, '(min-width: 1040px) 960px, 92vw').replace('<img alt=', d.imageTitle ? `<img title="${q(d.imageTitle)}" alt=` : '<img alt=')} />{d.caption && <figcaption>{d.caption}</figcaption>}</figure>
+               : <Fragment set:html={pictures(`<img alt="${d.image.alt}" data-path="${d.image.src}"/>`, '(min-width: 1040px) 960px, 92vw')} />)}
++            {isLog && <p class="log-scope"><strong>Regional conditions this week.</strong> This log is written from regional fishing conditions around San José del Cabo{tripsHtml ? ' and from our own trips (see "On our boats this week")' : ''}.</p>}
+             <Content />
++            {tripsHtml && <h2>On our boats this week</h2>}
++            {tripsHtml && <Fragment set:html={tripsHtml} />}
+             {d.tags.map((t) => <a href={tagUrl(t)} rel="tag">{t}</a>)}
+           </article>
+           {newer && <section><a href={`/fishing-reports/${newer.id}`}>Next <h2>{newer.data.title}</h2></a></section>}
