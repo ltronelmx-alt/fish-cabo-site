@@ -1991,6 +1991,36 @@
    "find": "Cabo San Lucas boasts deep drop-offs just miles from the marina",
    "replace": "Los Cabos has deep drop-offs just a few miles from Puerto Los Cabos Marina",
    "note": "2026-12-01 audit 360 (coordinator, R3 consistency C2/C3)"
+  },
+  {
+   "page": "fishing-boats/26ft-super-panga",
+   "find": "If you need one, the 27ft Premium Center Console and larger boats have one",
+   "replace": "If you need one, the 27ft, 29ft, 30ft, 31ft and 35ft boat pages list an onboard toilet",
+   "note": "2026-12-01 LA POLICE reserves R1/R2/R4 (coordinator): factual accuracy"
+  },
+  {
+   "page": "family-fishing-charters-san-jose-del-cabo",
+   "find": "Each boat page lists its group size, shade, seating and onboard toilet",
+   "replace": "Each boat page lists its group size, shade and seating, and whether an onboard toilet is listed",
+   "note": "2026-12-01 LA POLICE reserves R1/R2/R4 (coordinator): factual accuracy"
+  },
+  {
+   "page": "fishing-boats/23ft-panga",
+   "find": "Yes. The page describes it as simple and practical",
+   "replace": "Yes. It is simple and practical",
+   "note": "2026-12-01 LA POLICE reserves R1/R2/R4 (coordinator): factual accuracy"
+  },
+  {
+   "page": "fishing-boats/35ft-premium-cuddy-cabin",
+   "find": "Yes. The page describes it as a practical choice",
+   "replace": "Yes. It is a practical choice",
+   "note": "2026-12-01 LA POLICE reserves R1/R2/R4 (coordinator): factual accuracy"
+  },
+  {
+   "page": "fishing-boats/27ft-premium-center-console",
+   "find": "Yes. The page lists couples, families and small groups",
+   "replace": "Yes. It suits couples, families and small groups",
+   "note": "2026-12-01 LA POLICE reserves R1/R2/R4 (coordinator): factual accuracy"
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"
