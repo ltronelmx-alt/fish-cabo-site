@@ -118,7 +118,10 @@ try {
   section = 'Switch ON (production)';
   const homeOn = page('index.html'), boatsOn = page('fishing-boats.html'), pangaOn = page('fishing-boats/23ft-panga.html'), caboOn = page('cabo-fishing.html');
   t('/book-now page built and in the sitemap', existsSync('dist/book-now.html') && page('sitemap.xml').includes('<loc>https://fish-cabo.com/book-now</loc>'));
-  t('header BOOK NOW + FAQ Book Now → /book-now', count(homeOn, /href="\/book-now"[^>]*>BOOK NOW</g) === 2 && /href="\/book-now"[^>]*>Book Now</.test(homeOn) && /href="\/book-now"[^>]*>Book Now</.test(caboOn));
+  // Same markup note as the OFF case: check the header + menu BOOK NOW links themselves (data-track), all → /book-now.
+  { const bn = [...homeOn.matchAll(/<a\b[^>]*data-track="(book_now_[a-z]+)"[^>]*>/g)].map((m) => [m[1], (m[0].match(/href="([^"]*)"/) || [])[1]]);
+    const tracks = bn.map(([k]) => k);
+    t('header BOOK NOW + FAQ Book Now → /book-now', tracks.includes('book_now_header') && tracks.includes('book_now_menu') && bn.every(([, h]) => h === '/book-now') && /href="\/book-now"[^>]*>Book Now</.test(homeOn) && /href="\/book-now"[^>]*>Book Now</.test(caboOn), JSON.stringify(bn)); }
   t('BOOK THIS BOAT with preselection on the fleet page (10) and each boat page', new Set([...boatsOn.matchAll(/href="\/book-now\?boat=(boat-\d\d)"/g)].map((m) => m[1])).size === 10 && /href="\/book-now\?boat=boat-01"/.test(pangaOn));
   t('NO old direct-payment link left on any page (Stripe Payment Links, Wise, PayPal)', !execSync("grep -rlE 'buy\\.stripe\\.com|wise\\.com/pay|paypal\\.' dist --include=*.html || true").toString().trim());
   t('pages say booking is open', /<html[^>]*data-booking="open"/.test(homeOn));
