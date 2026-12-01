@@ -2072,6 +2072,12 @@
    "find": "<p>Fishing opportunities vary with seasonal conditions, water temperature, bait availability, and weather. This calendar is a general guide, not a guarantee of catches.</p>",
    "replace": "<p>Fishing opportunities vary with seasonal conditions, water temperature, bait availability, and weather. This calendar is a general guide, not a guarantee of catches.</p><p><em>Last reviewed: <time datetime=\"2026-12-01\">December 1, 2026</time>.</em></p>",
    "note": "2026-12-01 GEO round 2 (agent 02): visible review date"
+  },
+  {
+   "page": "cabo-san-lucas-fishing-charters",
+   "find": "Cabo San Lucas Fishing Charters | Depart from San José del Cabo",
+   "replace": "Cabo San Lucas Fishing Charters | From San José del Cabo",
+   "note": "2026-12-01 SEO round 2 (agent 01 integration 1): title 63 → 56 characters (title, og:title, twitter:title)"
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"
