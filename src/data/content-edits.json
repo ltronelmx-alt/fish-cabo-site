@@ -1755,8 +1755,9 @@
   {
    "page": "family-fishing-charters-san-jose-del-cabo",
    "find": "<p>Tell us about your family before making a reservation so we can help you compare suitable options.</p>",
-   "replace": "<p>Tell us about your family before making a reservation so we can help you compare suitable options.</p><p>Boats often chosen by families: <a href=\"/fishing-boats/27ft-premium-center-console\">27ft Premium Center Console</a> (1–4 guests), <a href=\"/fishing-boats/30ft-cuddy-cabin\">30ft Cuddy Cabin</a> (1–6 guests), <a href=\"/fishing-boats/38ft-flybridge\">38ft Flybridge</a> (1–8 guests), <a href=\"/fishing-boats/44ft-premium-flybridge\">44ft Premium Flybridge</a> (1–10 guests). Each boat page lists its group size, shade, seating and onboard toilet.</p>",
-   "by": "agent01 audit 2026-12-01 (SEO-001 links)"
+   "replace": "<p>Tell us about your family before making a reservation so we can help you compare suitable options.</p><p>Boats often chosen by families: <a href=\"/fishing-boats/27ft-premium-center-console\">27ft Premium Center Console</a> (1–4 guests), <a href=\"/fishing-boats/30ft-cuddy-cabin\">30ft Cuddy Cabin</a> (1–6 guests), <a href=\"/fishing-boats/38ft-flybridge\">38ft Flybridge</a> (1–8 guests), <a href=\"/fishing-boats/44ft-premium-flybridge\">44ft Premium Flybridge</a> (1–10 guests). Each boat page lists its group size, shade and seating, and whether an onboard toilet is listed.</p>",
+   "by": "agent01 audit 2026-12-01 (SEO-001 links)",
+   "note": " | 2026-12-01 LA POLICE R2 wording folded in (keeps the script idempotent)"
   },
   {
    "page": "family-fishing-charters-san-jose-del-cabo",
@@ -1996,12 +1997,6 @@
    "page": "fishing-boats/26ft-super-panga",
    "find": "If you need one, the 27ft Premium Center Console and larger boats have one",
    "replace": "If you need one, the 27ft, 29ft, 30ft, 31ft and 35ft boat pages list an onboard toilet",
-   "note": "2026-12-01 LA POLICE reserves R1/R2/R4 (coordinator): factual accuracy"
-  },
-  {
-   "page": "family-fishing-charters-san-jose-del-cabo",
-   "find": "Each boat page lists its group size, shade, seating and onboard toilet",
-   "replace": "Each boat page lists its group size, shade and seating, and whether an onboard toilet is listed",
    "note": "2026-12-01 LA POLICE reserves R1/R2/R4 (coordinator): factual accuracy"
   },
   {
