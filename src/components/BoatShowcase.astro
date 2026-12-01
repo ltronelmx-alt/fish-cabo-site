@@ -89,9 +89,11 @@ const sizes = '(min-width: 980px) 50vw, 100vw';
   .ss-prev { left: 12px; } .ss-next { right: 12px; }
   .ss-arrow:hover, .ss-arrow:focus-visible { background: var(--yellow, #ffcd38); }
   .ss-foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: linear-gradient(transparent, rgba(0,0,0,.55)); }
-  .ss-dots { display: flex; gap: 6px; flex-wrap: wrap; }
-  .ss-dot { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #fff; background: transparent; padding: 0; cursor: pointer; }
-  .ss-dot[aria-current='true'] { background: #fff; }
+  /* a11y 2026-12-01 (WCAG 2.5.8): each dot is a 24×24 px target; the visible dot stays the same 11 px ring */
+  .ss-dots { display: flex; gap: 0; flex-wrap: wrap; margin-left: -6.5px; }
+  .ss-dot { width: 24px; height: 24px; border-radius: 50%; border: 0; background: transparent; padding: 0; cursor: pointer; display: grid; place-items: center; }
+  .ss-dot::before { content: ''; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #fff; background: transparent; }
+  .ss-dot[aria-current='true']::before { background: #fff; }
   .ss-count { color: #fff; font-family: var(--font-ui); font-size: 13px; }
   .ss-right { display: flex; align-items: center; gap: 10px; }
   .ss-play { width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,.88); color: #111; cursor: pointer; display: grid; place-items: center; font-size: 12px; line-height: 1; }

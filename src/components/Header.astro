@@ -107,7 +107,8 @@ const wa = `https://wa.me/${SITE.whatsapp.replace(/\D/g, '')}`;
 <script>
   const root = document.documentElement;
   const onScroll = () => root.classList.toggle('scrolled', scrollY > 40);
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  // first check after the first frame (reading scrollY during start-up forced an early layout: PERF-005)
+  addEventListener('scroll', onScroll, { passive: true }); requestAnimationFrame(onScroll);
 
   // desktop dropdown: hover (mouse), click/tap, keyboard
   const dd = document.getElementById('efd-dd'), ddBtn = dd?.querySelector<HTMLButtonElement>('.efd-dd-btn'), panel = document.getElementById('efd-dd-panel');

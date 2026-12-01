@@ -15,8 +15,9 @@ interface Props {
   description?: string;
   solidHeader?: boolean; // page without a photo hero: header is solid from the start
   canonical?: string; // override (paginated archive only)
+  heroFonts?: boolean; // homepage: preload only the font its first screen uses (Barlow Condensed 700 italic)
 }
-const { original, title, description, solidHeader = false, canonical } = Astro.props;
+const { original, title, description, solidHeader = false, canonical, heroFonts = false } = Astro.props;
 const head = original ? fixHead(original.head, { canonical, fallback: heroFallback(original) }) : [];
 const bodyLd = original ? fixHead(original.bodyLd) : [];
 // Safety: every build is "staging" (noindex) unless SITE_ENV=production is set explicitly.
@@ -31,8 +32,9 @@ const beacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
     {original ? <Fragment set:html={head.join('\n')} /> : <><title>{title}</title><meta name="description" content={description} /></>}
     {!isProd && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="preload" href="/fonts/syne-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/syne-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    {/* Performance 2026-12-01: the homepage's first screen uses only Barlow Condensed (Syne / Syne Mono appear lower down) */}
+    {!heroFonts && <link rel="preload" href="/fonts/syne-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />}
+    {!heroFonts && <link rel="preload" href="/fonts/syne-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />}
     <link rel="preload" href="/fonts/efd/barlow-condensed-latin-700-italic.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="theme-color" content="#000000" />
     <slot name="head" />

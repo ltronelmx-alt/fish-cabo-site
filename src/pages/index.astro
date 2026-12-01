@@ -20,11 +20,10 @@ const btn = (s: typeof s0) => s.blocks.filter((b) => b.kind === 'button');
 const c1 = byH2(txt(s1)[0].html!); // intro · why choose · about · book
 const c4 = byH2(txt(s4)[0].html!); // areas · different · fish
 ---
-<Base original={P}>
+<Base original={P} heroFonts>
   <Fragment slot="head">
     <link rel="preload" href="/media/efd/hero-marlin-original.webp" as="image" type="image/webp" fetchpriority="high" media="(min-width: 561px)" />
     <link rel="preload" href="/media/efd/hero-marlin-mobile.webp" as="image" type="image/webp" fetchpriority="high" media="(max-width: 560px)" />
-    <link rel="preload" href="/fonts/efd/montserrat-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin />
   </Fragment>
 
   <!-- Top of the page: owner-approved design (2026-11-15). -->
