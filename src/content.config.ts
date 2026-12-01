@@ -27,6 +27,9 @@ const reports = defineCollection({
     format: z.enum(['html', 'markdown']).default('markdown'),
     draft: z.boolean().default(false),
     originalHead: z.array(z.string()).optional(),
+    // GEO-006 (audit 2026-12-01, round 2): owner's own trip notes for a weekly log (plain text, paragraphs separated by a blank line).
+    // Rendered under "On our boats this week"; left empty when there were no trips, so nothing is ever invented.
+    ourTrips: z.string().optional(),
   }),
 });
 export const collections = { reports };

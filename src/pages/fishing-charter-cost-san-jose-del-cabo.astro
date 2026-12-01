@@ -62,7 +62,8 @@ const body = `
 ${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('')}
 <h2>See your exact price</h2>
 <p>Pick a boat, choose 6 or 8 hours and your date, then tap SHOW MY PRICE. No personal details are needed until you have seen your price. Families can also read our <a href="/family-fishing-charters-san-jose-del-cabo">family fishing charters</a> guide, and more answers are in our <a href="/cabo-fishing-faq">Cabo fishing FAQ</a>.</p>
-<p><a href="${book}">SHOW MY PRICE</a></p>`;
+<p><a href="${book}">SHOW MY PRICE</a></p>
+<p><em>Last reviewed: <time datetime="2026-12-01">December 1, 2026</time>.</em></p>`;
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const ld = {

@@ -1853,7 +1853,8 @@
    "page": "cabo-fishing-faq",
    "_note": "Audit 2026-12-01 agent 02 (GEO): GEO-007 direct answer + link to the new comparison page (facts: grounds pages; neutral geography).",
    "find": "<h4>What types of fishing trips can we book?</h4>",
-   "replace": "<h4>Is San José del Cabo or Cabo San Lucas better for fishing?</h4><p>Both are good bases for fishing in Los Cabos. Our boats leave from Puerto Los Cabos Marina in San José del Cabo, about 10 miles from Gordo Banks. Cabo San Lucas is about 30 km (19 miles) to the west, around half an hour by road.</p><p>Read our comparison: <a href=\"/san-jose-del-cabo-vs-cabo-san-lucas-fishing\">San José del Cabo vs Cabo San Lucas for Sportfishing</a>.</p><h4>What types of fishing trips can we book?</h4>"
+   "replace": "<h4>Is San José del Cabo or Cabo San Lucas better for fishing?</h4><p>Both are good bases for fishing in Los Cabos. Our boats leave from Puerto Los Cabos Marina in San José del Cabo, about 10 miles from Gordo Banks. Cabo San Lucas Marina is about 38 km (23 miles) to the west by road, around 45 minutes.</p><p>Read our comparison: <a href=\"/san-jose-del-cabo-vs-cabo-san-lucas-fishing\">San José del Cabo vs Cabo San Lucas for Sportfishing</a>.</p><h4>What types of fishing trips can we book?</h4>",
+   "note": " | 2026-12-01 road distances verified on Google Maps from the marina (37.7 km / ~43 min to Cabo San Lucas Marina)"
   },
   {
    "page": "cabo-fishing-faq",
@@ -1883,7 +1884,8 @@
    "page": "cabo-san-lucas-fishing-charters",
    "_note": "Audit 2026-12-01 agent 02 (GEO): GEO-007 direct answer for guests staying in Cabo San Lucas + link to the comparison page.",
    "find": "<p>Please plan your transportation to the departure marina before your scheduled fishing trip.</p>",
-   "replace": "<p>Please plan your transportation to the departure marina before your scheduled fishing trip.</p><p>San José del Cabo is about 30 km (19 miles) from Cabo San Lucas, around half an hour by road, and our trips normally depart at 6:30 AM. Compare both towns in <a href=\"/san-jose-del-cabo-vs-cabo-san-lucas-fishing\">San José del Cabo vs Cabo San Lucas for Sportfishing</a>.</p>"
+   "replace": "<p>Please plan your transportation to the departure marina before your scheduled fishing trip.</p><p>Puerto Los Cabos Marina is about 38 km (23 miles) from Cabo San Lucas Marina, around 45 minutes by road, and our trips normally depart at 6:30 AM. Compare both towns in <a href=\"/san-jose-del-cabo-vs-cabo-san-lucas-fishing\">San José del Cabo vs Cabo San Lucas for Sportfishing</a>.</p>",
+   "note": " | 2026-12-01 road distances verified on Google Maps from the marina (37.7 km / ~43 min to Cabo San Lucas Marina)"
   },
   {
    "page": "cabo-san-lucas-fishing-charters",
@@ -2052,6 +2054,24 @@
    "find": "<p><a href=\"/book-now\">CHECK DATES &amp; PRICE</a></p>",
    "replace": "<p><a href=\"/book-now\">CHECK DATES &amp; PRICE</a></p><p><em>Last reviewed: <time datetime=\"2026-12-01\">December 1, 2026</time>.</em></p>",
    "note": "2026-12-01 GEO round 2 (agent 02): answer-first summary + last reviewed date (validated facts only, no distance figure)"
+  },
+  {
+   "page": "gordo-banks-fishing",
+   "find": "<h2><strong>Why Choose EXOTIC FISH CABO</strong></h2>",
+   "replace": "<h2><strong>Why Choose Exotic Fish Cabo</strong></h2>",
+   "note": "2026-12-01 GEO round 2 (agent 02): official name; headings are CSS-uppercase, so there is no visual change"
+  },
+  {
+   "page": "fishing-calendar",
+   "find": "<h2>San José del Cabo Fishing Seasons at a Glance</h2>",
+   "replace": "<p><strong>Short answer: fishing is possible all year in San José del Cabo, and the best time depends on the species. Typical patterns: striped marlin, yellowfin tuna, snapper and grouper from January to March; roosterfish, marlin, dorado and wahoo from April to June; blue and black marlin, yellowfin tuna and dorado from July to September; yellowfin tuna, marlin, wahoo and dorado from October to December. No catch is guaranteed.</strong></p><h2>San José del Cabo Fishing Seasons at a Glance</h2>",
+   "note": "2026-12-01 GEO round 2 (agent 02): answer-first summary from the page's own seasons table"
+  },
+  {
+   "page": "fishing-calendar",
+   "find": "<p>Fishing opportunities vary with seasonal conditions, water temperature, bait availability, and weather. This calendar is a general guide, not a guarantee of catches.</p>",
+   "replace": "<p>Fishing opportunities vary with seasonal conditions, water temperature, bait availability, and weather. This calendar is a general guide, not a guarantee of catches.</p><p><em>Last reviewed: <time datetime=\"2026-12-01\">December 1, 2026</time>.</em></p>",
+   "note": "2026-12-01 GEO round 2 (agent 02): visible review date"
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"
