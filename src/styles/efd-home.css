@@ -297,6 +297,13 @@
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
+/* Desktop only (owner, 2026-12-01, option B): narrower black band on the left — the photo starts at x=360 instead of 560
+   and its left fade is shorter (7 % instead of 14 %). Same file, same pixels; the phone layout is unchanged. */
+@media (min-width: 861px) {
+  .efd .efd-photo { left: calc(360 * var(--efd-u));
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 100%), linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 100%), linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%); }
+}
 /* The original decoration image and its heavy black frame are intentionally not rendered. */
 .efd .efd-glossy-wordmark { position: absolute; left: calc(1500 * var(--efd-u)); top: calc(530 * var(--efd-u));
   width: calc(1400 * var(--efd-u)); max-width: none; height: auto; pointer-events: none;
