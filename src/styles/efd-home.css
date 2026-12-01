@@ -304,6 +304,12 @@
     -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 100%), linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
     mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 100%), linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%); }
 }
+/* Fleet section, desktop 861–1200 px (owner, 2026-12-01): the paragraph wrapped onto the EXPLORE OUR FISHING BOATS button.
+   The paragraph keeps at least 400 px of width and the button always sits below it. Larger screens are unchanged. */
+@media (min-width: 861px) and (max-width: 1200px) {
+  .efd .efd-fl-p { width: max(calc(1560 * var(--efd-u)), 400px); }
+  .efd .efd-fleet .efd-btn-line { top: max(calc(1225 * var(--efd-u) + 10px), calc(890 * var(--efd-u) + 6.4em)); }
+}
 /* The original decoration image and its heavy black frame are intentionally not rendered. */
 .efd .efd-glossy-wordmark { position: absolute; left: calc(1500 * var(--efd-u)); top: calc(530 * var(--efd-u));
   width: calc(1400 * var(--efd-u)); max-width: none; height: auto; pointer-events: none;
