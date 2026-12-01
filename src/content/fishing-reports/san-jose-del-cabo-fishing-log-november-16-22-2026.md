@@ -15,7 +15,7 @@ draft: false
 
 **Yellowfin tuna were more dependable at both Gordo Banks during November 16–22, 2026, and wahoo gave anglers a second target, especially at Punta Gorda and Inner Gordo.** Local crews reported their best tuna action in the afternoon, when northerly winds also tended to pick up.
 
-This regional log draws on the [November 22 Gordo Banks Pangas bulletin](https://gordobanks.com/tuna-and-wahoo/) and its [November 15 report](https://gordobanks.com/slow-tuna-bite-opportunities-for-big-ones/) for comparison. The catches and hookups below come from those regional reports.
+Catch and hookup observations in this log reflect regional activity, not verified Exotic Fish Cabo catches.
 
 ## Weather and Ocean Conditions
 
@@ -25,7 +25,7 @@ That timing matters for anglers deciding when to fish the banks. The stronger tu
 
 ## Yellowfin Tuna — A More Consistent Bite at Both Banks
 
-Gordo Banks Pangas reported a steadier bite at **Inner and Outer Gordo** after a week when long tuna outings sometimes ended without a fish. This week’s catches ranged from very small yellowfin to fish around **200 lb**. Some local crews reported landing **seven to eight tuna** in an afternoon. Those counts describe particularly productive outings, and the bulletin gives no typical catch count for morning trips.
+Regional observations indicated a steadier bite at **Inner and Outer Gordo** after a week when long tuna outings sometimes ended without a fish. This week’s catches ranged from very small yellowfin to fish around **200 lb**. Some local crews reported landing **seven to eight tuna** in an afternoon. Those counts describe particularly productive outings, and the bulletin gives no typical catch count for morning trips.
 
 Live sardines were still unavailable in the regional report. Squid, chiwili, and small live skipjack or bulito all produced tuna. With small fish and much heavier yellowfin feeding on the same grounds, the source favored staying with at least 50- or 60-pound-test line.
 
