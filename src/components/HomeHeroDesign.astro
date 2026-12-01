@@ -170,11 +170,13 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
   // 2026-12-01: and never before the hero photo has been painted (largest-contentful-paint reported, or the page has loaded and
   // shown a frame where that report does not exist), so on slow phones they cannot delay the hero photo either.
   {
-    const imgs = Array.from(document.querySelectorAll<SVGImageElement>('image[data-href]'));
     let done = false, painted = false, wanted = false;
-    const fill = () => { if (done) return; done = true; imgs.forEach((i) => i.setAttribute('href', i.getAttribute('data-href')!)); };
+    // queried at fill time so the carousel's loop copies (made after load) get their pictures too
+    const fill = () => { if (done) return; done = true; document.querySelectorAll<SVGImageElement>('image[data-href]').forEach((i) => i.setAttribute('href', i.getAttribute('data-href')!)); };
     const want = () => { wanted = true; if (painted) fill(); };
-    const ready = () => { if (painted) return; painted = true; if (wanted) fill(); };
+    // font faces not used by the first screen (Syne, Syne Mono, Montserrat, Poppins — src/styles/fonts-late.css) are added now
+    const fonts = () => { const n = document.getElementById('efc-late-fonts'); if (!n) return; const css = (n.textContent || '').replace(/<\/?style[^>]*>/g, ''); n.remove(); const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); };
+    const ready = () => { if (painted) return; painted = true; fonts(); if (wanted) fill(); };
     const loaded = () => requestAnimationFrame(() => setTimeout(() => { ready(); want(); }, 50));
     try {
       if (PerformanceObserver.supportedEntryTypes?.includes('largest-contentful-paint')) {

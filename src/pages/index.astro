@@ -108,6 +108,8 @@ const c4 = byH2(txt(s4)[0].html!); // areas · different · fish
 </style>
 
 <style is:global>
+  /* Performance 2026-12-01: screen-reader-only text (never visible) does not need a web font download */
+  .efd .efd-sr { font-family: system-ui, sans-serif; }
   .hero-text h1 { margin-bottom: 0.4em; }
   .hero-text p { max-width: 900px; font-size: var(--fs-lead); line-height: 1.6; }
   .hero-text p strong { font-weight: 400; color: #f0f0f0; }
