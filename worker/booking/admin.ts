@@ -6,7 +6,9 @@ import { paypalMode, paypalPaymentsOn } from './paypal';
 import { gcalStatus } from './gcal';
 import { get2fa, enabled as twoFaOn, epochOf, setup2fa, enable2fa, verifyLogin, disable2fa, status2fa } from './totp';
 import { paypalEnabled } from './envmode';
-import { json, nowIso, newId, newRef, newToken, hmacHex, sha256Hex, safeEqual, rateLimit, isDate, localToday, addDays } from './util';
+import { json, nowIso, newId, newRef, newToken, hmacHex, sha256Hex, safeEqual, rateLimit, isDate, localToday, addDays, cutoffPassed } from './util';
+/** Owner rule 2026-12-01: no manual last-minute booking either — the 15:00-day-before deadline applies in /booking-admin too. */
+const ADMIN_CUTOFF = 'Booking deadline passed: bookings close at 3:00 PM (Los Cabos time) the day before the trip — no manual last-minute booking (owner rule 2026-12-01).';
 import { db, boats, audit, loadRes, runSweep, cron, isProductionEnv, isStagingEnv, adminUrl, bookingOpen, cardPaymentsOn, cardEnabled, stripeMode as stripeModeOf, notifyConfirmed, sendLogged, sendOnce, findOptions, parseSel, chargeCents, dayStates, priceOf, durationsOf, BOOKED_MSG, TERMS_VERSION, type BEnv, type Boat } from './core';
 import * as M from './emails';
 import type { Res } from './emails';
@@ -16,7 +18,7 @@ const COOKIE = 'efc_admin';
 const TTL = 12 * 3600;
 const STATUSES = ['DRAFT', 'HELD', 'AWAITING_PAYMENT', 'AWAITING_PAYMENT_VERIFICATION', 'CONFIRMED', 'CANCELED', 'EXPIRED', 'PAYMENT_EXCEPTION', 'REFUND_PENDING', 'REFUNDED'];
 const SETTING_RANGES: Record<string, [number, number]> = {
-  min_lead_hours: [0, 240], departure_hour_local: [0, 23], departure_minute_local: [0, 59], booking_window_days: [7, 730], stripe_fee_pct: [0, 20],
+  departure_hour_local: [0, 23], departure_minute_local: [0, 59], booking_window_days: [7, 730], stripe_fee_pct: [0, 20],
   stripe_hold_minutes: [31, 120], wise_hold_hours: [1, 168], override_hold_hours: [1, 336],
 };
 
@@ -289,6 +291,7 @@ async function action(request: Request, env: BEnv, d: D1Database, body: Record<s
       const amount = Math.round(Number(body.amount) * 100);
       if (!Number.isFinite(amount) || amount < r.deposit_usd * 100) return fail(`Amount received must be at least the deposit (${r.deposit_usd} USD).`);
       let ok = await d.prepare(`UPDATE reservations SET status = 'CONFIRMED', hold_expires_at = NULL, updated_at = ? WHERE id = ? AND status = 'AWAITING_PAYMENT_VERIFICATION' AND holds_slot = 1 RETURNING id`).bind(now, r.id).first();
+      if (!ok && r.status === 'EXPIRED' && cutoffPassed(r.date)) return fail(`${ADMIN_CUTOFF} This Wise hold had already expired, so it cannot be revived for this date: refund the customer or move the booking to another date.`);
       if (!ok && r.status === 'EXPIRED') {
         try { ok = await d.prepare(`UPDATE reservations SET status = 'CONFIRMED', holds_slot = 1, hold_expires_at = NULL, updated_at = ? WHERE id = ? AND holds_slot = 0 RETURNING id`).bind(now, r.id).first(); }
         catch (e) { if (!/UNIQUE/i.test(String(e))) throw e; return fail('The 24 h hold expired and this boat/date has been booked by someone else since. Refund the customer or record a second trip.'); }
@@ -327,6 +330,7 @@ async function action(request: Request, env: BEnv, d: D1Database, body: Record<s
     case 'move_date': {
       const date = String(body.date || '');
       if (!isDate(date) || date < localToday()) return fail('Choose a future date.');
+      if (date !== r.date && cutoffPassed(date)) return fail(ADMIN_CUTOFF);
       if (!r.holds_slot || !['CONFIRMED', 'AWAITING_PAYMENT', 'AWAITING_PAYMENT_VERIFICATION', 'HELD'].includes(r.status)) return fail(`Not possible from ${r.status}`);
       try {
         await d.batch([
@@ -368,6 +372,7 @@ async function secondTrip(request: Request, env: BEnv, d: D1Database, b: Record<
   const str = (k: string, max: number) => String(b[k] ?? '').trim().slice(0, max);
   const f = { first: str('fname', 80), last: str('lname', 80), email: str('email', 120).toLowerCase(), phone: str('phone', 40), message: str('message', 5000) || '(second trip recorded by the owner)' };
   if (!isDate(date) || date < localToday()) return fail('Choose a future date');
+  if (cutoffPassed(date)) return fail(ADMIN_CUTOFF);
   if (total == null) return fail(`Boat #${boat.number} offers ${durationsOf(boat).join(' or ')}-hour trips only.`);
   if (!f.first || !f.last || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email) || (f.phone.match(/\d/g) || []).length < 6) return fail('Customer name, valid email and phone are required');
   if (!Number.isInteger(people) || people < 1 || people > boat.capacity) return fail(`People: 1–${boat.capacity}`);
@@ -414,7 +419,8 @@ async function phoneBooking(request: Request, env: BEnv, d: D1Database, b: Recor
   const date = String(b.date || ''), hours = Number(b.hours), people = Number(b.people);
   const total = priceOf(boat, hours);
   if (total == null) return fail(`Boat #${boat.number} offers ${durationsOf(boat).join(' or ')}-hour trips only.`);
-  if (!isDate(date) || date < localToday()) return fail('Choose today or a future date');
+  if (!isDate(date) || date < localToday()) return fail('Choose a future date');
+  if (cutoffPassed(date)) return fail(ADMIN_CUTOFF, 409);
   const str = (k: string, max: number) => String(b[k] ?? '').trim().slice(0, max);
   const f = { first: str('fname', 80), last: str('lname', 80), email: str('email', 120).toLowerCase(), phone: str('phone', 40), message: str('message', 5000) || '(telephone booking)' };
   if (!f.first || (f.phone.match(/\d/g) || []).length < 6) return fail('Customer first name and phone are required');
@@ -430,7 +436,7 @@ async function phoneBooking(request: Request, env: BEnv, d: D1Database, b: Recor
     if (!Number.isFinite(amountCents) || amountCents < boat.deposit_usd * 100) return fail(`Amount received must be at least the deposit (${boat.deposit_usd} USD).`);
   }
   const s = await getSettings(d);
-  // normal availability rules (blocked day, already booked) — the lead-time rule does not apply to the owner
+  // normal availability rules (blocked day, already booked); the 15:00-day-before deadline is checked above (applies to the owner too)
   const state = (await dayStates(d, boat.id, date, date))[date];
   if (state === 'blocked') return fail('This day is blocked for this boat (unblock it in the calendar first).', 409);
   if (state === 'booked' || state === 'pending') return fail(`${BOOKED_MSG} Use “Record second trip” if you have personally checked that a second trip is possible.`, 409);
@@ -502,7 +508,7 @@ async function readiness(env: BEnv, d: D1Database, u: URL) {
   return {
     host: u.hostname, SITE_ENV: e.SITE_ENV || '(not set)', productionRules: isProductionEnv(e, u), publicBookingOpen: bookingOpen(e), cardPaymentsAllowedByConfig: cardEnabled(e), cardPaymentsActive: cardPaymentsOn(e),
     database: { tablesAndIndexesOk: need.every((n) => tables.includes(n)), missing: need.filter((n) => !tables.includes(n)), manualBlocks: blocks.map((b) => `Boat #${Number(b.boat_id.slice(5))} ${b.date}`), ...counts },
-    prices: prices.map((p) => `#${p.n} ${p.h}h $${p.price} (deposit $${p.deposit})`), settings: { stripe_fee_pct: s.stripe_fee_pct, wise_hold_hours: s.wise_hold_hours, min_lead_hours: s.min_lead_hours },
+    prices: prices.map((p) => `#${p.n} ${p.h}h $${p.price} (deposit $${p.deposit})`), settings: { stripe_fee_pct: s.stripe_fee_pct, wise_hold_hours: s.wise_hold_hours, booking_deadline: '15:00 America/Mazatlan, day before' },
     ADMIN_PASSWORD: e.ADMIN_PASSWORD ? 'set' : 'missing', TURNSTILE_SECRET: e.TURNSTILE_SECRET ? 'set' : 'missing',
     CONTACT_TO: e.CONTACT_TO || 'missing', CONTACT_FROM: !from ? 'missing' : { name: from.replace(/<[^>]*>\s*$/, '').trim(), address: fromAddr || 'invalid format' },
     RESEND_API_KEY: resend, adminLinkInOwnerEmails: adminUrl(e), stripe,

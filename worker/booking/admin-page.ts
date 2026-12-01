@@ -61,12 +61,12 @@ tr.click{cursor:pointer}tr.click:hover{background:#fff7ef}.row{display:flex;gap:
 <section id="t-clients" class="hide"><div class="card" style="overflow:auto"><p><small>Private list: customer name and email address only, one line per email (from the bookings).</small></p><table><thead><tr><th>Customer name</th><th>Customer email</th></tr></thead><tbody id="crows"></tbody></table></div></section>
 <section id="t-boats" class="hide"><div class="card" style="overflow:auto"><p><small>Approved prices (USD). Empty price = that duration is not offered (Boat #1: 6 hours only). Every change is recorded (history + audit log). Prices are never shown as a list on the website: customers see one price at a time (SHOW MY PRICE).</small></p>
 <table><thead><tr><th>#</th><th>Boat</th><th>6 h price</th><th>8 h price</th><th>Deposit</th><th>Capacity</th><th>Online</th></tr></thead><tbody id="brows"></tbody></table><p class="msg" id="bmsg"></p></div></section>
-<section id="t-settings" class="hide"><div class="card"><form id="setf" class="row"></form><p class="msg" id="setmsg"></p><p><small>Times use the business timezone America/Mazatlan.</small></p></div>
+<section id="t-settings" class="hide"><div class="card"><form id="setf" class="row"></form><p class="msg" id="setmsg"></p><p><small>Times use the business timezone America/Mazatlan. Booking deadline (fixed, no exception, also for manual bookings): 3:00 PM the day before the trip.</small></p></div>
 <div class="card" id="tfa"><h3>Two-factor authentication (Google Authenticator)</h3><div id="tfab"></div><p class="msg" id="tfam"></p></div></section>
 <section id="t-todo" class="hide"><div class="card"><h2>Needs action</h2><p><small>Only what needs you: Wise deposits to verify, payments not confirmed, emails that failed, trips within 3 days with a problem, refunds to do. Click a line to open the booking (history, emails, actions).</small></p>
 <div style="overflow:auto"><table><thead><tr><th>Why</th><th>Deadline</th><th>Ref</th><th>Trip date</th><th>Boat</th><th>Status</th></tr></thead><tbody id="trows"></tbody></table></div></div></section>
 <section id="t-find" class="hide"><div class="card"><h2>Find a boat &amp; send a booking link</h2>
-<p><small>Same rules as the website (capacity, 6 / 8 hours, 24 h minimum, blocks, bookings and holds). The link only pre-fills /book-now: no booking, no hold, no payment. No customer data goes in the link.</small></p>
+<p><small>Same rules as the website (capacity, 6 / 8 hours, bookings close at 3:00 PM Los Cabos time the day before, blocks, bookings and holds). The link only pre-fills /book-now: no booking, no hold, no payment. No customer data goes in the link.</small></p>
 <form id="ff2" class="row"><label>Date<input type="date" name="date" required></label><label>Duration<select name="hours"><option value="8">8 hours</option><option value="6">6 hours</option></select></label>
 <label>People<input type="number" name="people" min="1" max="10" placeholder="optional"></label><label>Preferred boat<select name="boat" id="fpb"><option value="">Any</option></select></label><button class="b o">Search</button></form>
 <p class="msg" id="fmsg"></p><div id="fres"></div></div></section>
@@ -76,7 +76,7 @@ tr.click{cursor:pointer}tr.click:hover{background:#fff7ef}.row{display:flex;gap:
 <script>
 const $=s=>document.querySelector(s),H=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api=async(p,body)=>{const r=await fetch('/api/admin/'+p,body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','x-efc-admin':'1'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({ok:false,error:'HTTP '+r.status}));if(r.status===401&&p!=='login'){show(false)}return j};
-const SET_LABELS={min_lead_hours:'Minimum notice (hours before departure)',departure_hour_local:'Reference departure hour (0–23)',departure_minute_local:'Reference departure minutes (0–59)',booking_window_days:'Bookable up to (days ahead)',stripe_fee_pct:'Card fee (%)',stripe_hold_minutes:'Card checkout hold (minutes)',wise_hold_hours:'Wise hold (hours)',override_hold_hours:'Second-trip payment hold (hours)'};
+const SET_LABELS={departure_hour_local:'Reference departure hour (0–23)',departure_minute_local:'Reference departure minutes (0–59)',booking_window_days:'Bookable up to (days ahead)',stripe_fee_pct:'Card fee (%)',stripe_hold_minutes:'Card checkout hold (minutes)',wise_hold_hours:'Wise hold (hours)',override_hold_hours:'Second-trip payment hold (hours)'};
 let O=null,month=null;
 const pill=(s,t)=>'<span class="pill '+H(s)+'">'+H(s)+'</span>'+(t?' <span class="pill test">TEST</span>':'');
 const money=c=>'$'+(c/100).toFixed(2);

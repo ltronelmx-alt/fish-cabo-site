@@ -44,3 +44,14 @@ export const cardEnabled = (env: EnvLike, enabled: boolean = launch.CARD_PAYMENT
 /** PayPal allowed by configuration (owner 2026-11-09). Staging/local: yes (the PayPal credentials decide). Production:
  * only once launch.json PAYPAL_PAYMENTS_ENABLED is true — and the credential/PAYPAL_LIVE rules (paypal.ts) apply on top. */
 export const paypalEnabled = (env: EnvLike, enabled: boolean = (launch as { PAYPAL_PAYMENTS_ENABLED?: boolean }).PAYPAL_PAYMENTS_ENABLED === true) => env.SITE_ENV !== 'production' || enabled;
+
+/** Injectable booking clock for tests (2026-12-01, booking deadline 15:00 the day before). Production (SITE_ENV=production
+ * or a fish-cabo.com host): ALWAYS null = the real server clock, whatever the request says. Elsewhere: TEST_NOW (fixed
+ * clock) if set; on 127.0.0.1/localhost with TEST_CLOCK=1, the x-efc-test-now header (per request) wins. */
+export function testNowFor(request: { url: string; headers: { get(k: string): string | null } }, env: EnvLike & { TEST_NOW?: string; TEST_CLOCK?: string }): number | null {
+  const u = new URL(request.url);
+  if (isProductionEnv(env, u)) return null;
+  const read = (v: string | null | undefined) => { if (!v) return null; const n = /^\d{10,}$/.test(v) ? Number(v) : Date.parse(v); return Number.isFinite(n) ? n : null; };
+  if (env.TEST_CLOCK === '1' && isLocalHost(u)) { const h = read(request.headers.get('x-efc-test-now')); if (h != null) return h; }
+  return read(env.TEST_NOW);
+}

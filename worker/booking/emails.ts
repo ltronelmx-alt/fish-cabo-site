@@ -1,10 +1,12 @@
 // Transactional emails (Resend, already used by the contact form). Plain text + simple HTML.
 // Owner rule (2026-11-06): the business receives ONE email per booking, only once it is CONFIRMED and paid
-// Second trips the same day are requested on WhatsApp (REQUEST AVAILABILITY) and recorded by the owner (admin override).
+// Second trips the same day are requested through the site chat / contact form (REQUEST AVAILABILITY) and recorded by the owner (admin override).
 // Public boat references use the boat number and size only ("Boat #3 (27 ft)") — never vessel or captain names.
 // Never for pending/abandoned/canceled/expired/failed attempts. Only exception: money received for a booking that
 // could not be confirmed (PAYMENT_EXCEPTION) — the owner must act (refund or move the date).
-import { esc, usd, usdCents, longDate, localDateTime } from './util';
+import { esc, usd, usdCents, longDate, localDateTime, localToday, addDays } from './util';
+/** Owner 2026-12-01 (§6): subject/first line of the owner notification for a confirmed booking for tomorrow. */
+export const URGENT_TOMORROW = 'URGENT — NEW BOOKING FOR TOMORROW — DEPARTURE 6:30 AM';
 
 export type Res = {
   id: string; ref: string; token: string; boat_id: string; boat_name: string; boat_number: number; boat_size_ft: number; payment_ref?: string | null; payment_amount_cents?: number | null; payment_at?: string | null; terms_version?: string | null; date: string; hours: number; status: string;
@@ -79,6 +81,7 @@ export function ownerConfirmed(r: Res, adminUrl = ADMIN_URL) {
     ['Booking reference', r.ref],
     ['Boat', B(r)],
     ['Fishing date', longDate(r.date)],
+    ['Departure time', '6:30 AM — Puerto Los Cabos Marina'],
     ['People aboard', String(r.people)],
     ['Special requests / notes', r.message || '(none)'],
     ['Total charter price', usd(r.total_usd)],
@@ -93,10 +96,12 @@ export function ownerConfirmed(r: Res, adminUrl = ADMIN_URL) {
     ['Transaction reference', r.payment_ref || r.stripe_payment_intent || '(not recorded)'],
     ['Booked via', r.source === 'online' ? 'Website' : r.source === 'phone' ? 'Owner (telephone booking)' : 'Owner (authorised second trip)'],
   ];
-  const subject = `${test(r)}✅ CONFIRMED ${r.ref} — ${DUR(r.hours)} — Boat #${r.boat_number}, ${r.date}`;
-  const text = `${test(r)}New CONFIRMED booking (deposit verified)\n\nTRIP DURATION: ${DUR(r.hours)}\nCUSTOMER EMAIL: ${email}\n\nThe customer received an automatic deposit receipt only. Send your official confirmation email personally.\n\n${lines(rows)}\n\nCustomer (contact form fields)\n${lines(customerRows(r))}\n\nManage: ${adminUrl}`;
+  // owner 2026-12-01: a confirmed booking for TOMORROW (Los Cabos date when the email is built) is flagged as urgent
+  const urgent = r.date === addDays(localToday(), 1) ? `${URGENT_TOMORROW} — ` : '';
+  const subject = `${test(r)}${urgent}✅ CONFIRMED ${r.ref} — ${DUR(r.hours)} — Boat #${r.boat_number}, ${r.date}`;
+  const text = `${test(r)}${urgent ? URGENT_TOMORROW + '\n\n' : ''}New CONFIRMED booking (deposit verified)\n\nTRIP DURATION: ${DUR(r.hours)}\nCUSTOMER EMAIL: ${email}\n\nThe customer received an automatic deposit receipt only. Send your official confirmation email personally.\n\n${lines(rows)}\n\nCustomer (contact form fields)\n${lines(customerRows(r))}\n\nManage: ${adminUrl}`;
   const mail = r.email ? `<a href="mailto:${esc(r.email)}" style="color:#111">${esc(r.email)}</a>` : esc(email);
-  const html = wrap('New confirmed booking — deposit verified', `<p style="font-size:22px;font-weight:800;margin:0 0 10px;padding:12px 14px;background:#fff3e0;border-left:5px solid #fb7704">TRIP DURATION: ${DUR(r.hours)}</p><p style="font-size:18px;font-weight:700;margin:0 0 6px;padding:12px 14px;background:#f4f1ea;border-left:5px solid #111;user-select:all">CUSTOMER EMAIL: ${mail}</p><p style="margin:0 0 16px;font-size:13px;color:#555">The customer received an automatic deposit receipt only. Send your official confirmation email personally.</p>${table(rows)}<h2 style="font-size:16px;margin:22px 0 8px">Customer</h2>${table(customerRows(r))}<p style="margin-top:20px"><a href="${esc(adminUrl)}" style="color:#111">Open the booking dashboard</a></p>`);
+  const html = wrap('New confirmed booking — deposit verified', `${urgent ? `<p style="font-size:20px;font-weight:800;margin:0 0 10px;padding:12px 14px;background:#fde2e2;border-left:5px solid #c00">${esc(URGENT_TOMORROW)}</p>` : ''}<p style="font-size:22px;font-weight:800;margin:0 0 10px;padding:12px 14px;background:#fff3e0;border-left:5px solid #fb7704">TRIP DURATION: ${DUR(r.hours)}</p><p style="font-size:18px;font-weight:700;margin:0 0 6px;padding:12px 14px;background:#f4f1ea;border-left:5px solid #111;user-select:all">CUSTOMER EMAIL: ${mail}</p><p style="margin:0 0 16px;font-size:13px;color:#555">The customer received an automatic deposit receipt only. Send your official confirmation email personally.</p>${table(rows)}<h2 style="font-size:16px;margin:22px 0 8px">Customer</h2>${table(customerRows(r))}<p style="margin-top:20px"><a href="${esc(adminUrl)}" style="color:#111">Open the booking dashboard</a></p>`);
   return { subject, text, html };
 }
 

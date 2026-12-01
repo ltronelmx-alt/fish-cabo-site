@@ -1,6 +1,6 @@
 // Browser tests of the 5 booking UX requirements (owner, 2026-11-08) against `wrangler dev` (local D1) + a mock Stripe.
 // Usage: PERSIST=/tmp/wpb node tests/booking-ux.mjs   (same wrangler dev command as tests/booking.mjs; port 8788 must be free)
-//  1. CONTACT US + WHATSAPP at every step, no email / mailto, progress survives the detour
+//  1. CONTACT US + CHAT WITH US (former WHATSAPP, opens the chat assistant — 2026-12-01) at every step, no email / mailto, progress survives the detour
 //  2. availability before payment, date taken during checkout → neutral message + alternative dates, details kept
 //  3. exact summary (fee on the deposit only)   4. mobile: no overflow, 44 px targets, back navigation keeps data
 //  5. back from Stripe → retry closes the old checkout (one reservation, one open payment)
@@ -45,8 +45,8 @@ const admin = async (path, body) => {
 };
 const helpOk = async (p, stepId) => {
   const st = p.locator(`#${stepId}`);
-  const c = st.locator('.bk-help a[href="/contact"]'), w = st.locator('.bk-help a[href^="https://wa.me/526241223506"]');
-  return (await c.isVisible()) && (await w.isVisible()) && (await c.innerText()) === 'CONTACT US' && (await w.innerText()) === 'WHATSAPP' && (await c.getAttribute('target')) === '_blank';
+  const c = st.locator('.bk-help a[data-track="booking_help_contact"]'), w = st.locator('.bk-help a[data-efc-chat-open]');
+  return (await c.isVisible()) && (await w.isVisible()) && (await c.innerText()) === 'CONTACT US' && (await w.innerText()) === 'CHAT WITH US' && (await c.getAttribute('target')) === '_blank' && (await st.locator('.bk-help a[href*="wa.me"]').count()) === 0;
 };
 const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
@@ -55,7 +55,7 @@ async function journey(label, ctxOpts) {
   await p.goto(`${BASE}/book-now?boat=3`, { waitUntil: 'networkidle' });
   const steps = [];
   t(`${label}: no email address and no mailto: anywhere on /book-now`, !/mailto:|contact@fish-cabo\.com/i.test(await p.content()));
-  steps.push(['s1', await p.locator('.bk-step').first().locator('.bk-help a[href="/contact"]').isVisible()]);
+  steps.push(['s1', await p.locator('.bk-step').first().locator('.bk-help a[data-track="booking_help_contact"]').isVisible()]);
   steps.push(['s-dur', await helpOk(p, 's-dur')]);
   await p.locator('input[name=duration][value="8"]').check();
   await p.waitForSelector('.day.s-available'); await p.locator('.bk-nav[data-m="1"]').click(); await p.waitForTimeout(400);
@@ -69,15 +69,15 @@ async function journey(label, ctxOpts) {
   await p.selectOption('select[name=people]', '3'); await p.fill('textarea[name=message]', 'Two kids aboard');
   await p.locator('#to-pay').click(); await p.waitForSelector('#s-pay:not([hidden])');
   steps.push(['s-pay', await helpOk(p, 's-pay')]);
-  t(`${label}: CONTACT US + WHATSAPP visible at every step (6/6)`, steps.every(([, ok]) => ok), JSON.stringify(steps));
+  t(`${label}: CONTACT US + CHAT WITH US visible at every step (6/6)`, steps.every(([, ok]) => ok), JSON.stringify(steps));
   const pp = p.locator('input[name=payment][value=paypal]');
   t(`${label}: PayPal shown as a permanent option "PayPal (+6% processing fee)" (owner 2026-11-09), no "Coming Soon", no link`, (await pp.isEnabled()) && (await p.locator('.bk-payopts').innerText()).includes('PayPal (+6% processing fee)') && !/coming soon/i.test(await p.locator('.bk-payopts').innerText()) && (await p.locator('.bk-payopts a').count()) === 0);
   t(`${label}: Wise notice hidden while no method / card is chosen`, await p.locator('#wise-note').isHidden());
   await p.locator('input[name=payment][value=wise]').check();
   const wn = p.locator('#wise-note'); const wtxt = (await wn.innerText()).replace(/\s+/g, ' ').trim();
   const wLinks = await wn.locator('a').evaluateAll((els) => els.map((e) => [e.textContent, e.getAttribute('href'), e.getAttribute('target')]));
-  t(`${label}: Wise selected → "Wise Bank Transfer — Important" notice, exact owner text`, (await wn.isVisible()) && wtxt === 'Wise Bank Transfer — Important Wise deposits may take up to 24 hours to be received and verified. Your booking will only be confirmed once your deposit has been verified. Booking a last-minute fishing trip? Please contact us directly via WhatsApp or our Contact Form before proceeding.', wtxt);
-  t(`${label}: notice links = WhatsApp (official number) + /contact, new tab, no email`, JSON.stringify(wLinks) === JSON.stringify([['WhatsApp', 'https://wa.me/526241223506', '_blank'], ['Contact Form', '/contact', '_blank']]) && !/@|mailto/.test(await wn.innerHTML()), JSON.stringify(wLinks));
+  t(`${label}: Wise selected → "Wise Bank Transfer — Important" notice, exact owner text`, (await wn.isVisible()) && wtxt === 'Wise Bank Transfer — Important Wise deposits may take up to 24 hours to be received and verified. Your booking will only be confirmed once your deposit has been verified. Bookings close at 3:00 PM (Los Cabos local time) the day before your fishing trip.', wtxt);
+  t(`${label}: notice has no WhatsApp / last-minute contact invitation (2026-12-01), no email`, wLinks.length === 0 && !/@|mailto|wa\.me/.test(await wn.innerHTML()), JSON.stringify(wLinks));
   if (ctxOpts.isMobile) { await wn.scrollIntoViewIfNeeded(); await p.screenshot({ path: `${SHOTS}/${label}-wise-note.png` }); t(`${label}: Wise notice fits the screen (no overflow)`, await noOverflow(p)); }
   await p.locator('input[name=payment][value=stripe]').check();
   t(`${label}: switching back to card hides the Wise notice`, await p.locator('#wise-note').isHidden());

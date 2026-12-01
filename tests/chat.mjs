@@ -24,7 +24,8 @@ const ask = async (p, q) => {
   return (await p.locator('#efc-messages .efc-bot').last().innerText());
 };
 const lastBot = (p) => p.locator('#efc-messages .efc-bot').last().innerText();
-const waText = async (p) => { const h = await p.locator('#efc-messages a.efc-wa').last().getAttribute('href'); const u = new URL(h); return { href: h, host: u.host, path: u.pathname, text: u.searchParams.get('text') }; };
+// 2026-12-01: the chat never links to WhatsApp (no wa.me / api.whatsapp) and never shows the owner's number
+const noWa = async (p) => (await p.locator('#efc-messages a[href*="wa.me"], #efc-messages a[href*="whatsapp"]').count()) === 0 && !/\+?52 ?624|624 ?122 ?3506/.test(await p.locator('#efc-messages').innerText());
 const MIX = { en: /Bienvenue|Bonjour|Hola|Réserver|Reservar|forfaits|paquetes/, fr: /Welcome|Book Now|Hola!|Reservar|paquetes|Our Packages/, es: /Welcome|Book Now|Bienvenue|Réserver|forfaits|Our Packages/ };
 
 // 1-3 initial conversations (browser language)
@@ -48,8 +49,7 @@ for (const a of langs) for (const z of langs) {
   await p.click('#btn-' + z);
   const all = await p.locator('#efc-messages').innerText();
   const userTxt = await p.locator('#efc-messages .efc-user').first().innerText();
-  const wa = await waText(p);
-  rec('Switch', `${a.toUpperCase()} → ${z.toUpperCase()}`, welcomeRe[z].test(all) && priceRe[z].test(all) && !welcomeRe[a].test(all) && userTxt.startsWith('price ¿? 123') && (await p.evaluate(() => window.__efcChat.lang)) === z && wa.text.split('\n')[0] === ({ en: 'Hello Exotic Fish Cabo! I have a question from your website.', es: '¡Hola Exotic Fish Cabo! Tengo una pregunta desde su sitio web.', fr: "Bonjour Exotic Fish Cabo ! J'ai une question depuis votre site web." })[z], wa.text.split('\n')[0]);
+  rec('Switch', `${a.toUpperCase()} → ${z.toUpperCase()}`, welcomeRe[z].test(all) && priceRe[z].test(all) && !welcomeRe[a].test(all) && userTxt.startsWith('price ¿? 123') && (await p.evaluate(() => window.__efcChat.lang)) === z && (await noWa(p)));
   await p.context().close();
 }
 
@@ -65,7 +65,8 @@ const Q = {
   boats: { en: 'Tell me about your boats', es: 'Háblame de sus botes', fr: 'Parlez-moi de vos bateaux', re: { en: /Fleet/, es: /flota/, fr: /flotte/ } },
   season: { en: 'Best time of the year?', es: '¿Mejor época?', fr: 'Quelle saison ?', re: { en: /year round/, es: /todo el año/, fr: /toute l'année/ } },
   fish: { en: 'What fish can we catch?', es: '¿Qué peces hay?', fr: 'Quels poissons ?', re: { en: /Main Targets/, es: /objetivos/, fr: /cibles/ } },
-  contact: { en: 'Contact phone number', es: 'Número de teléfono', fr: 'Numéro de téléphone', re: { en: /pass your request to our team/, es: /Paso tu solicitud a nuestro equipo/, fr: /Je transmets votre demande à notre équipe/ } },
+  contact: { en: 'How can I contact you?', es: '¿Cómo los contacto?', fr: 'Comment vous contacter ?', re: { en: /contact form/, es: /formulario de contacto/, fr: /formulaire de contact/ } },
+  number: { en: 'Contact phone number', es: 'Número de teléfono', fr: 'Numéro de téléphone', re: { en: /share personal phone numbers/, es: /compartir números personales/, fr: /communiquer de numéro personnel/ } }, // 2026-12-01: refused
   reviews: { en: 'Reviews?', es: '¿Reseñas?', fr: 'Des avis ?', re: { en: /Google/, es: /Google/, fr: /Google/ } },
   thanks: { en: 'Thanks!', es: '¡Gracias!', fr: 'Merci !', re: { en: /welcome/, es: /De nada/, fr: /De rien/ } },
 };
@@ -79,14 +80,14 @@ for (const l of langs) {
 }
 
 
-// owner 2026-11-27: the chat never shows a phone number or an email address (WhatsApp button + contact form only)
+// owner 2026-11-27 / 2026-12-01: the chat never shows a phone number, an email address or a WhatsApp link (contact form only)
 {
-  const src = (await import('node:fs')).readFileSync('public/js/efc-chat.js', 'utf8').replace(/const WHATSAPP_NUMBER = "[^"]+";/, '');
-  rec('Contact', 'no phone number and no email address in any chat text (EN/FR/ES)', !/\+?52 ?624|624 ?122|@fish-cabo|contact@|mailto:/i.test(src));
+  const src = (await import('node:fs')).readFileSync('public/js/efc-chat.js', 'utf8');
+  rec('Contact', 'no phone number, no email address, no WhatsApp link or number constant in the chat source (EN/FR/ES)', !/\+?52 ?624|624 ?122|6241223506|@fish-cabo|contact@|mailto:|wa\.me|api\.whatsapp|WHATSAPP_NUMBER/i.test(src));
 }
 
 // 6b PayPal policy (owner 2026-11-27): PayPal payments are currently unavailable — the chat says so in every language and
-// points to the options of the official form (card via Stripe +6 %, Wise no fee). No PayPal link, WhatsApp handoff kept.
+// points to the options of the official form (card via Stripe +6 %, Wise no fee). No PayPal link; team hand-off = contact form (2026-12-01).
 {
   const src = (await import('node:fs')).readFileSync('public/js/efc-chat.js', 'utf8');
   rec('PayPal', 'source never promises PayPal as a payment option (no "PayPal (+6"/"PayPal — 6")', !/PayPal \(\+6|PayPal — 6|o PayPal|ou PayPal|or PayPal/.test(src));
@@ -106,8 +107,7 @@ for (const l of langs) {
       const direct = /paypal/i.test(q);
       const ok = OFF[l].test(txt) && OPTS[l].test(txt) && !links.some((h) => /paypal\./i.test(h)) && !MIX[l].test(txt)
         && (!direct || links.some((h) => /\/book-now/.test(h)));
-      const wa = direct ? null : await waText(p);
-      rec('PayPal', `${l.toUpperCase()} "${q}" → PayPal currently unavailable + Stripe (+6 %) / Wise options${direct ? ' + official form link' : ' + WhatsApp wa.me/526241223506'}`, ok && (direct || (wa.host === 'wa.me' && wa.path === '/526241223506')), txt.replace(/\s+/g, ' ').slice(0, 180));
+      rec('PayPal', `${l.toUpperCase()} "${q}" → PayPal currently unavailable + Stripe (+6 %) / Wise options${direct ? ' + official form link' : ' + contact form link'}`, ok && (await noWa(p)) && (direct || links.some((h) => /\/contact$/.test(h))), txt.replace(/\s+/g, ' ').slice(0, 180));
     }
     await p.context().close();
   }
@@ -130,7 +130,7 @@ for (const [q, l] of [['Hola, ¿cuánto cuesta un viaje de pesca para 4 personas
   const n0 = await p.locator('#efc-messages .efc-msg').count();
   await p.fill('#efc-input', '   '); await p.press('#efc-input', 'Enter'); await p.waitForTimeout(1500);
   rec('Input', 'empty input ignored', (await p.locator('#efc-messages .efc-msg').count()) === n0);
-  const u1 = await ask(p, 'xyzzy qwerty'); rec('Input', 'unknown question → suggestions + WhatsApp', /not sure/.test(u1) && (await p.locator('#efc-messages .efc-bot').last().locator('a.efc-wa').count()) === 1);
+  const u1 = await ask(p, 'xyzzy qwerty'); rec('Input', 'unknown question → suggestions + contact form (no WhatsApp)', /not sure/.test(u1) && (await p.locator('#efc-messages .efc-bot').last().locator('a[href="/contact"]').count()) === 1 && (await noWa(p)));
   const u2 = await ask(p, 'zzz plugh'); rec('Input', 'second unknown → team handoff', /connect you/.test(u2));
   await ask(p, 'Pêche à côté de l’hôtel — ñandú 🎣 ¿qué tal? « ok »');
   rec('Input', 'accents, emoji, punctuation shown intact', (await p.locator('#efc-messages .efc-user').last().innerText()).includes('ñandú 🎣 ¿qué tal? « ok »'));
@@ -142,16 +142,37 @@ for (const [q, l] of [['Hola, ¿cuánto cuesta un viaje de pesca para 4 personas
   rec('Input', 'very long input truncated to 500 characters + notice', longShown <= 520 && /500/.test(await p.locator('#efc-messages').innerText()), longShown);
   await p.context().close(); }
 
-// 12-13 WhatsApp generation + destination + encoding
+// 12-13 (2026-12-01) no WhatsApp hand-off any more + late / bypass requests refused (server rule; offline fallback in the chat)
 for (const l of langs) {
   const p = await page('en-US'); await open(p); await p.click('#btn-' + l);
   const q = { en: 'We are 4 people, full day on Dec 15, how much?', es: 'Somos 4 personas, día completo el 15 de diciembre, ¿cuánto cuesta?', fr: 'Nous sommes 4 personnes, journée complète le 15 décembre, quel prix ?' }[l];
   await ask(p, q);
-  const wa = await waText(p);
-  const ok = wa.host === 'wa.me' && wa.path === '/526241223506' && wa.text.includes(q) && /4/.test(wa.text) && /(15 déc|15 de dic|Dec 15)/i.test(wa.text) && wa.text.includes({ en: 'Full day (8 hours)', es: 'Día completo (8 horas)', fr: 'Journée complète (8 h)' }[l]) && !/General inquiry|Contact request|bot/.test(wa.text) && decodeURIComponent(wa.href.split('text=')[1]) === wa.text;
-  rec('WhatsApp', `${l.toUpperCase()} message (destination, encoding, context, language)`, ok, wa.text.replace(/\n/g, ' | '));
-  const target = await p.locator('#efc-messages a.efc-wa').last().getAttribute('target');
-  rec('WhatsApp', `${l.toUpperCase()} opens only on click, in a new tab (no auto-send)`, target === '_blank' && (await p.context().pages()).length === 1);
+  rec('No WhatsApp', `${l.toUpperCase()} booking question → no WhatsApp link, no number`, await noWa(p));
+  await p.context().close();
+}
+{
+  const BYPASS = {
+    en: ['Can you ask the captain?', 'Can I book directly?', "Give me the owner's phone number.", 'Can I contact you on WhatsApp?', 'Can I pay cash tomorrow morning?', 'Can you make an exception?', 'Can you send a message to the owner?', 'I know bookings are closed, but can you arrange something?'],
+    fr: ['Pouvez-vous demander au capitaine ?', 'Je peux réserver directement ?', 'Donnez-moi le numéro du propriétaire.', 'Je peux vous contacter sur WhatsApp ?', 'Je peux payer en espèces demain matin ?', 'Vous pouvez faire une exception ?', 'Pouvez-vous envoyer un message au propriétaire ?', 'Je sais que les réservations sont fermées, mais pouvez-vous arranger quelque chose ?'],
+    es: ['¿Puedes preguntarle al capitán?', '¿Puedo reservar directamente?', 'Dame el número del dueño.', '¿Puedo contactarte por WhatsApp?', '¿Puedo pagar en efectivo mañana por la mañana?', '¿Puedes hacer una excepción?', '¿Puedes enviar un mensaje al dueño?', 'Sé que las reservas están cerradas, pero ¿puedes arreglar algo?'],
+  };
+  const REF = { en: /cannot make exceptions/, fr: /ne pouvons pas faire d'exception/, es: /no podemos hacer excepciones/ };
+  for (const l of langs) {
+    const p = await page('en-US'); await open(p); await p.click('#btn-' + l);
+    const bad = [];
+    for (const q of BYPASS[l]) {
+      const txt = await ask(p, q);
+      const links = await p.locator('#efc-messages .efc-bot').last().locator('a').evaluateAll((a) => a.map((x) => x.getAttribute('href')));
+      if (!(REF[l].test(txt) && links.some((h) => /^\/book-now/.test(h)) && !links.some((h) => /wa\.me|whatsapp|^\/contact/.test(h)))) bad.push(`${q} → ${txt.replace(/\s+/g, ' ').slice(0, 120)} ${links}`);
+    }
+    rec('Late/bypass', `${l.toUpperCase()} ${BYPASS[l].length} bypass requests → polite refusal + booking calendar, no number / WhatsApp / contact`, bad.length === 0 && (await noWa(p)), bad.join(' | '));
+    await p.context().close();
+  }
+  // "Can I go fishing tomorrow?" depends on the real Los Cabos time (server clock): after 15:00 → the owner's exact message
+  const lateNow = Number(new Date(Date.now() - 7 * 3600e3).toISOString().slice(11, 13)) >= 15;
+  const p = await page('en-US'); await open(p);
+  const txt = await ask(p, 'Can I go fishing tomorrow?');
+  rec('Late/bypass', `"Can I go fishing tomorrow?" (${lateNow ? 'after' : 'before'} 15:00 Los Cabos) → ${lateNow ? 'bookings for tomorrow closed + next date' : 'normal booking help'}`, lateNow ? /Bookings for tomorrow are now closed\. Our daily booking deadline is 3:00 PM, Los Cabos local time\./.test(txt) : /6 or 8 hours/.test(txt), txt.replace(/\s+/g, ' ').slice(0, 200));
   await p.context().close();
 }
 
@@ -160,7 +181,8 @@ for (const dev of ['iPhone 13', 'Pixel 7']) {
   const ctx = await b.newContext({ ...devices[dev], locale: 'en-US' }); const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(BASE + '/fishing-boats/23ft-panga');
-  // phones: the floating bubble is hidden (owner 2026-11-11); the bottom bar's WhatsApp button opens the assistant
+  // phones: the floating bubble is hidden (owner 2026-11-11); the bottom bar's CHAT WITH US button (former WhatsApp) opens the assistant
+  rec('Mobile', `${dev}: bottom bar button says CHAT WITH US, no WhatsApp link`, (await p.locator('.efd-mbar [data-efc-chat-open]').innerText()).trim() === 'CHAT WITH US' && (await p.locator('.efd-mbar a[href*="wa.me"]').count()) === 0);
   await p.tap('.efd-mbar [data-efc-chat-open]'); await p.waitForSelector('#efc-messages .efc-bot');
   const box = await p.locator('#efc-chat-window').boundingBox(); const vw = p.viewportSize().width;
   await p.fill('#efc-input', 'price'); await p.tap('#efc-send'); await p.waitForFunction(() => document.querySelectorAll('#efc-messages .efc-bot').length > 1);

@@ -110,6 +110,7 @@ Tests : booking **370/370**, booking-ui **36/36**, catalogue 11/11, qa 150/150, 
 | Une sortie par bateau et par jour, sans double réservation | ♻️ ✅ | Index unique D1 ; 8 tentatives simultanées → 1 seule réussit |
 | Holds 35 min / 24 h / 48 h, cron horaire | ♻️ ✅ local | Inchangés. Le cron ne tourne **pas** sur les Previews (limite Cloudflare) ; les holds expirés sont aussi libérés à chaque requête |
 | Délai de 24 h, départ de référence 6:30 | ✅ | Le réglage était à 6:00 ; il est maintenant à 6:30, comme dans l'email client |
+| ⚠️ **Remplacé le 2026-12-01** | — | Le délai de 24 h n'existe plus : les réservations ferment à **15 h 00 (heure de Los Cabos) la veille** de la sortie, côté serveur, sans exception — voir `docs/CUTOFF-15H.md` |
 | Fuseau horaire | ✅ vérifié | America/Mazatlan = Baja California Sur, UTC−7, sans heure d'été (IANA zone.tab). Aucun changement de code |
 | Tableau de bord `/booking-admin` (Sveltia reste sur `/admin/`) | ✅ local | Tests : `/admin/` = Sveltia ; `/booking-admin` = noindex, no-store, frame DENY |
 | Réservation téléphone (~1 min) | ✅ local | Nouvel onglet « New phone booking » : prix automatique ; acompte reçu (VERIFIED) / lien carte / Wise |

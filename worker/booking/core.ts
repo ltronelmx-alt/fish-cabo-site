@@ -2,22 +2,25 @@
 //
 // Owner rules (2026-11-06):
 // - ONE automatically confirmed trip per boat per calendar day (6 h or 8 h), America/Mazatlan dates.
-// - Boat already booked that day → "REQUEST AVAILABILITY" opens a prefilled WhatsApp chat (customer presses Send);
+// - Boat already booked that day → "REQUEST AVAILABILITY" opens the site chat assistant (2026-12-01: no public WhatsApp);
 //   no deposit, no automatic second trip. Only the owner can record a second trip (admin override, see admin.ts).
 // - Prices (2026-11-08): server-side only (pricing.ts → D1). The public API returns ONE quote at a time (SHOW MY PRICE),
 //   never the grid. Boat #1 = 6 hours only (19 valid combinations).
-// - Stripe = deposit + 6 %; Wise = deposit, 24 h hold, manual verification; bookings ≥ 24 h before departure.
+// - Stripe = deposit + 6 %; Wise = deposit, 24 h hold, manual verification.
+// - Booking deadline (owner 2026-12-01): 15:00 America/Mazatlan the day before the trip (departure 6:30), server clock only,
+//   no exception — see util.ts cutoffPassed() and docs/CUTOFF-15H.md.
 // - Owner email ONLY once the deposit is verified and the booking CONFIRMED (deduplicated).
 // Concurrency: the unique index (boat_id, date, slot) WHERE holds_slot = 1 guarantees one holder per slot.
 import { ensureSchema, getSettings } from './schema';
-import { json, nowIso, newId, newRef, newToken, hmacHex, safeEqual, rateLimit, localToday, localTs, isDate, addDays } from './util';
+import { json, nowIso, newId, newRef, newToken, hmacHex, safeEqual, rateLimit, localToday, isDate, addDays, cutoffPassed, firstBookableDate, CUTOFF_MSG, CUTOFF_RULE } from './util';
 import { cardChargeCents } from './pricing';
 import { ensurePaypalSchema } from './schema';
 import { paypalMode, paypalPaymentsOn, paypalChargeCents, createPaypalOrder, cancelPaypal, wirePaypal, type PayPalEnv } from './paypal';
 import * as M from './emails';
+import { notifyOwnerWhatsApp, OWNER_ALERT_KIND, type AlertEnv } from './owner-alert';
 import type { Res } from './emails';
 
-export interface BEnv extends PayPalEnv {
+export interface BEnv extends PayPalEnv, AlertEnv {
   DB?: D1Database;
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
@@ -106,7 +109,7 @@ export async function dayStates(d: D1Database, boatId: string, from: string, to:
     else if (day > lastDay) out[day] = 'closed';
     else if (bl.has(day)) out[day] = 'blocked';
     else if (tk.has(day)) out[day] = tk.get(day) === 'CONFIRMED' ? 'booked' : 'pending';
-    else if (localTs(day, s.departure_hour_local + (s.departure_minute_local || 0) / 60) - Date.now() < s.min_lead_hours * 3600e3) out[day] = 'too_soon';
+    else if (cutoffPassed(day)) out[day] = 'too_soon'; // 15:00 Los Cabos time the day before (replaces the 24 h notice)
     else out[day] = 'available';
   }
   return out;
@@ -120,7 +123,7 @@ export async function apiBoats(env: BEnv) {
     ok: true,
     cardPayments: cardPaymentsOn(env), // false → the page shows 'Card payments temporarily unavailable' (Wise only)
     paypalPayments: paypalPaymentsOn(env), // false → PayPal stays a listed option; choosing it explains checkout is not yet available
-    stripeFeePct: s.stripe_fee_pct, minLeadHours: s.min_lead_hours, wiseHoldHours: s.wise_hold_hours, today: localToday(), lastMonth: addDays(localToday(), s.booking_window_days).slice(0, 7), timezone: 'America/Mazatlan',
+    stripeFeePct: s.stripe_fee_pct, bookingDeadline: '15:00 America/Mazatlan, the day before the trip', firstBookable: firstBookableDate(), wiseHoldHours: s.wise_hold_hours, today: localToday(), lastMonth: addDays(localToday(), s.booking_window_days).slice(0, 7), timezone: 'America/Mazatlan',
     boats: (await boats(d)).map((b) => ({ id: b.id, number: b.number, sizeFt: b.size_ft, capacity: b.capacity, durations: durationsOf(b), bookable: !!b.active && durationsOf(b).length > 0 })),
   });
 }
@@ -139,12 +142,13 @@ export async function apiQuote(request: Request, env: BEnv) {
   // generous for real customers (comparing every boat and both durations takes 19 quotes), tight for bulk collection
   if (!(await rateLimit(d, `quote:h:${ip}`, 40, 3600)) || !(await rateLimit(d, `quote:d:${ip}`, 120, 86400))) {
     await audit(d, 'system', 'quote_rate_limited', null, { ip: ip.replace(/[\d]+$/, 'x') }).run();
-    return json({ ok: false, error: 'You have checked many prices in a short time. Please try again later, or message us on WhatsApp +52 624 122 3506 and we will help you right away.' }, 429);
+    return json({ ok: false, error: 'You have checked many prices in a short time. Please try again later.' }, 429);
   }
   const boat = (await boats(d)).find((b) => b.id === boatId);
   if (!boat || !boat.active) return json({ ok: false, error: 'This boat is not available online. Please contact us.' }, 404);
   const total = priceOf(boat, hours);
   if (total == null) return json({ ok: false, code: 'DURATION', error: `Boat #${boat.number} offers ${durationsOf(boat).map((h) => h + '-hour').join(' or ')} trips only.` }, 409);
+  const late = cutoffJson(date); if (late) return late;
   const state = (await dayStates(d, boat.id, date, date))[date];
   if (state !== 'available') return json({ ok: false, code: 'UNAVAILABLE', error: UNAVAILABLE_MSG }, 409);
   const s = await getSettings(d);
@@ -183,7 +187,7 @@ export async function apiAvailability(request: Request, env: BEnv) {
   const lastMonth = addDays(today, s.booking_window_days).slice(0, 7);
   if (month < today.slice(0, 7) || month > lastMonth) return json({ ok: false, error: 'This month cannot be booked online.' }, 400);
   const ip = request.headers.get('cf-connecting-ip') || 'local';
-  if (!(await rateLimit(d, `avail:${ip}`, 90, 3600))) return json({ ok: false, error: 'Too many requests. Please try again later or contact us on WhatsApp.' }, 429);
+  if (!(await rateLimit(d, `avail:${ip}`, 90, 3600))) return json({ ok: false, error: 'Too many requests. Please try again later.' }, 429);
   if (!(await d.prepare(`SELECT 1 FROM boats WHERE id = ? AND active = 1`).bind(boatId).first())) return json({ ok: false, error: 'Unknown boat' }, 404);
   const from = `${month}-01` < today ? today : `${month}-01`; // nothing before today is ever computed or returned
   const end = addDays(new Date(Date.UTC(+month.slice(0, 4), +month.slice(5, 7), 1)).toISOString().slice(0, 10), -1);
@@ -195,7 +199,7 @@ export async function apiAvailability(request: Request, env: BEnv) {
 
 /* ---------- booking options (2026-11-27): one engine for /book-now, the site assistant and the team link tool ----------
  * Same rules as apiQuote/apiReserve: boat active, duration offered (Boat #1 = 6 h), people ≤ min(capacity, 10),
- * day 'available' in dayStates (confirmed + live holds + manual blocks + 24 h lead + window). Never a price, never a reason. */
+ * day 'available' in dayStates (confirmed + live holds + manual blocks + 15:00-day-before deadline + window). Never a price, never a reason. */
 export type Sel = { date: string; hours: number; people: number | null; boat: string | null };
 export type SelError = { code: 'DATE' | 'DURATION' | 'PEOPLE' | 'BOAT'; field: string; error: string };
 /** Normalise a selection; returns the valid part plus one error per invalid field (other fields are kept). */
@@ -250,11 +254,20 @@ export async function apiOptions(request: Request, env: BEnv) {
   if (errors.length) return json({ ok: false, errors }, 400);
   const d = await db(env);
   const ip = request.headers.get('cf-connecting-ip') || 'local';
-  if (!(await rateLimit(d, `avail:${ip}`, 90, 3600))) return json({ ok: false, error: 'Too many requests. Please try again later or contact us on WhatsApp.' }, 429);
+  if (!(await rateLimit(d, `avail:${ip}`, 90, 3600))) return json({ ok: false, error: 'Too many requests. Please try again later.' }, 429);
   if (sel.boat && !(await d.prepare(`SELECT 1 FROM boats WHERE id = ? AND active = 1`).bind(sel.boat).first())) return json({ ok: false, errors: [{ code: 'BOAT', field: 'boat', error: 'Unknown boat.' }] }, 400);
   const o = await findOptions(d, { date: sel.date!, hours: sel.hours!, people: sel.people ?? null, boat: sel.boat ?? null });
   return json({ ok: true, today: localToday(), ...o });
 }
+
+/** Booking deadline reached (owner 2026-12-01): tomorrow after 15:00 → the exact owner wording; today → the rule.
+ * Always with the first date that is still open (the page / chat offer it with direct calendar access). */
+export function cutoffInfo(date: string) {
+  const today = localToday();
+  if (!isDate(date) || date < today || !cutoffPassed(date)) return null;
+  return { code: 'CUTOFF' as const, error: date === addDays(today, 1) ? CUTOFF_MSG : `Bookings for this date are closed. ${CUTOFF_RULE} Please select another available date. We look forward to taking you fishing!`, firstBookable: firstBookableDate() };
+}
+export const cutoffJson = (date: string, field?: string) => { const c = cutoffInfo(date); return c ? json({ ok: false, ...c, ...(field ? { field } : {}) }, 409) : null; };
 
 /** Public wording for any date that cannot be booked online (never says why). */
 export const UNAVAILABLE_MSG = 'This date is not available online for this boat. A trip may still be possible upon request — please contact us to check availability.';
@@ -304,7 +317,7 @@ export async function apiReserve(request: Request, env: BEnv) {
   if (String(fd.get('website') ?? '').length) return json({ ok: false, error: 'Invalid form' }, 400); // honeypot
   const d = await db(env);
   const ip = request.headers.get('cf-connecting-ip') || 'local';
-  if (!(await rateLimit(d, `reserve:${ip}`, 8, 3600))) return json({ ok: false, error: 'Too many attempts. Please try again later or contact us on WhatsApp.' }, 429);
+  if (!(await rateLimit(d, `reserve:${ip}`, 8, 3600))) return json({ ok: false, error: 'Too many attempts. Please try again later.' }, 429);
 
   const get = (k: string, max = 200) => String(fd.get(k) ?? '').trim().slice(0, max);
   const f = {
@@ -332,9 +345,10 @@ export async function apiReserve(request: Request, env: BEnv) {
   if (!Number.isInteger(f.people) || f.people < 1 || f.people > Math.min(boat.capacity, 10)) return err(`This boat takes up to ${boat.capacity} people.`, 'people');
   if (f.payment === 'stripe') {
     const m = stripeMode(env);
-    if (m === 'off' || m === 'blocked' || !cardEnabled(env)) return err('Card payments temporarily unavailable. Please choose Wise or contact us on WhatsApp.', 'payment', 503);
+    if (m === 'off' || m === 'blocked' || !cardEnabled(env)) return err('Card payments temporarily unavailable. Please choose Wise.', 'payment', 503);
   }
 
+  const late = cutoffJson(f.date, 'date'); if (late) return late; // server clock, whatever the page or an old session says
   const s = await getSettings(d);
   const state = (await dayStates(d, boat.id, f.date, f.date))[f.date];
   if (state !== 'available') return json({ ok: false, code: 'UNAVAILABLE', field: 'date', error: UNAVAILABLE_MSG }, 409);
@@ -383,7 +397,7 @@ export async function apiReserve(request: Request, env: BEnv) {
       d.prepare(`UPDATE reservations SET status = 'EXPIRED', holds_slot = 0, updated_at = ? WHERE id = ?`).bind(nowIso(), id),
       audit(d, 'system', 'stripe_session_failed', id, { status: sess.status }),
     ]);
-    return err('Card payment is temporarily unavailable. Please try again, choose Wise, or contact us on WhatsApp.', 'payment', 502);
+    return err('Card payment is temporarily unavailable. Please try again or choose Wise.', 'payment', 502);
   }
   return json({ ok: true, ref, t: token, redirect: sess.url }); // t = this customer's own status token (lets the page retry cleanly after a "back" from Stripe)
 }
@@ -513,7 +527,10 @@ async function handleStripeEvent(env: BEnv, d: D1Database, ev: { type: string; l
   let ok = await d.prepare(`UPDATE reservations SET status = 'CONFIRMED', stripe_payment_intent = ?, hold_expires_at = NULL, updated_at = ?
                             WHERE id = ? AND holds_slot = 1 AND status IN ('HELD','AWAITING_PAYMENT') RETURNING id`).bind(o.payment_intent, now, r.id).first();
   if (!ok && (r.status === 'EXPIRED' || r.status === 'CANCELED')) {
-    // late payment: the hold was released — take the slot back only if it is still free and the date is not blocked
+    // late payment: the hold was released — take the slot back only if it is still free and the date is not blocked.
+    // Booking deadline (2026-12-01): a released hold is NOT revived after 15:00 the day before (no new last-minute
+    // booking) → payment exception: the owner refunds or moves the date (docs/CUTOFF-15H.md, owner decision D2).
+    if (cutoffPassed(r.date)) return problem('Deposit received after the reservation had expired and after the booking deadline (3:00 PM Los Cabos time the day before the trip). The booking was NOT confirmed. Please refund the customer or offer another date.');
     const blocked = await d.prepare(`SELECT 1 FROM blocked_dates WHERE boat_id IN (?, '*') AND date = ?`).bind(r.boat_id, r.date).first();
     if (!blocked) {
       try {
@@ -585,6 +602,8 @@ export async function notifyConfirmed(env: BEnv, d: D1Database, id: string) {
     if (!(await sendLogged(env, d, r, 'owner_confirmed', env.CONTACT_TO, M.ownerConfirmed(r, adminUrl(env)), r.email || undefined)))
       await d.prepare(`UPDATE reservations SET owner_notified_at = NULL WHERE id = ?`).bind(id).run();
   }
+  // 2nd private owner notification (WhatsApp) — hook only, NOT operational until the owner validates a provider (owner-alert.ts)
+  await notifyOwnerWhatsApp(env, d, r, sendOnce).catch((e) => console.log('owner whatsapp hook error', String(e)));
   if (r.email && await d.prepare(`UPDATE reservations SET customer_notified_at = ? WHERE id = ? AND customer_notified_at IS NULL RETURNING id`).bind(nowIso(), id).first()) {
     // automatic customer email = deposit RECEIPT only; the official confirmation is sent personally by the owner
     if (!(await sendLogged(env, d, r, 'customer_deposit_receipt', r.email, M.customerDepositReceipt(r), env.CONTACT_TO)))
@@ -610,7 +629,7 @@ export async function apiStatus(request: Request, env: BEnv) {
     total: r.total_usd, deposit: r.deposit_usd, balance: r.balance_usd, chargeCents: r.charge_cents, feeCents: r.fee_cents, payment: r.payment_method,
     instructionsEmailed: r.payment_method === 'wise' ? !!(await d.prepare(`SELECT 1 FROM email_log WHERE reservation_id = ? AND kind IN ('customer_wise_pending','customer_wise_pending_resend') AND status = 'sent'`).bind(r.id).first()) : null,
     holdExpiresAt: r.hold_expires_at, wiseUrl: r.payment_method === 'wise' ? M.WISE_PAY_URL : null, test: !!r.is_test,
-    canPay: r.payment_method === 'stripe' && r.status === 'AWAITING_PAYMENT' && !!r.hold_expires_at && Date.parse(r.hold_expires_at) > Date.now(),
+    canPay: r.payment_method === 'stripe' && r.status === 'AWAITING_PAYMENT' && !!r.hold_expires_at && Date.parse(r.hold_expires_at) > Date.now() && !cutoffPassed(r.date),
   });
 }
 
@@ -645,6 +664,7 @@ export async function apiPay(request: Request, env: BEnv) {
   const back = (msg: string) => Response.redirect(`${u.origin}/book-now/confirmation?ref=${encodeURIComponent(u.searchParams.get('ref') || '')}&t=${encodeURIComponent(u.searchParams.get('t') || '')}&m=${msg}`, 303);
   if (!r) return back('notfound');
   if (r.payment_method !== 'stripe' || r.status !== 'AWAITING_PAYMENT' || !r.holds_slot) return back('nopay');
+  if (cutoffPassed(r.date)) return back('closed'); // no NEW payment session after the deadline (an open one may still finish before it expires)
   const m = stripeMode(env);
   if (m === 'off' || m === 'blocked' || !cardEnabled(env)) return back('unavailable');
   if (!(await rateLimit(d, `pay:${r.id}`, 10, 3600))) return back('later');
@@ -693,6 +713,12 @@ export async function cron(env: BEnv) {
   const { results: unsent } = await d.prepare(`SELECT id FROM reservations WHERE status = 'CONFIRMED' AND (owner_notified_at IS NULL OR (customer_notified_at IS NULL AND email <> '')) AND updated_at > ? LIMIT 20`)
     .bind(new Date(Date.now() - 3 * 864e5).toISOString()).all<{ id: string }>();
   for (const { id } of unsent) { await notifyConfirmed(env, d, id); summary.confirmationRetries++; }
+  // private owner WhatsApp notifications that failed (hook; does nothing while no provider is configured)
+  const { results: waFailed } = await d.prepare(`SELECT DISTINCT r.id FROM reservations r JOIN email_log e ON e.reservation_id = r.id AND e.kind = ?
+     WHERE r.status = 'CONFIRMED' AND r.updated_at > ? AND (e.status LIKE 'failed%' OR (e.status = 'sending' AND e.at < ?))
+       AND NOT EXISTS (SELECT 1 FROM email_log s WHERE s.reservation_id = r.id AND s.kind = ? AND s.status = 'sent') LIMIT 20`)
+    .bind(OWNER_ALERT_KIND, since, new Date(Date.now() - 10 * 60e3).toISOString(), OWNER_ALERT_KIND).all<{ id: string }>();
+  for (const { id } of waFailed) { const r = await loadRes(d, `r.id = ? AND r.status = 'CONFIRMED'`, id); if (r) await notifyOwnerWhatsApp(env, d, r, sendOnce); }
   // housekeeping (free-plan friendly)
   await d.prepare(`DELETE FROM rate_limits WHERE window_start < ?`).bind(Math.floor(Date.now() / 1000) - 86400).run();
   return summary;

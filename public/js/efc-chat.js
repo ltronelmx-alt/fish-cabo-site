@@ -4,9 +4,10 @@
 'use strict';
 
 // ============================================
-// CONFIGURATION (owner-confirmed business number — do not change without approval)
+// CONFIGURATION — 2026-12-01 (owner): no public WhatsApp and no owner number anywhere in the chat; the team is
+// reached through the contact form. Bookings close at 3:00 PM (Los Cabos time) the day before the trip — enforced by
+// the server (/api/booking/*, worker/booking/assist.ts); the rules below are only the offline fallback wording.
 // ============================================
-const WHATSAPP_NUMBER = "+526241223506";
 const REVIEWS_URL = "https://g.page/r/CVkU9WoXqp_DEBM";
 const MAX_INPUT = 500;
 
@@ -29,7 +30,7 @@ const I18N = {
     boatsLabel: "Voir les bateaux",
     termsLabel: "Conditions générales",
     reviewsLabel: "Avis Google",
-    whatsappLabel: "WhatsApp direct",
+    whatsappLabel: "Formulaire de contact",
     youSaid: "Vous",
     unknown1: `🤔 Je ne suis pas sûr de comprendre. Essayez :\n\n• "Quels sont les prix ?"\n• "Quels poissons en ce moment ?"\n• "C'est bon pour les débutants ?"\n• "Comment réserver ?"`,
     unknown2: `🤔 Je n'ai pas la réponse précise dans ma base de connaissances.\n\nLaissez-moi vous mettre en contact avec notre équipe :`,
@@ -76,7 +77,8 @@ const I18N = {
     reviewsTitle: "⭐ Avis clients",
     reviewsDesc: "Lisez les avis de nos clients sur Google et Tripadvisor.",
     contactTitle: "💬 Nous contacter",
-    contactDesc: "Je transmets votre demande à notre équipe : touchez WhatsApp (votre message est déjà prêt, il suffit d'envoyer) ou remplissez notre formulaire de contact.",
+    contactDesc: "Notre équipe répond à chaque message envoyé avec notre formulaire de contact. Les réservations se font uniquement en ligne (Réserver maintenant).",
+    lateText: "⏱️ Les réservations ferment à 15 h 00 (heure locale de Los Cabos) la veille de votre sortie de pêche. Toutes les réservations se font en ligne, avec les mêmes règles pour tous : nous ne pouvons pas faire d'exception, organiser une réservation par téléphone ou WhatsApp, transmettre un message au propriétaire ou au capitaine, ni communiquer de numéro personnel. Choisissez une date disponible dans le calendrier :",
     contactFormLabel: "Formulaire de contact",
     hello: `👋 Bonjour ! Je suis l'assistant d'**Exotic Fish Cabo**. Comment puis-je vous aider ?\n\n• 💰 Prix et forfaits\n• 🐟 Poissons et saisons\n• 🚤 Bateaux\n• 👨‍👩‍👧‍👦 Familles et débutants\n• 📅 Réservations`,
     wa: { intro: "Bonjour Exotic Fish Cabo ! J'ai une question depuis votre site web.", question: "Ma question", charter: "Charter", date: "Date", guests: "Personnes", general: "Je voudrais des informations sur vos charters de pêche.", h6: "3/4 de journée (6 h)", h8: "Journée complète (8 h)" },
@@ -98,7 +100,7 @@ const I18N = {
     boatsLabel: "See the boats",
     termsLabel: "Terms & Conditions",
     reviewsLabel: "Google reviews",
-    whatsappLabel: "WhatsApp",
+    whatsappLabel: "Contact form",
     youSaid: "You",
     unknown1: `🤔 I'm not sure I understand. Try asking:\n\n• "What are the prices?"\n• "What fish are biting now?"\n• "Is it good for beginners?"\n• "How do I book?"`,
     unknown2: `🤔 I don't have the exact answer in my knowledge base.\n\nLet me connect you directly with our team:`,
@@ -145,7 +147,8 @@ const I18N = {
     reviewsTitle: "⭐ Guest reviews",
     reviewsDesc: "Read what our guests say on Google and Tripadvisor.",
     contactTitle: "💬 Contact us",
-    contactDesc: "I'll pass your request to our team: tap WhatsApp (your message is ready, just press Send) or fill in our contact form.",
+    contactDesc: "Our team answers every message sent with our contact form. Bookings are made online only (Book Now).",
+    lateText: "⏱️ Bookings close at 3:00 PM (Los Cabos local time) the day before your fishing trip. All bookings are made online, with the same rules for every guest: we cannot make exceptions, arrange a booking by phone or WhatsApp, pass a message to the owner or the captain, or share personal phone numbers. Please pick an available date in the calendar:",
     contactFormLabel: "Contact form",
     hello: `👋 Hi! I'm **Exotic Fish Cabo**'s assistant. How can I help you?\n\n• 💰 Prices & packages\n• 🐟 Fish & seasons\n• 🚤 Boats\n• 👨‍👩‍👧‍👦 Families & beginners\n• 📅 Bookings`,
     wa: { intro: "Hello Exotic Fish Cabo! I have a question from your website.", question: "My question", charter: "Charter", date: "Date", guests: "Guests", general: "I would like information about your fishing charters.", h6: "3/4 day (6 hours)", h8: "Full day (8 hours)" },
@@ -167,7 +170,7 @@ const I18N = {
     boatsLabel: "Ver los botes",
     termsLabel: "Términos y condiciones",
     reviewsLabel: "Reseñas en Google",
-    whatsappLabel: "WhatsApp",
+    whatsappLabel: "Formulario de contacto",
     youSaid: "Tú",
     unknown1: `🤔 No estoy seguro de entender. Intenta:\n\n• "¿Cuáles son los precios?"\n• "¿Qué peces hay ahora?"\n• "¿Es bueno para principiantes?"\n• "¿Cómo reservo?"`,
     unknown2: `🤔 No tengo la respuesta exacta en mi base de conocimientos.\n\nDéjame conectarte directamente con nuestro equipo:`,
@@ -214,7 +217,8 @@ const I18N = {
     reviewsTitle: "⭐ Opiniones de clientes",
     reviewsDesc: "Lee lo que dicen nuestros clientes en Google y Tripadvisor.",
     contactTitle: "💬 Contáctanos",
-    contactDesc: "Paso tu solicitud a nuestro equipo: toca WhatsApp (tu mensaje ya está listo, solo envíalo) o llena nuestro formulario de contacto.",
+    contactDesc: "Nuestro equipo responde cada mensaje enviado con nuestro formulario de contacto. Las reservas se hacen solo en línea (Reservar ahora).",
+    lateText: "⏱️ Las reservas cierran a las 3:00 PM (hora local de Los Cabos) el día anterior a tu viaje de pesca. Todas las reservas se hacen en línea, con las mismas reglas para todos: no podemos hacer excepciones, organizar una reserva por teléfono o WhatsApp, pasar un mensaje al dueño o al capitán, ni compartir números personales. Elige una fecha disponible en el calendario:",
     contactFormLabel: "Formulario de contacto",
     hello: `👋 ¡Hola! Soy el asistente de **Exotic Fish Cabo**. ¿Cómo puedo ayudarte?\n\n• 💰 Precios y paquetes\n• 🐟 Peces y temporadas\n• 🚤 Botes\n• 👨‍👩‍👧‍👦 Familias y principiantes\n• 📅 Reservas`,
     wa: { intro: "¡Hola Exotic Fish Cabo! Tengo una pregunta desde su sitio web.", question: "Mi pregunta", charter: "Charter", date: "Fecha", guests: "Personas", general: "Me gustaría información sobre sus charters de pesca.", h6: "3/4 de día (6 horas)", h8: "Día completo (8 horas)" },
@@ -307,7 +311,7 @@ function setLang(lang, manual) {
 }
 
 // ============================================
-// WHATSAPP HANDOFF (only opens when the visitor clicks)
+// FACTS FROM THE CONVERSATION (pre-fill the booking link; 2026-12-01: no WhatsApp hand-off any more)
 // ============================================
 function extractFacts(text) {
   const q = text.toLowerCase();
@@ -344,23 +348,13 @@ function bookUrl() {
   if (facts.guests && +facts.guests <= 10) p.set('people', facts.guests);
   return '/book-now' + (p.toString() ? '?' + p : '');
 }
-function waLink() {
-  const t = I18N[currentLang], w = t.wa;
-  const lines = [w.intro];
-  if (facts.question) lines.push(`${w.question}${t.sep} ${facts.question.slice(0, 300)}`);
-  else lines.push(w.general);
-  if (facts.charter) lines.push(`${w.charter}${t.sep} ${w[facts.charter]}`);
-  if (facts.date) lines.push(`${w.date}${t.sep} ${facts.date}`);
-  if (facts.guests) lines.push(`${w.guests}${t.sep} ${facts.guests}`);
-  return `https://wa.me/${WHATSAPP_NUMBER.replace(/\D/g, '')}?text=${encodeURIComponent(lines.join('\n'))}`;
-}
 
 // ============================================
 // RESPONSES (kind → text + actions, rendered in the current language)
 // ============================================
 const A = {
   book: (t) => ({ type: 'book', label: t.bookLabel, url: BOOKING_OPEN ? bookUrl() : '/contact' }),
-  wa: (t) => ({ type: 'whatsapp', label: t.whatsappLabel }),
+  wa: (t) => ({ type: 'link', label: '📝 ' + t.contactFormLabel, url: '/contact' }), // 2026-12-01: was WhatsApp → contact form
   link: (label, url) => ({ type: 'link', label, url }),
 };
 const RESPONSES = {
@@ -376,18 +370,21 @@ const RESPONSES = {
   location: (t) => ({ text: `${t.locationTitle}\n\n${t.locationDesc}`, actions: [A.book(t), A.wa(t)] }),
   season: (t) => ({ text: `${t.seasonTitle}\n\n${t.seasonText}`, actions: [A.link('📅 ' + t.calendarLabel, '/fishing-calendar')] }),
   fish: (t) => ({ text: `${t.fishTitle}${t.sep}\n\n🎣 ${t.marlin}\n🐠 ${t.tuna}\n⚡ ${t.wahoo}\n🌊 ${t.rooster}\n🪨 ${t.grouper}\n\n${t.calendarHint}`, actions: [A.link('📅 ' + t.calendarLabel, '/fishing-calendar')] }),
-  contact: (t) => ({ text: `${t.contactTitle}${t.sep}\n\n${t.contactDesc}`, actions: [A.wa(t), A.link('📝 ' + t.contactFormLabel, '/contact')] }), // owner 2026-11-27: never a phone number or an email address in the chat
+  contact: (t) => ({ text: `${t.contactTitle}${t.sep}\n\n${t.contactDesc}`, actions: [A.link('📝 ' + t.contactFormLabel, '/contact'), A.book(t)] }), // owner 2026-11-27: never a phone number or an email address in the chat
   reviews: (t) => ({ text: `${t.reviewsTitle}\n\n${t.reviewsDesc}`, actions: [A.link('⭐ ' + t.reviewsLabel, REVIEWS_URL), A.book(t)] }),
   hello: (t) => ({ text: t.hello, actions: [A.book(t)] }),
   thanks: (t) => ({ text: t.thanks, actions: [A.book(t), A.wa(t)] }),
   unknown1: (t) => ({ text: t.unknown1, actions: [A.wa(t), A.book(t)] }),
   unknown2: (t) => ({ text: t.unknown2, actions: [A.wa(t), A.book(t)] }),
   tooLong: (t) => ({ text: t.tooLong, actions: [] }),
+  late: (t) => ({ text: t.lateText, actions: [A.book(t)] }), // 2026-12-01: late / bypass request (offline fallback; the server answers first)
 };
 // Unicode-aware word boundaries (JS \b treats accented letters as non-word characters: "número" would match "mero")
 const W = (re, flags = 'u') => new RegExp('(?<![\\p{L}\\p{N}])(?:' + re.source.replace(/^\\b\(/, '(').replace(/\)\\b$/, ')').replace(/\\w\*/g, '[\\p{L}\\p{N}]*') + ')(?![\\p{L}\\p{N}])', flags);
 // Order matters: the most specific topics first. Word boundaries avoid false matches (e.g. "hi" inside "fishing").
 const RULES = [
+  // 2026-12-01: attempts to get around the online booking or the 3:00 PM deadline (EN/FR/ES) — first, before 'contact'/'payment'
+  ['late', /\b(owner'?s? (phone|number|whats ?app|contact)|(phone|whats ?app|personal|private) number|your (phone|number|whats ?app)|whats ?app|ask the captain|call the captain|book directly|book direct|make an exception|exception|special case|send a message to|message (to )?the (owner|captain)|arrange something|bookings are closed|pay cash tomorrow|cash tomorrow morning|(au|le) propri[eé]taire|(demander|appeler|contacter) (au |le )?capitaine|num[eé]ro (du|de t[eé]l|perso)|r[eé]server directement|d[eé]rogation|arranger quelque chose|transmettre un message|envoyer un message|esp[eè]ces demain|al due[nñ]o|(preguntar|preguntarle|llamar|llamarle) al capit[aá]n|n[uú]mero del|n[uú]mero de tel[eé]fono|num[eé]ro de t[eé]l[eé]phone|phone number|reservar directamente|excepci[oó]n|arreglar algo|enviar un mensaje|efectivo ma[nñ]ana)\b/],
   ['paypal', /\b(paypal|pay pal)\b/],
   ['price', /\b(prix|tarifs?|co[uû]ts?|combien|cost|costs|price|prices|pricing|rates?|how much|cheap|expensive|cher|precios?|cu[aá]nto|cuesta|barato|caro|tarifa)\b/],
   ['cancel', /\b(cancel|cancell?ation|refund|annul\w*|rembours\w*|cancela\w*|reembols\w*|devoluci[oó]n)\b/],
@@ -404,8 +401,12 @@ const RULES = [
   ['hello', /\b(bonjour|salut|hello|hi|hey|hola|buenos d[ií]as|buenas)\b/],
   ['thanks', /\b(merci|thanks?|thank you|au revoir|bye|gracias|adi[oó]s|hasta luego)\b/],
 ];
+// 2026-12-01 offline fallback only (the server clock decides): after 3:00 PM Los Cabos time, "tomorrow" = closed
+const LATE_DAY = /(?<![\p{L}])(tomorrow|tmrw|demain|ma[nñ]ana|today|aujourd'hui|hoy)(?![\p{L}])/u;
+const afterCutoff = () => { try { return +new Date().toLocaleString('en-US', { timeZone: 'America/Mazatlan', hour: 'numeric', hourCycle: 'h23' }) >= 15; } catch (e) { return false; } };
 function findKind(input) {
   const q = ' ' + input.toLowerCase() + ' ';
+  if (LATE_DAY.test(q) && !/pasado ma[nñ]ana|apr[eè]s-?demain|day after tomorrow/.test(q) && (/(?<![\p{L}])(hoy|today|aujourd'hui)(?![\p{L}])/u.test(q) || afterCutoff())) return 'late';
   for (const [kind, re] of RULES) if (W(re).test(q)) return kind;
   return null;
 }
@@ -433,7 +434,7 @@ function renderEntry(entry) {
     for (const a of r.actions) {
       if (a.type === 'link') html += `<a href="${esc(a.url)}" class="efc-btn"${/^https?:/.test(a.url) ? ' target="_blank" rel="noopener"' : ''}>${esc(a.label)}</a>`;
       else if (a.type === 'book') html += `<a href="${esc(a.url)}" class="efc-btn-primary">📅 ${esc(a.label)}</a>`;
-      else if (a.type === 'whatsapp') html += `<a href="${esc(waLink())}" class="efc-btn-primary efc-wa" target="_blank" rel="noopener">💬 ${esc(a.label)}</a>`;
+      else if (a.type === 'whatsapp') html += `<a href="/contact" class="efc-btn">📝 ${esc(t.contactFormLabel)}</a>`; // never WhatsApp (2026-12-01)
       else if (a.type === 'live') html += `<a href="${esc(a.url)}" class="efc-btn-primary">📅 ${esc(a.label)}</a>`;
     }
     html += '</div>';
@@ -456,8 +457,6 @@ function push(entry) {
   box.appendChild(renderEntry(entry));
   box.scrollTop = box.scrollHeight;
 }
-// WhatsApp links already on screen always carry the latest facts
-function refreshWaLinks() { document.querySelectorAll('#efc-messages a.efc-wa').forEach((a) => { a.href = waLink(); }); }
 
 function showTyping() {
   const div = document.createElement('div');
@@ -472,14 +471,14 @@ function removeTyping() { const el = $('efc-typing'); if (el) el.remove(); }
 /* ---- live answers from the booking system (POST /api/booking/assist) — same bubbles and buttons as every other answer ---- */
 function liveResponse(live) {
   const L = (o) => (o && (o[currentLang] || o.en)) || '';
-  return { text: L(live.text), actions: (live.actions || []).map((a) => a.type === 'whatsapp' ? { type: 'whatsapp', label: I18N[currentLang].whatsappLabel }
+  return { text: L(live.text), actions: (live.actions || []).map((a) => a.type === 'whatsapp' ? { type: 'link', label: '📝 ' + I18N[currentLang].contactFormLabel, url: '/contact' }
     : { type: a.type === 'book' ? 'live' : 'link', label: L(a.label), url: /^\/[a-z]/.test(a.url || '') ? a.url : '/book-now' }) };
 }
 const CONCRETE = /\d|\b(tomorrow|demain|mañana|manana|today|aujourd|hoy|monday|tuesday|wednesday|thursday|friday|saturday|sunday|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo|tournament|tournoi|torneo|full day|journée|journee|día completo|dia completo|half day|demi|medio día|one|two|three|four|five|six|eight|ten|deux|trois|quatre|cinq|huit|dix|dos|tres|cuatro|cinco|seis|ocho|diez)\b/i;
 async function askLive(text, kind) {
   if (!BOOKING_OPEN) return null;
-  if (kind && !['price', 'booking', 'boats', 'payment', 'contact', 'hello'].includes(kind) && !CONCRETE.test(text)) return null; // the chat's own answer
-  if (kind && !CONCRETE.test(text) && !Object.keys(ctx).length) return null; // general question ("what are the prices?") → same answer as before
+  if (kind && !['price', 'booking', 'boats', 'payment', 'contact', 'hello', 'late'].includes(kind) && !CONCRETE.test(text)) return null; // the chat's own answer
+  if (kind && kind !== 'late' && !CONCRETE.test(text) && !Object.keys(ctx).length) return null; // general question ("what are the prices?") → same answer as before
   try {
     const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 9000);
     const r = await fetch('/api/booking/assist', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, ctx, lang: currentLang }), signal: ac.signal });
@@ -575,7 +574,6 @@ function sendMessage() {
   input.value = '';
   facts.question = text;
   extractFacts(text);
-  refreshWaLinks();
   showTyping();
   const started = Date.now();
   const found = findKind(text);
@@ -585,7 +583,7 @@ function sendMessage() {
     setTimeout(() => {
       removeTyping();
       if (cut) push({ who: 'bot', kind: 'tooLong' });
-      if (live) { unknownCount = 0; push({ who: 'bot', live }); refreshWaLinks(); return; }
+      if (live) { unknownCount = 0; push({ who: 'bot', live }); return; }
       let kind = found;
       if (!kind) { unknownCount++; kind = unknownCount >= MAX_UNKNOWN ? 'unknown2' : 'unknown1'; }
       push({ who: 'bot', kind });
@@ -612,8 +610,13 @@ function init() {
   setLang(currentLang, false);
 
   $('efc-chat-bubble').addEventListener('click', () => toggleChat());
-  // owner 2026-11-11: the WhatsApp button of the phone bar opens the chat assistant (the link stays a WhatsApp link without JS)
-  document.querySelectorAll('[data-efc-chat-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); toggleChat(false, a); }));
+  // owner 2026-11-11 / 2026-12-01: every former WHATSAPP button ("CHAT WITH US", data-efc-chat-open) opens this chat assistant.
+  // Delegated, so buttons added later (booking steps) work too; without JavaScript the link goes to /contact.
+  document.addEventListener('click', (e) => {
+    const a = e.target && e.target.closest ? e.target.closest('[data-efc-chat-open]') : null;
+    if (!a || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); if (!chatOpen) toggleChat(false, a); else $('efc-input').focus();
+  });
   $('efc-chat-bubble').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleChat(); } });
   $('efc-close').addEventListener('click', () => toggleChat());
   ['en', 'es', 'fr'].forEach((l) => { const b = $('btn-' + l); if (b) b.addEventListener('click', () => setLang(l, true)); });
@@ -640,7 +643,7 @@ function init() {
   resetAutoOpen();
 
   // test hook (read-only)
-  window.__efcChat = { get lang() { return currentLang; }, get manual() { return manualLang; }, waLink, history };
+  window.__efcChat = { get lang() { return currentLang; }, get manual() { return manualLang; }, get open() { return chatOpen; }, history };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
