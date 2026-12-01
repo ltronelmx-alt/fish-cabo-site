@@ -10,7 +10,11 @@ const list = rest.map(itemHtml).join('') + `<nav><a href="/fishing-reports" rel=
 // F3 — this page is served at the original Squarespace pagination URL; its canonical is that URL, not page one
 const origHref = ((P as any).sections[2].blocks[0].html.match(/href="(\/fishing-reports\?offset=\d+)"/) || [])[1];
 const canonical = origHref ? `https://fish-cabo.com${origHref.replace(/&amp;/g, '&')}` : undefined;
-const page = { ...(P as any), sections: [P.sections[0], P.sections[1], { ...P.sections[2], blocks: [{ kind: 'html', html: list, ga: [0, 0, 0, 0], dom: 0 }] }] };
+// SEO-016 (audit 2026-12-01): page 2 of the archive had the same title/description as page 1 → own title and description (canonical unchanged)
+const head2 = (P as any).head.map((t: string) => /^<title>/.test(t) ? '<title>Older Cabo Fishing Reports (Page 2) | San José del Cabo</title>'
+  : /name="description"|property="og:description"|name="twitter:description"|itemprop="description"/.test(t) ? t.replace(/content="[^"]*"/, 'content="Older Cabo fishing reports and weekly logs from San José del Cabo: tuna, wahoo, dorado, marlin and roosterfish trips from Puerto Los Cabos Marina."')
+  : /property="og:title"|name="twitter:title"|itemprop="name"/.test(t) ? t.replace(/content="[^"]*"/, 'content="Older Cabo Fishing Reports (Page 2) | San José del Cabo"') : t);
+const page = { ...(P as any), head: head2, sections: [P.sections[0], P.sections[1], { ...P.sections[2], blocks: [{ kind: 'html', html: list, ga: [0, 0, 0, 0], dom: 0 }] }] };
 ---
 <Base original={page} solidHeader canonical={canonical}>
   <OriginalPage page={page} slug="fishing-reports" />
