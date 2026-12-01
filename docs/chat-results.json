@@ -105,7 +105,7 @@
   "area": "Topics",
   "test": "EN payment",
   "ok": true,
-  "detail": "💳 Deposit payment Online booking (Book Now): deposit by card via Stripe (+6% processing f"
+  "detail": "💳 Deposit payment Online booking (Book Now): deposit by card via Stripe (Apple Pay, Googl"
  },
  {
   "area": "Topics",
@@ -183,7 +183,7 @@
   "area": "Topics",
   "test": "ES payment",
   "ok": true,
-  "detail": "💳 Pago del depósito Reserva en línea (Reservar ahora): depósito con tarjeta vía Stripe (+"
+  "detail": "💳 Pago del depósito Reserva en línea (Reservar ahora): depósito con tarjeta vía Stripe (A"
  },
  {
   "area": "Topics",
@@ -336,6 +336,12 @@
   "detail": ""
  },
  {
+  "area": "Pricing",
+  "test": "source has no \"+6 %\" / \"6 % fee\" wording left (owner 2026-12-01: card price includes the provision)",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "area": "PayPal",
   "test": "source contains no PayPal URL",
   "ok": true,
@@ -343,93 +349,93 @@
  },
  {
   "area": "PayPal",
-  "test": "EN \"Can I pay with PayPal?\" → PayPal currently unavailable + Stripe (+6 %) / Wise options + official form link",
+  "test": "EN \"Can I pay with PayPal?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + official form link",
   "ok": true,
-  "detail": "PayPal payments are currently unavailable. On the official booking form you can pay your deposit by card via Stripe (+6% processing fee) or by Wise (no fee). 📅 Book Now 💬 WhatsAp"
+  "detail": "PayPal payments are currently unavailable. On the official booking form you can pay your deposit by card via Stripe (Apple Pay, Google Pay) or by Wise (no card processing, lower pr"
  },
  {
   "area": "PayPal",
-  "test": "EN \"Do you take paypal for the deposit\" → PayPal currently unavailable + Stripe (+6 %) / Wise options + official form link",
+  "test": "EN \"Do you take paypal for the deposit\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + official form link",
   "ok": true,
-  "detail": "PayPal payments are currently unavailable. On the official booking form you can pay your deposit by card via Stripe (+6% processing fee) or by Wise (no fee). 📅 Book Now 💬 WhatsAp"
+  "detail": "PayPal payments are currently unavailable. On the official booking form you can pay your deposit by card via Stripe (Apple Pay, Google Pay) or by Wise (no card processing, lower pr"
  },
  {
   "area": "PayPal",
-  "test": "EN \"How do I pay the deposit?\" → PayPal currently unavailable + Stripe (+6 %) / Wise options + WhatsApp wa.me/526241223506",
+  "test": "EN \"How do I pay the deposit?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + WhatsApp wa.me/526241223506",
   "ok": true,
-  "detail": "💳 Deposit payment Online booking (Book Now): deposit by card via Stripe (+6% processing fee) or Wise (no fee). PayPal payments are currently unavailable. 📅 Book Now 🚤 See the bo"
+  "detail": "💳 Deposit payment Online booking (Book Now): deposit by card via Stripe (Apple Pay, Google Pay) or Wise (no card processing, lower price). PayPal payments are currently unavailabl"
  },
  {
   "area": "PayPal",
-  "test": "EN \"Do you accept Stripe?\" → PayPal currently unavailable + Stripe (+6 %) / Wise options + WhatsApp wa.me/526241223506",
+  "test": "EN \"Do you accept Stripe?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + WhatsApp wa.me/526241223506",
   "ok": true,
-  "detail": "💳 Deposit payment Online booking (Book Now): deposit by card via Stripe (+6% processing fee) or Wise (no fee). PayPal payments are currently unavailable. 📅 Book Now 🚤 See the bo"
+  "detail": "💳 Deposit payment Online booking (Book Now): deposit by card via Stripe (Apple Pay, Google Pay) or Wise (no card processing, lower price). PayPal payments are currently unavailabl"
  },
  {
   "area": "PayPal",
-  "test": "EN \"Can I pay with Wise?\" → PayPal currently unavailable + Stripe (+6 %) / Wise options + WhatsApp wa.me/526241223506",
+  "test": "EN \"Can I pay with Wise?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + WhatsApp wa.me/526241223506",
   "ok": true,
-  "detail": "💳 Deposit payment Online booking (Book Now): deposit by card via Stripe (+6% processing fee) or Wise (no fee). PayPal payments are currently unavailable. 📅 Book Now 🚤 See the bo"
+  "detail": "💳 Deposit payment Online booking (Book Now): deposit by card via Stripe (Apple Pay, Google Pay) or Wise (no card processing, lower price). PayPal payments are currently unavailabl"
  },
  {
   "area": "PayPal",
-  "test": "ES \"¿Puedo pagar con PayPal?\" → PayPal currently unavailable + Stripe (+6 %) / Wise options + official form link",
+  "test": "ES \"¿Puedo pagar con PayPal?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + official form link",
   "ok": true,
-  "detail": "El pago con PayPal no está disponible actualmente. En el formulario oficial de reserva puedes pagar el depósito con tarjeta vía Stripe (+6 % de comisión) o por Wise (sin comisión)."
+  "detail": "El pago con PayPal no está disponible actualmente. En el formulario oficial de reserva puedes pagar el depósito con tarjeta vía Stripe (Apple Pay, Google Pay) o por Wise (sin proce"
  },
  {
   "area": "PayPal",
-  "test": "ES \"aceptan paypal?\" → PayPal currently unavailable + Stripe (+6 %) / Wise options + official form link",
+  "test": "ES \"aceptan paypal?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + official form link",
   "ok": true,
-  "detail": "El pago con PayPal no está disponible actualmente. En el formulario oficial de reserva puedes pagar el depósito con tarjeta vía Stripe (+6 % de comisión) o por Wise (sin comisión)."
+  "detail": "El pago con PayPal no está disponible actualmente. En el formulario oficial de reserva puedes pagar el depósito con tarjeta vía Stripe (Apple Pay, Google Pay) o por Wise (sin proce"
  },
  {
   "area": "PayPal",
-  "test": "ES \"¿Cómo pago el depósito?\" → PayPal currently unavailable + Stripe (+6 %) / Wise options + WhatsApp wa.me/526241223506",
+  "test": "ES \"¿Cómo pago el depósito?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + WhatsApp wa.me/526241223506",
   "ok": true,
-  "detail": "💳 Pago del depósito Reserva en línea (Reservar ahora): depósito con tarjeta vía Stripe (+6 % de comisión) o Wise (sin comisión). El pago con PayPal no está disponible actualmente."
+  "detail": "💳 Pago del depósito Reserva en línea (Reservar ahora): depósito con tarjeta vía Stripe (Apple Pay, Google Pay) o Wise (sin procesamiento de tarjeta, precio más bajo). El pago con "
  },
  {
   "area": "PayPal",
-  "test": "ES \"¿Aceptan Stripe?\" → PayPal currently unavailable + Stripe (+6 %) / Wise options + WhatsApp wa.me/526241223506",
+  "test": "ES \"¿Aceptan Stripe?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + WhatsApp wa.me/526241223506",
   "ok": true,
-  "detail": "💳 Pago del depósito Reserva en línea (Reservar ahora): depósito con tarjeta vía Stripe (+6 % de comisión) o Wise (sin comisión). El pago con PayPal no está disponible actualmente."
+  "detail": "💳 Pago del depósito Reserva en línea (Reservar ahora): depósito con tarjeta vía Stripe (Apple Pay, Google Pay) o Wise (sin procesamiento de tarjeta, precio más bajo). El pago con "
  },
  {
   "area": "PayPal",
-  "test": "ES \"¿Puedo pagar con Wise?\" → PayPal currently unavailable + Stripe (+6 %) / Wise options + WhatsApp wa.me/526241223506",
+  "test": "ES \"¿Puedo pagar con Wise?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + WhatsApp wa.me/526241223506",
   "ok": true,
-  "detail": "💳 Pago del depósito Reserva en línea (Reservar ahora): depósito con tarjeta vía Stripe (+6 % de comisión) o Wise (sin comisión). El pago con PayPal no está disponible actualmente."
+  "detail": "💳 Pago del depósito Reserva en línea (Reservar ahora): depósito con tarjeta vía Stripe (Apple Pay, Google Pay) o Wise (sin procesamiento de tarjeta, precio más bajo). El pago con "
  },
  {
   "area": "PayPal",
-  "test": "FR \"Je peux payer avec PayPal ?\" → PayPal currently unavailable + Stripe (+6 %) / Wise options + official form link",
+  "test": "FR \"Je peux payer avec PayPal ?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + official form link",
   "ok": true,
-  "detail": "Le paiement PayPal est actuellement indisponible. Dans le formulaire de réservation officiel, vous pouvez payer l'acompte par carte via Stripe (+6 % de frais) ou par Wise (sans fra"
+  "detail": "Le paiement PayPal est actuellement indisponible. Dans le formulaire de réservation officiel, vous pouvez payer l'acompte par carte via Stripe (Apple Pay, Google Pay) ou par Wise ("
  },
  {
   "area": "PayPal",
-  "test": "FR \"paypal accepté ?\" → PayPal currently unavailable + Stripe (+6 %) / Wise options + official form link",
+  "test": "FR \"paypal accepté ?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + official form link",
   "ok": true,
-  "detail": "Le paiement PayPal est actuellement indisponible. Dans le formulaire de réservation officiel, vous pouvez payer l'acompte par carte via Stripe (+6 % de frais) ou par Wise (sans fra"
+  "detail": "Le paiement PayPal est actuellement indisponible. Dans le formulaire de réservation officiel, vous pouvez payer l'acompte par carte via Stripe (Apple Pay, Google Pay) ou par Wise ("
  },
  {
   "area": "PayPal",
-  "test": "FR \"Comment payer l'acompte ?\" → PayPal currently unavailable + Stripe (+6 %) / Wise options + WhatsApp wa.me/526241223506",
+  "test": "FR \"Comment payer l'acompte ?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + WhatsApp wa.me/526241223506",
   "ok": true,
-  "detail": "💳 Paiement de l'acompte Réservation en ligne (Réserver maintenant) : acompte par carte via Stripe (+6 % de frais) ou Wise (sans frais). Le paiement PayPal est actuellement indispo"
+  "detail": "💳 Paiement de l'acompte Réservation en ligne (Réserver maintenant) : acompte par carte via Stripe (Apple Pay, Google Pay) ou Wise (sans frais de carte, prix plus bas). Le paiement"
  },
  {
   "area": "PayPal",
-  "test": "FR \"Vous acceptez Stripe ?\" → PayPal currently unavailable + Stripe (+6 %) / Wise options + WhatsApp wa.me/526241223506",
+  "test": "FR \"Vous acceptez Stripe ?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + WhatsApp wa.me/526241223506",
   "ok": true,
-  "detail": "💳 Paiement de l'acompte Réservation en ligne (Réserver maintenant) : acompte par carte via Stripe (+6 % de frais) ou Wise (sans frais). Le paiement PayPal est actuellement indispo"
+  "detail": "💳 Paiement de l'acompte Réservation en ligne (Réserver maintenant) : acompte par carte via Stripe (Apple Pay, Google Pay) ou Wise (sans frais de carte, prix plus bas). Le paiement"
  },
  {
   "area": "PayPal",
-  "test": "FR \"Je peux payer avec Wise ?\" → PayPal currently unavailable + Stripe (+6 %) / Wise options + WhatsApp wa.me/526241223506",
+  "test": "FR \"Je peux payer avec Wise ?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + WhatsApp wa.me/526241223506",
   "ok": true,
-  "detail": "💳 Paiement de l'acompte Réservation en ligne (Réserver maintenant) : acompte par carte via Stripe (+6 % de frais) ou Wise (sans frais). Le paiement PayPal est actuellement indispo"
+  "detail": "💳 Paiement de l'acompte Réservation en ligne (Réserver maintenant) : acompte par carte via Stripe (Apple Pay, Google Pay) ou Wise (sans frais de carte, prix plus bas). Le paiement"
  },
  {
   "area": "Detection",

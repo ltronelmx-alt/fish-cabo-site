@@ -11,6 +11,8 @@ try { execFileSync('npx', ['wrangler', 'd1', 'execute', 'fish-cabo-bookings', '-
 const browser = await chromium.launch();
 
 async function run(label, ctxOpts, boatId, number, hours, total, deposit) {
+  // pricing rule (owner 2026-12-01): card price = total + ceil(7.5 % × deposit); online = deposit + provision; Wise = total
+  const pv = { 100: 8, 200: 15, 300: 23, 400: 30, 500: 38, 1000: 75 }[deposit], cardTotal = total + pv, $ = (n) => '$' + n.toLocaleString('en-US');
   const ctx = await browser.newContext(ctxOpts);
   const p = await ctx.newPage();
   const reqs = []; p.on('request', (r) => { if (r.url().includes('/api/')) reqs.push(r.url()); });
@@ -30,10 +32,11 @@ async function run(label, ctxOpts, boatId, number, hours, total, deposit) {
   // next month, first available day (well beyond the 24 h notice)
   await p.locator('.bk-nav[data-m="1"]').click(); await p.waitForTimeout(400);
   const day = p.locator('.day.s-available').first(); const date = await day.getAttribute('data-d'); await day.click();
-  t(`${label}: no price displayed before SHOW MY PRICE`, (await p.locator('#quote').isHidden()) && !(await p.locator('body').innerText()).includes(`$${total.toLocaleString('en-US')}`));
+  t(`${label}: no price displayed before SHOW MY PRICE`, (await p.locator('#quote').isHidden()) && !(await p.locator('body').innerText()).includes(`$${total.toLocaleString('en-US')}`) && !(await p.locator('body').innerText()).includes(`$${cardTotal.toLocaleString('en-US')}`));
   await p.locator('#show-price').click(); await p.waitForSelector('#quote:not([hidden])');
   const qtxt = await p.locator('#quote').innerText();
-  t(`${label}: quote = $${total.toLocaleString('en-US')} USD for that boat/duration/date, 6% card fee disclosed`, qtxt.includes(`$${total.toLocaleString('en-US')} USD`) && qtxt.includes(`Boat #${number}`) && qtxt.includes(`${hours}-hour`) && /6% processing fee/.test(qtxt), qtxt);
+  const qn = qtxt.replace(/\s+/g, ' ');
+  t(`${label}: quote = card price ${$(cardTotal)} USD (provision included) + Wise price ${$(total)} USD shown clearly, for that boat/duration/date, no fee wording`, qn.includes(`Total charter price: ${$(cardTotal)} USD · or ${$(total)} USD by Wise bank transfer (no card processing)`) && qtxt.includes(`Boat #${number}`) && qtxt.includes(`${hours}-hour`) && !/processing fee|6 ?%|surcharge/i.test(qtxt), qtxt);
   t(`${label}: contact details not requested before the price`, await p.locator('#s-details').isHidden());
   if (ctxOpts.viewport?.width < 500 || ctxOpts.isMobile) await p.screenshot({ path: `${SHOTS}/${label}-quote.png`, fullPage: false });
   if (number !== 1) {
@@ -51,16 +54,17 @@ async function run(label, ctxOpts, boatId, number, hours, total, deposit) {
   await p.locator('#to-pay').click(); await p.waitForSelector('#s-pay:not([hidden])');
   await p.locator('input[name=payment][value=stripe]').check();
   let sum = await p.locator('#sum').innerText();
-  const fee = (deposit * 0.06).toFixed(2), charge = (deposit * 1.06).toLocaleString('en-US', { minimumFractionDigits: 2 });
-  t(`${label}: card summary — total, deposit ${deposit}, fee $${fee}, charged now $${charge}, balance ${total - deposit} cash`, sum.includes(`$${total.toLocaleString('en-US')} USD`) && sum.includes(`$${deposit.toLocaleString('en-US')} USD`) && sum.includes(`$${fee} USD`) && sum.includes(`$${charge} USD`) && sum.includes(`$${(total - deposit).toLocaleString('en-US')} USD`), sum);
+  const charge = (deposit + pv).toLocaleString('en-US', { minimumFractionDigits: 2 }), sn = () => sum.replace(/\s+/g, ' ');
+  t(`${label}: card summary — card price ${$(cardTotal)}, deposit ${$(deposit + pv)}, paid online now $${charge}, balance ${$(total - deposit)} cash, NO fee line`, sn().includes(`Total charter price (card price) ${$(cardTotal)} USD Deposit ${$(deposit + pv)} USD Paid online now $${charge} USD Balance in cash on the day ${$(total - deposit)} USD Payment method Card via Stripe`) && !/fee|6 ?%/i.test(sum), sum);
   await p.locator('input[name=payment][value=wise]').check();
   sum = await p.locator('#sum').innerText();
-  t(`${label}: Wise summary — no fee, charged now = deposit`, sum.includes('None (Wise)') && sum.includes(`$${deposit.toLocaleString('en-US')}.00 USD`), sum);
+  t(`${label}: Wise summary — Wise price ${$(total)}, deposit ${$(deposit)}, paid online now = deposit, same balance, no provision`, sn().includes(`Total charter price (Wise price) ${$(total)} USD Deposit ${$(deposit)} USD Paid online now ${$(deposit)}.00 USD Balance in cash on the day ${$(total - deposit)} USD Payment method Wise`) && !/fee|6 ?%/i.test(sum) && !sum.includes($(cardTotal)), sum);
   const legal = await p.locator('.bk-legal').innerText();
   t(`${label}: legal statement next to the pay button, no checkbox`, legal.startsWith('By completing your booking, you agree to our Terms & Conditions and acknowledge our Privacy Policy.') && (await p.locator('input[type=checkbox]').count()) === 0);
   if (ctxOpts.isMobile) await p.screenshot({ path: `${SHOTS}/${label}-summary.png`, fullPage: false });
   await p.locator('.bk-go').click(); await p.waitForURL(/\/book-now\/confirmation/, { timeout: 15000 });
-  await p.waitForSelector('main h1'); const conf = await p.locator('main').innerText();
+  // wait for the real status heading, not the loading one ("Checking your booking…") — avoids a timing race
+  await p.waitForFunction(() => { const h = document.querySelector('main h1'); return h && !/checking your booking/i.test(h.textContent || ''); }, null, { timeout: 15000 }); const conf = await p.locator('main').innerText();
   t(`${label}: Wise booking → confirmation page (awaiting verification, not "confirmed")`, /Wise/i.test(conf) && !/booking is confirmed/i.test(conf), conf.slice(0, 200));
   // local run = email not really sent (dry run) → honest fallback, never "We also sent…"
   t(`${label}: Wise confirmation does not claim the email was sent when it was not accepted; WhatsApp + Contact Form fallback`, !conf.includes('We also sent these instructions') && conf.includes('We could not confirm that our email') && (await p.locator('main a[href^="https://wa.me/526241223506"]').count()) === 1 && (await p.locator('main a[href="/contact"]').count()) >= 1);

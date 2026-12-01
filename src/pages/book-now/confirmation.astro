@@ -24,7 +24,7 @@ import Base from '../../layouts/Base.astro';
     const j = r ? await r.json().catch(() => ({})) : {};
     if (!j.ok) { box.innerHTML = '<h1>Booking not found</h1><p>Please check the link in your email, or contact us on WhatsApp +52 624 122 3506.</p>'; return; }
     const rows = `<dl><dt>Reference</dt><dd>${esc(j.ref)}</dd><dt>Boat</dt><dd>${esc(j.boat)}</dd><dt>Date</dt><dd>${longDate(j.date)}</dd><dt>Trip</dt><dd>${j.hours} hours</dd><dt>People</dt><dd>${j.people}</dd>
-      <dt>Charter price</dt><dd>${money(j.total)}</dd><dt>Deposit</dt><dd>${money(j.deposit)}${j.feeCents ? ' + ' + cents(j.feeCents) + (j.payment === 'paypal' ? ' PayPal fee' : ' card fee') : ''}</dd><dt>Remaining balance</dt><dd>${money(j.balance)}</dd></dl>`;
+      <dt>Charter price${j.payment === 'stripe' ? ' (card price)' : ''}</dt><dd>${money(j.price ?? j.total)}</dd><dt>Deposit</dt><dd>${j.payment === 'stripe' ? cents(j.chargeCents) + ' online by card' : money(j.deposit) + (j.feeCents ? ' + ' + cents(j.feeCents) + ' PayPal fee' : '')}</dd><dt>Remaining balance</dt><dd>${money(j.balance)} in cash on the fishing day</dd></dl>`;
     const note = q.get('m') && NOTES[q.get('m')!] ? `<p class="bs-warn">${NOTES[q.get('m')!]}</p>` : '';
     const test = j.test ? '<p class="bs-test">Test booking — no real payment.</p>' : '';
     // booking finished (or handed to the owner): forget the progress saved by /book-now in this tab

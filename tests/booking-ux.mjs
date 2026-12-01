@@ -2,7 +2,7 @@
 // Usage: PERSIST=/tmp/wpb node tests/booking-ux.mjs   (same wrangler dev command as tests/booking.mjs; port 8788 must be free)
 //  1. CONTACT US + WHATSAPP at every step, no email / mailto, progress survives the detour
 //  2. availability before payment, date taken during checkout → neutral message + alternative dates, details kept
-//  3. exact summary (fee on the deposit only)   4. mobile: no overflow, 44 px targets, back navigation keeps data
+//  3. exact summary (card price incl. the 7.5 % provision on the deposit, owner 2026-12-01; no fee line)   4. mobile: no overflow, 44 px targets, back navigation keeps data
 //  5. back from Stripe → retry closes the old checkout (one reservation, one open payment)
 import http from 'node:http';
 import { randomBytes } from 'node:crypto';
@@ -71,7 +71,7 @@ async function journey(label, ctxOpts) {
   steps.push(['s-pay', await helpOk(p, 's-pay')]);
   t(`${label}: CONTACT US + WHATSAPP visible at every step (6/6)`, steps.every(([, ok]) => ok), JSON.stringify(steps));
   const pp = p.locator('input[name=payment][value=paypal]');
-  t(`${label}: PayPal shown as a permanent option "PayPal (+6% processing fee)" (owner 2026-11-09), no "Coming Soon", no link`, (await pp.isEnabled()) && (await p.locator('.bk-payopts').innerText()).includes('PayPal (+6% processing fee)') && !/coming soon/i.test(await p.locator('.bk-payopts').innerText()) && (await p.locator('.bk-payopts a').count()) === 0);
+  t(`${label}: PayPal shown as a permanent option "PayPal — currently unavailable" (owner 2026-11-09; no +6 % wording since 2026-12-01), no "Coming Soon", no link`, (await pp.isEnabled()) && (await p.locator('.bk-payopts').innerText()).replace(/\s+/g, ' ').includes('PayPal — currently unavailable') && !/coming soon|6 ?%|processing fee/i.test(await p.locator('.bk-payopts').innerText()) && (await p.locator('.bk-payopts a').count()) === 0);
   t(`${label}: Wise notice hidden while no method / card is chosen`, await p.locator('#wise-note').isHidden());
   await p.locator('input[name=payment][value=wise]').check();
   const wn = p.locator('#wise-note'); const wtxt = (await wn.innerText()).replace(/\s+/g, ' ').trim();
@@ -82,7 +82,7 @@ async function journey(label, ctxOpts) {
   await p.locator('input[name=payment][value=stripe]').check();
   t(`${label}: switching back to card hides the Wise notice`, await p.locator('#wise-note').isHidden());
   const sum = await p.locator('#sum').innerText();
-  t(`${label}: summary — Boat #3, date, availability, $800 total, $200 deposit, $12.00 fee, $212.00 now, $600 balance`, ['#3 (27 ft)', 'Available ✓', '8 hours', '$800 USD', '$200 USD', '$12.00 USD', '$212.00 USD', '$600 USD'].every((x) => sum.includes(x)), sum);
+  t(`${label}: summary — Boat #3, date, availability, $815 card price, $215 deposit, $215.00 paid online now, $600 balance in cash, no fee line`, ['#3 (27 ft)', 'Available ✓', '8 hours', 'Total charter price (card price) $815 USD', 'Deposit $215 USD', 'Paid online now $215.00 USD', 'Balance in cash on the day $600 USD'].every((x) => sum.replace(/\s+/g, ' ').includes(x)) && !/fee|\$800|\$12\.00|\$212/.test(sum), sum);
   if (ctxOpts.isMobile) {
     t(`${label}: no horizontal overflow on the payment step`, await noOverflow(p));
     const small = await p.$$eval('.bk-help a, .bk-alt, .day:not([disabled]), .bk-go, #to-pay', (els) => els.filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43.5).map((e) => e.textContent.trim()));

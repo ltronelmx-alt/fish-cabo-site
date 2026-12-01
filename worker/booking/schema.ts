@@ -71,7 +71,8 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   departure_hour_local: '6', // owner: customers arrive at 6:30 AM (customer email) → reference departure 6:30 local for the 24 h rule
   departure_minute_local: '30',
   booking_window_days: '365',
-  stripe_fee_pct: '6', // owner: card deposits = deposit + 6 %
+  stripe_fee_pct: '6', // HISTORY ONLY — former rule "card deposits = deposit + 6 %" (replaced 2026-12-01). Not used for any price.
+  card_provision_pct: '7.5', // owner 2026-12-01: card payment provision INCLUDED in the card price = ceil(7.5 % × deposit), whole USD (pricing.ts)
   stripe_hold_minutes: '35', // Stripe Checkout sessions expire after 30 min (minimum allowed by Stripe)
   wise_hold_hours: '24', // owner: a Wise booking keeps the date for 24 h while the payment is verified
   override_hold_hours: '48', // second trip recorded by the owner: the customer has 48 h to pay the deposit
@@ -96,9 +97,27 @@ export async function ensureSchema(db: D1Database): Promise<void> {
     await db.prepare(`INSERT INTO meta (k, v) VALUES ('schema_version', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v`).bind(String(i + 1)).run();
   }
   await seed(db);
+  await cardProvisionMigration(db);
   await importManualBookings(db);
   await fixManualBookings(db);
   ready = true;
+}
+
+/** Pricing rule change (owner, 2026-12-01): the +6 % card fee added at checkout is replaced by a 7.5 % payment provision
+ * included in the card price. seed() already inserts card_provision_pct = 7.5 into an existing database (INSERT OR IGNORE:
+ * the production D1 gets it on the first request after deploy, with no manual step; an owner edit is never overwritten).
+ * This records the change ONCE in the audit log (meta key), keeping the former stripe_fee_pct value for history. */
+async function cardProvisionMigration(db: D1Database) {
+  const KEY = 'migration:card-provision-7.5-2026-12-01';
+  if (await db.prepare(`SELECT 1 FROM meta WHERE k = ?`).bind(KEY).first()) return;
+  const now = new Date().toISOString();
+  const cur = await db.prepare(`SELECT k, v FROM settings WHERE k IN ('stripe_fee_pct', 'card_provision_pct')`).all<{ k: string; v: string }>();
+  const was = Object.fromEntries(cur.results.map((r) => [r.k, r.v]));
+  await db.batch([
+    db.prepare(`INSERT INTO audit_log (at, actor, action, reservation_id, details) VALUES (?, 'system', 'pricing_rule_card_provision', NULL, ?)`)
+      .bind(now, JSON.stringify({ rule: 'card price = total + ceil(card_provision_pct % x deposit); charged online = deposit + provision; balance unchanged; Wise = total', card_provision_pct: was.card_provision_pct ?? null, former_stripe_fee_pct_unused: was.stripe_fee_pct ?? null })),
+    db.prepare(`INSERT OR IGNORE INTO meta (k, v) VALUES (?, ?)`).bind(KEY, now),
+  ]);
 }
 
 /** Reservations the owner took by hand BEFORE online booking (owner, 2026-11-08). No customer, price or payment is

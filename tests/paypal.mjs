@@ -1,4 +1,5 @@
-// PayPal (owner 2026-11-09): permanent method, 6 % fee on the deposit only, checkout impossible until the account is connected.
+// PayPal (owner 2026-11-09): permanent method, 6 % fee on the deposit only (logic unchanged, inactive), checkout impossible until the account is connected.
+// Pricing rule 2026-12-01: card = card price incl. ceil(7.5 % × deposit) provision; while PayPal is not connected no PayPal fee wording is shown.
 // Phase "off" (= production today): PAYPAL_PHASE=off node tests/paypal.mjs — wrangler dev WITHOUT PayPal variables.
 // Phase "on" (account connected, sandbox, mock PayPal API on :8789 — no network, no money): PAYPAL_PHASE=on node tests/paypal.mjs
 //   wrangler dev with the tests/booking.mjs variables + PAYPAL_CLIENT_ID:pp_client PAYPAL_CLIENT_SECRET:pp_secret
@@ -17,6 +18,7 @@ const SHOTS = process.env.SHOTS || '/tmp/pp-shots';
 const SNAP = '/tmp/pp-before.json';
 const DEPOSITS = { 'boat-01': 100, 'boat-02': 200, 'boat-03': 200, 'boat-04': 200, 'boat-05': 300, 'boat-06': 400, 'boat-07': 400, 'boat-08': 500, 'boat-09': 500, 'boat-10': 1000 };
 const PRICES = { 'boat-01': [350, null], 'boat-02': [550, 600], 'boat-03': [680, 800], 'boat-04': [640, 800], 'boat-05': [1500, 1800], 'boat-06': [1400, 1600], 'boat-07': [1600, 1900], 'boat-08': [2700, 3000], 'boat-09': [3000, 3500], 'boat-10': [4500, 5000] };
+const PROVISION = { 100: 8, 200: 15, 300: 23, 400: 30, 500: 38, 1000: 75 }; // card payment provision (owner 2026-12-01): ceil(7.5 % × deposit), whole USD
 const COMBOS = Object.keys(PRICES).flatMap((id) => [6, 8].filter((h) => PRICES[id][h === 6 ? 0 : 1] != null).map((h) => [id, h]));
 const results = []; const t = (n, ok, i = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  [${PHASE}] ${n}${!ok && i ? ' — ' + i : ''}`); };
 const sql = (q) => JSON.parse(execFileSync('npx', ['wrangler', 'd1', 'execute', 'fish-cabo-bookings', '--local', '--persist-to', PERSIST, '--json', '--command', q], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }))[0].results;
@@ -56,9 +58,9 @@ if (PHASE === 'off') {
     const j = await summaryApi(id, h); const dep = DEPOSITS[id], total = PRICES[id][h === 6 ? 0 : 1];
     const fee = Math.round(dep * 100 * 0.06);
     if (!(j.ok && j.paypalFeePct === 6 && j.paypalFeeCents === fee && j.paypalChargeCents === dep * 100 + fee && j.balance === total - dep && j.total === total && j.deposit === dep
-      && j.cardChargeCents === Math.round(dep * 106) && j.wiseChargeCents === dep * 100 && j.paypalPayments === false)) bad.push(`${id}/${h}: ${JSON.stringify(j)}`);
+      && j.cardChargeCents === (dep + PROVISION[dep]) * 100 && j.cardTotal === total + PROVISION[dep] && j.wiseChargeCents === dep * 100 && j.paypalPayments === false)) bad.push(`${id}/${h}: ${JSON.stringify(j)}`);
   }
-  t(`summary, all ${COMBOS.length} boat/duration combinations: PayPal fee = 6 % of the deposit (exact cents), PayPal total = deposit + fee, balance = total − deposit (unchanged), Stripe/Wise amounts unchanged`, bad.length === 0, bad.slice(0, 2).join(' | '));
+  t(`summary, all ${COMBOS.length} boat/duration combinations: PayPal fee = 6 % of the deposit (exact cents), PayPal total = deposit + fee, balance = total − deposit (unchanged), card = deposit + 7.5 % provision (rounded up), Wise = deposit`, bad.length === 0, bad.slice(0, 2).join(' | '));
   const boats = await (await fetch(BASE + '/api/booking/boats')).json();
   t('public API: paypalPayments = false (account not connected)', boats.paypalPayments === false && boats.cardPayments === true);
   // ---------- server refuses any PayPal attempt ----------
@@ -86,12 +88,12 @@ if (PHASE === 'off') {
     const body = await p.locator('body').innerText();
     t(`${label}: no "Coming Soon" anywhere on /book-now`, !/coming soon/i.test(body) && !/coming soon/i.test(await p.content()));
     const pp = p.locator('input[name=payment][value=paypal]');
-    t(`${label}: PayPal is a normal, enabled payment option labelled "PayPal (+6% processing fee)"`, (await pp.isEnabled()) && (await p.locator('label[data-paypal]').innerText()).trim() === 'PayPal (+6% processing fee)' && !(await p.locator('label[data-paypal]').getAttribute('class')));
-    t(`${label}: intro lists Stripe, PayPal and Wise`, /PayPal\s*\(\+6% processing fee\)/.test(await p.locator('.bk-facts').innerText()));
+    t(`${label}: PayPal is a normal, enabled payment option labelled "PayPal — currently unavailable" (no +6 % wording)`, (await pp.isEnabled()) && (await p.locator('label[data-paypal]').innerText()).replace(/\s+/g, ' ').trim() === 'PayPal — currently unavailable' && !(await p.locator('label[data-paypal]').getAttribute('class')));
+    t(`${label}: intro lists Stripe, Wise and PayPal (currently unavailable), no +6 % anywhere on the page`, /PayPal is currently unavailable/.test(await p.locator('.bk-facts').innerText()) && !/\+ ?6 ?%|6% processing|processing fee/i.test(body));
     await pp.check(); await p.waitForTimeout(200);
     const sum = (await p.locator('#sum').innerText()).replace(/\s+/g, ' ');
-    const want = [`Total charter price ${money(total)}`, `Deposit ${money(dep)}`, `PayPal processing fee (6% of the deposit) ${cents(fee)}`, `Total payable through PayPal ${cents(charge)}`, `Remaining balance (cash on the fishing day) ${money(total - dep)}`, 'Payment method PayPal'];
-    t(`${label}: PayPal summary — total ${money(total)}, deposit ${money(dep)}, fee ${cents(fee)}, payable via PayPal ${cents(charge)}, balance ${money(total - dep)} (unchanged)`, want.every((w) => sum.includes(w)), sum);
+    const want = [`Total charter price ${money(total)}`, `Deposit ${money(dep)}`, `Total payable through PayPal PayPal is currently unavailable`, `Balance in cash on the day ${money(total - dep)}`, 'Payment method PayPal'];
+    t(`${label}: PayPal summary (not connected) — total ${money(total)}, deposit ${money(dep)}, "PayPal is currently unavailable", balance ${money(total - dep)} (unchanged), no fee wording`, want.every((w) => sum.includes(w)) && !/fee|6 ?%/i.test(sum) && !sum.includes(cents(charge)), sum);
     t(`${label}: "PayPal checkout is not yet available" note shown, with Stripe and Wise choices`, (await p.locator('#paypal-note').isVisible()) && (await p.locator('#paypal-note [data-paywith=stripe]').isVisible()) && (await p.locator('#paypal-note [data-paywith=wise]').isVisible()));
     await p.screenshot({ path: `${SHOTS}/paypal-${label}-pay.png`, fullPage: false });
     await p.locator('.bk-go').click(); await p.waitForTimeout(600);
@@ -102,10 +104,11 @@ if (PHASE === 'off') {
     t(`${label}: after a reload the booking is restored at the payment step with PayPal still chosen`, (await p.locator('#s-pay').isVisible()) && (await p.locator('input[name=payment][value=paypal]').isChecked()) && (await p.inputValue('input[name=fname]')) === 'Paula');
     await p.locator('#paypal-note [data-paywith=wise]').click(); await p.waitForTimeout(200);
     const sw = (await p.locator('#sum').innerText()).replace(/\s+/g, ' ');
-    t(`${label}: "PAY WITH WISE" switches to Wise, note hidden, Wise summary (no fee)`, (await p.locator('input[name=payment][value=wise]').isChecked()) && (await p.locator('#paypal-note').isHidden()) && sw.includes('None (Wise)') && sw.includes(`Total charged now ${cents(dep * 100)}`));
+    t(`${label}: "PAY WITH WISE" switches to Wise, note hidden, Wise summary (no fee)`, (await p.locator('input[name=payment][value=wise]').isChecked()) && (await p.locator('#paypal-note').isHidden()) && sw.includes(`Total charter price (Wise price) ${money(total)}`) && sw.includes(`Paid online now ${cents(dep * 100)}`) && !/fee/i.test(sw));
     await pp.check(); await p.locator('#paypal-note [data-paywith=stripe]').click(); await p.waitForTimeout(200);
     const sc = (await p.locator('#sum').innerText()).replace(/\s+/g, ' ');
-    t(`${label}: "PAY BY CARD (STRIPE)" switches to Stripe with its own 6% summary`, (await p.locator('input[name=payment][value=stripe]').isChecked()) && sc.includes(`Card processing fee (6% of the deposit) ${cents(fee)}`) && sc.includes(`Total charged now ${cents(charge)}`) && (await p.inputValue('input[name=fname]')) === 'Paula');
+    const pv = PROVISION[dep];
+    t(`${label}: "PAY BY CARD (STRIPE)" switches to Stripe with its card-price summary (provision ${pv} included, no fee line)`, (await p.locator('input[name=payment][value=stripe]').isChecked()) && sc.includes(`Total charter price (card price) ${money(total + pv)}`) && sc.includes(`Paid online now ${cents((dep + pv) * 100)}`) && sc.includes(`Balance in cash on the day ${money(total - dep)}`) && !/fee/i.test(sc) && (await p.inputValue('input[name=fname]')) === 'Paula');
     t(`${label}: no horizontal overflow, no JavaScript error`, !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) && errors.length === 0, errors.join(' | '));
     await ctx.close();
   }

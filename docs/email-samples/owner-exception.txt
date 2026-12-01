@@ -11,8 +11,8 @@ Booking reference: EFC-7KQ2MZ
 Boat: Boat #3 (27 ft)
 Fishing date: Friday, December 11, 2026
 Trip duration: 8 HOURS
-Total charter price: $800 USD
-Deposit: $200 USD + $12.00 USD card processing fee
+Total charter price: $815 USD (card price)
+Deposit paid online by card: $215.00 USD
 Remaining balance: $600 USD
 Payment method: Card via Stripe
 First name: Ana

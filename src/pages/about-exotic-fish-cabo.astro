@@ -21,7 +21,7 @@ const og = `${SITE.url}${media(HERO)!.at(1500)}`;
 const updated = '2026-12-01';
 // "How a trip works": ONE list renders the visible steps AND the HowTo structured data (they cannot drift apart).
 const steps = [
-  { name: 'Book online', text: `Book on our <a href="/book-now">Book Now</a> page at least 24 hours ahead, with real-time availability. Choose your boat, trip length and date, then pay the deposit online: card through Stripe (+6% processing fee), Apple Pay or Google Pay through Stripe, or Wise bank transfer without fee.` },
+  { name: 'Book online', text: `Book on our <a href="/book-now">Book Now</a> page at least 24 hours ahead, with real-time availability. Choose your boat, trip length and date, then pay the deposit online: card, Apple Pay or Google Pay through Stripe (card price), or Wise bank transfer (lower price, no card processing).` },
   { name: 'Receive your confirmation', text: 'Your reservation is confirmed once your deposit has been received and verified. You then receive your official booking confirmation with the departure time, meeting point and marina directions.' },
   { name: 'Meet at the marina at 6:30 AM', text: 'Trips normally depart at 6:30 AM from Puerto Los Cabos Marina. A member of our team welcomes you at the marina.' },
   { name: 'Fish for 6 or 8 hours', text: 'A 3/4-day trip lasts about 6 hours and a full-day trip about 8 hours, including travel time to and from the fishing grounds.' },
@@ -42,7 +42,7 @@ const body = `<h2>Private Sportfishing Charters in San José del Cabo Since 2014
 <li><p><strong>Trip length:</strong> private 6-hour (3/4-day) or 8-hour (full-day) charters, depending on the boat.</p></li>
 <li><p><strong>Prices:</strong> 6-hour charters from $350 and 8-hour charters from $600; your exact price is shown on our Book Now page.</p></li>
 <li><p><strong>Booking:</strong> online, at least 24 hours ahead, with real-time availability.</p></li>
-<li><p><strong>Payment:</strong> deposit online (card through Stripe +6% processing fee, Apple Pay or Google Pay through Stripe, or Wise bank transfer without fee); balance in cash on the day at the marina (no ATM at the marina).</p></li>
+<li><p><strong>Payment:</strong> deposit online (card, Apple Pay or Google Pay through Stripe at the card price, or Wise bank transfer at a lower price with no card processing); balance in cash on the day at the marina (no ATM at the marina).</p></li>
 <li><p><strong>Bad weather:</strong> the trip is rescheduled; if rescheduling is not possible, a voucher is issued for a future trip.</p></li>
 </ul>
 <h3>Who We Are</h3>

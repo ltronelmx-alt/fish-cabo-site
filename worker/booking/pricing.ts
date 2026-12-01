@@ -19,5 +19,19 @@ export const PRICING: Record<string, BoatPrice> = {
   'boat-10': { 6: 4500, 8: 5000, deposit: 1000 },
 };
 
-/** Card (Stripe) charge for a deposit, in cents: deposit + fee%, rounded to the nearest cent. */
-export const cardChargeCents = (depositUsd: number, feePct: number) => Math.round(depositUsd * 100 * (1 + feePct / 100));
+// CARD PAYMENT PROVISION (owner, 2026-12-01 — replaces the former "+6 % card processing fee added at checkout").
+// A provision of card_provision_pct (7.5 %) of the DEPOSIT — the only amount collected electronically through Stripe
+// (card, Apple Pay, Google Pay) — is INCLUDED in the card price, rounded UP to the whole dollar. The balance (cash on the
+// day) never carries it, so the owner's nets are unchanged: deposit base and balance = total − deposit stay the same.
+//   card price            = total + provision
+//   charged online (card) = deposit + provision
+//   balance (cash)        = total − deposit          (unchanged)
+//   Wise price            = total, Wise deposit = deposit (no provision)
+export const CARD_PROVISION_DEFAULT_PCT = 7.5;
+
+/** Card payment provision for a deposit, in whole USD: ceil(pct % × deposit). Integer arithmetic (no float drift):
+ * deposit 100→8, 200→15, 300→23, 400→30, 500→38, 1000→75 at 7.5 %. */
+export const cardProvisionUsd = (depositUsd: number, pct: number) => Math.ceil(Math.round(depositUsd * pct * 100) / 10000);
+
+/** Card (Stripe) charge for a deposit, in cents: deposit + provision (whole dollars). */
+export const cardChargeCents = (depositUsd: number, pct: number) => (depositUsd + cardProvisionUsd(depositUsd, pct)) * 100;

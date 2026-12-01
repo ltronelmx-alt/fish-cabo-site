@@ -3,9 +3,9 @@
 import * as M from '../worker/booking/emails';
 import { writeFileSync } from 'node:fs';
 const base: any = { id: 'x', ref: 'EFC-7KQ2MZ', token: '', boat_id: 'boat-03', boat_name: '27ft Premium Center Console', boat_number: 3, boat_size_ft: 27, date: '2026-12-11', hours: 8, status: 'CONFIRMED',
-  payment_method: 'stripe', total_usd: 800, deposit_usd: 200, balance_usd: 600, fee_cents: 1200, charge_cents: 21200, first_name: 'Ana', last_name: 'Ux', email: 'ana@example.com', phone: '+1 555 000 2222',
+  payment_method: 'stripe', total_usd: 800, deposit_usd: 200, balance_usd: 600, fee_cents: 1500, charge_cents: 21500, first_name: 'Ana', last_name: 'Ux', email: 'ana@example.com', phone: '+1 555 000 2222',
   people: 3, message: 'Two kids aboard', slot: 0, hold_expires_at: null, is_test: 1, created_at: '', updated_at: '', source: 'online', holds_slot: 1, stripe_session_id: 'cs_test_1', stripe_payment_intent: 'pi_test_3Q1',
-  owner_notified_at: null, customer_notified_at: null, admin_note: null, lang: 'en', consent_at: '', payment_ref: 'pi_test_3Q1', payment_amount_cents: 21200, payment_at: '2026-11-09T03:12:00.000Z' };
+  owner_notified_at: null, customer_notified_at: null, admin_note: null, lang: 'en', consent_at: '', payment_ref: 'pi_test_3Q1', payment_amount_cents: 21500, payment_at: '2026-11-09T03:12:00.000Z' };
 const out: Record<string, { subject: string; html: string; text: string }> = {
   'owner-stripe': M.ownerConfirmed(base),
   'owner-wise': M.ownerConfirmed({ ...base, payment_method: 'wise', fee_cents: 0, charge_cents: 20000, payment_ref: 'Wise TR-88213', payment_amount_cents: 20000 }),

@@ -91,7 +91,7 @@ try {
   const rd = (await adminGet('readiness')).readiness || {};
   t('/booking-admin works before the launch; readiness: database initialised (tables + unique indexes)', rd.database?.tablesAndIndexesOk === true && rd.productionRules === true && rd.publicBookingOpen === false, JSON.stringify(rd.database));
   t('readiness: the 3 manual bookings are blocked, once each', JSON.stringify(rd.database?.manualBlocks) === JSON.stringify(['Boat #2 2026-11-21', 'Boat #4 2026-12-15', 'Boat #6 2027-01-19']));
-  t('readiness: 19 prices exactly as approved, 6 % card fee, 24 h Wise hold', rd.prices?.length === 19 && rd.prices.includes('#1 6h $350 (deposit $100)') && rd.prices.includes('#10 8h $5000 (deposit $1000)') && !rd.prices.some((x) => x.startsWith('#1 8h')) && rd.settings?.stripe_fee_pct === 6 && rd.settings?.wise_hold_hours === 24);
+  t('readiness: 19 prices exactly as approved, 7.5 % card payment provision (owner 2026-12-01), 24 h Wise hold', rd.prices?.length === 19 && rd.prices.includes('#1 6h $350 (deposit $100)') && rd.prices.includes('#10 8h $5000 (deposit $1000)') && !rd.prices.some((x) => x.startsWith('#1 8h')) && rd.settings?.card_provision_pct === 7.5 && !('stripe_fee_pct' in (rd.settings || {})) && rd.settings?.wise_hold_hours === 24);
   t('readiness never returns a secret value', !JSON.stringify(rd).includes(PASS) && rd.ADMIN_PASSWORD === 'set');
   await stop(w);
   w = await start(['STRIPE_SECRET_KEY:sk_live_placeholder_not_real', 'BOOKING_LIVE:approved']);
@@ -132,19 +132,19 @@ try {
   t('chat (switch on): book button → /book-now', ch2.hrefs.includes('/book-now'), JSON.stringify(ch2));
   // Wise-only period (CARD_PAYMENTS_ENABLED false, no Stripe key)
   const bnOn = page('book-now.html');
-  t('Wise-only: /book-now shows the card option disabled with "Card payments temporarily unavailable", PayPal a normal option (+6%)', /<label class="bk-off"[^>]*data-card><input type="radio" name="payment" value="stripe" disabled\s*\/?>/.test(bnOn) && bnOn.includes('Card payments temporarily unavailable') && /value="paypal"\s*\/?>/.test(bnOn) && !/value="paypal" disabled/.test(bnOn) && /Deposit by Wise<\/b> \(no fee\)/.test(bnOn));
+  t('Wise-only: /book-now shows the card option disabled with "Card payments temporarily unavailable", PayPal a normal option ("currently unavailable", no +6 %)', /<label class="bk-off"[^>]*data-card><input type="radio" name="payment" value="stripe" disabled\s*\/?>/.test(bnOn) && bnOn.includes('Card payments temporarily unavailable') && /value="paypal"\s*\/?>/.test(bnOn) && !/value="paypal" disabled/.test(bnOn) && /Deposit by Wise<\/b> bank transfer \(no card processing\)/.test(bnOn) && /<b>PayPal<\/b> <small class="bk-ppoff">— currently unavailable<\/small>/.test(bnOn) && !/\+ ?6 ?%|6% processing|processing fee/.test(bnOn));
   t('Wise-only: booking API says card payments are off', (await fetch(BASE + '/api/booking/boats').then((r) => r.json())).cardPayments === false);
   const ws = await wisePaymentStep();
-  t('Wise-only journey (Pixel 7): price shown, card disabled, Wise pre-selected with its 24 h notice, no card fee, PayPal still offered (+6%), contact + WhatsApp present', ws.cardDisabled && ws.wiseChecked && !ws.paypalDisabled && ws.wiseNote && /None \(Wise\)/.test(ws.sum) && !/Card processing fee/.test(ws.sum) && /\$800 USD/.test(ws.quoteTxt) && !/Card and PayPal payments carry/.test(ws.quoteTxt) && /PayPal \(6% processing fee on the deposit\)/.test(ws.quoteTxt) && ws.help >= 2, JSON.stringify(ws));
+  t('Wise-only journey (Pixel 7): price shown, card disabled, Wise pre-selected with its 24 h notice, no card provision (Wise price), PayPal still offered, contact + WhatsApp present', ws.cardDisabled && ws.wiseChecked && !ws.paypalDisabled && ws.wiseNote && /Total charter price \(Wise price\)\s+\$800 USD/.test(ws.sum) && /Paid online now\s+\$200\.00 USD/.test(ws.sum) && !/fee|\$815|\$215/i.test(ws.sum) && /Total charter price: \$800 USD/.test(ws.quoteTxt) && !/\$815|· or \$|6 ?%|processing fee/.test(ws.quoteTxt) && /The deposit is paid by Wise bank transfer \(no card processing\)\./.test(ws.quoteTxt) && ws.help >= 2, JSON.stringify(ws));
   const cw = await chatAnswer('how do I pay the deposit?');
-  t('Wise-only: chat payment answer = card temporarily unavailable, Wise; PayPal currently unavailable', /card payments temporarily unavailable; deposit by Wise \(no fee\)\. PayPal payments are currently unavailable\./.test(cw) && !/Stripe \(\+6%/.test(cw), cw);
+  t('Wise-only: chat payment answer = card temporarily unavailable, Wise; PayPal currently unavailable', /card payments temporarily unavailable; deposit by Wise \(no fee\)\. PayPal payments are currently unavailable\./.test(cw) && !/Stripe \(\+6%|6 ?%/.test(cw), cw);
   await stop(w);
 
   // cards enabled later by configuration only (owner adds the live key + this flag): no rebuild of the booking system
   section = 'Cards enabled later (configuration)';
   build(true, true);
   const bnCard = page('book-now.html');
-  t('card option active again with its 6 % label', /<label data-card><input type="radio" name="payment" value="stripe" required\s*\/?> <span><b>Card via Stripe \(\+6% processing fee\)<\/b>/.test(bnCard) && !bnCard.includes('Card payments temporarily unavailable'));
+  t('card option active again with its label (Apple Pay & Google Pay, no +6 %)', /<label data-card><input type="radio" name="payment" value="stripe" required\s*\/?> <span><b>Card via Stripe<\/b><small class="bk-wallets">Apple Pay &amp; Google Pay accepted<\/small>/.test(bnCard) && !/\+ ?6 ?%|processing fee/.test(bnCard) && !bnCard.includes('Card payments temporarily unavailable'));
   w = await start(['STRIPE_SECRET_KEY:sk_live_placeholder_not_real', 'BOOKING_LIVE:approved']);
   t('with a live key + BOOKING_LIVE=approved, the API reports card payments active', (await fetch(BASE + '/api/booking/boats').then((r) => r.json())).cardPayments === true);
   await stop(w);
