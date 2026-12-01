@@ -28,6 +28,12 @@ for (const f of files) {
   const slug = f.replace(/\.md$/, '');
   const src = readFileSync(join(DIR, f), 'utf8');
   if (/^draft:\s*true\s*$/m.test(src)) continue;
+  // Permanent competitor ban: applies to all published reports, including baseline files.
+  const decoded = src.replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(Math.min(parseInt(n, 16), 0x10ffff))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Math.min(Number(n), 0x10ffff))).replace(/&nbsp;/gi, ' ').replace(/%([0-9a-f]{2})/gi, (_, n) => String.fromCharCode(parseInt(n, 16)));
+  const compact = decoded.normalize('NFKD').toLowerCase().replace(/[^a-z0-9.]/g, '');
+  if (/gordobanks?pangas?|gordobanks?(?:pangas?)?\.(?:com|mx|net|org)/i.test(compact)) {
+    errors.push(slug + ': FORBIDDEN COMPETITOR NAME OR DOMAIN — PUBLICATION BLOCKED');
+  }
   const title = fm(src, 'title'), date = fm(src, 'date').slice(0, 10), category = fm(src, 'category') || 'Fishing Report';
   if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { errors.push(`${slug}: missing title or date`); continue; }
   const keys = [['title', norm(title)], ['catDate', `${norm(category)}|${date}`]];
