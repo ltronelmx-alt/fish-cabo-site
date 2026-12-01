@@ -99,7 +99,7 @@ try {
   [s, j] = await quote({ boat: 'boat-02', hours: 6, date: day(200) }, { origin: 'https://evil.example', 'x-efc-quote': '1' });
   t('cross-origin quote → 403', s === 403);
   [s, j] = await quote({ boat: 'boat-02', hours: 6, date: day(0) });
-  t('quote for a date less than 24 h away → refused, no price', s === 409 && !('total' in j));
+  t('quote for today (booking deadline 15:00 the day before passed) → refused, no price', s === 409 && j.code === 'CUTOFF' && !('total' in j));
   let sumOk = true, sumInfo = '';
   for (const [id, h] of COMBOS) {
     const [, sj] = await summaryApi({ boat: id, hours: h });
@@ -121,7 +121,7 @@ try {
     const tiers = scale.join(' ').replace(/<[^>]+>/g, ' ').match(/\$[\d,]+(?:\s*[–-]\s*[\d,]+)?\+?/g) || [];
     const approved = [1, 2, 3, 4].map((n) => String(sc[n])).join(' ');
     t('/book-now HTML contains no price or deposit amount (only the approved $ price scale)', scale.length === 1 && tiers.length > 0 && tiers.every((x) => approved.includes(x)) && !/\$\s?\d/.test(html.replace(scale[0], '')) && !/depositUsd|price6|price8/.test(html), JSON.stringify(tiers)); }
-  t('/book-now: SHOW MY PRICE, exact card label, legal statement (no checkbox), WhatsApp request', html.includes('SHOW MY PRICE') && html.includes('<b>Card via Stripe</b><small class="bk-wallets">Apple Pay &amp; Google Pay accepted</small>') && !/\+ ?6 ?%|6% processing|processing fee/i.test(html) && html.includes('By completing your booking, you agree to our <a href="/terms-conditions"') && html.includes('acknowledge our <a href="/privacy-policy"') && !/name="consent"/.test(html) && /id="req" href="https:\/\/wa\.me\/526241223506"/.test(html));
+  t('/book-now: SHOW MY PRICE, exact card label, legal statement (no checkbox), request availability opens the chat (no WhatsApp)', html.includes('SHOW MY PRICE') && html.includes('<b>Card via Stripe</b><small class="bk-wallets">Apple Pay &amp; Google Pay accepted</small>') && !/\+ ?6 ?%|6% processing|processing fee/i.test(html) && html.includes('By completing your booking, you agree to our <a href="/terms-conditions"') && html.includes('acknowledge our <a href="/privacy-policy"') && !/name="consent"/.test(html) && /id="req" href="\/contact" data-efc-chat-open/.test(html) && !/wa\.me|api\.whatsapp|6241223506/.test(html) && html.includes('Bookings close at 3:00 PM (Los Cabos local time) the day before your fishing trip.') && !html.includes('Book at least 24 hours'));
   [ps, html, hd] = await get('/book-now/confirmation');
   t('/book-now/confirmation noindex (meta + header)', ps === 200 && html.includes('content="noindex, nofollow"') && /noindex/.test(hd.get('x-robots-tag') || ''));
   [ps, html, hd] = await get('/book-now/canceled');
@@ -164,7 +164,7 @@ try {
   const forgedCookie = cookie.replace(/\.[a-f0-9]{4}/, '.0000');
   t('forged cookie → 401', (await fetch(BASE + '/api/admin/overview', { headers: { cookie: forgedCookie } })).status === 401);
   [s, j] = await get('/api/admin/overview', { admin: true });
-  t('session works; holds 35 min / 24 h / 48 h, notice 24 h, departure 6:30', s === 200 && j.boats.length === 10 && j.settings.min_lead_hours === 24 && j.settings.card_provision_pct === 7.5 && j.settings.wise_hold_hours === 24 && j.settings.stripe_hold_minutes === 35 && j.settings.override_hold_hours === 48 && j.settings.departure_hour_local === 6 && j.settings.departure_minute_local === 30);
+  t('session works; holds 35 min / 24 h / 48 h, departure 6:30 (notice = 15:00 the day before, not a setting)', s === 200 && j.boats.length === 10 && j.settings.card_provision_pct === 7.5 && j.settings.wise_hold_hours === 24 && j.settings.stripe_hold_minutes === 35 && j.settings.override_hold_hours === 48 && j.settings.departure_hour_local === 6 && j.settings.departure_minute_local === 30);
   t('database seeded with the approved prices and deposits (19 combinations)', j.boats.every((b) => b.p6 === price(b.id, 6) && b.p8 === price(b.id, 8) && b.deposit_usd === DEPOSITS[b.id]), JSON.stringify(j.boats.map((b) => [b.id, b.p6, b.p8, b.deposit_usd])));
   [s, j] = await admin('price', { boat: 'boat-01', field: 'price6', value: 12.5 });
   t('price validation (whole USD)', s === 400);
@@ -200,8 +200,8 @@ try {
   [s, j] = await reserve(customer('boat-01', day(-1)));
   t('past date refused', s === 409);
   [s, j] = await reserve(customer('boat-01', day(0)));
-  t('today refused (24 h minimum notice), neutral message', s === 409 && j.code === 'UNAVAILABLE');
-  t('availability today (< 24 h) = unavailable, reason not disclosed', (await avail('boat-01', day(0))) === 'unavailable');
+  t('today refused (booking deadline 15:00 the day before), deadline message', s === 409 && j.code === 'CUTOFF' && /3:00 PM/.test(j.error));
+  t('availability today (deadline passed) = unavailable, reason not disclosed', (await avail('boat-01', day(0))) === 'unavailable');
   [s, j] = await reserve(customer('boat-01', day(6), 6, 'stripe', { email: 'nope' })); t('bad email refused', s === 400 && j.field === 'email');
   [s, j] = await reserve(customer('boat-01', day(6), 6, 'stripe', { people: 3 })); t('people > boat capacity refused (#1 = 2)', s === 400 && j.field === 'people');
   [s, j] = await reserve(customer('boat-01', day(6), 7)); t('duration must be 6 or 8', s === 400);
@@ -242,7 +242,7 @@ try {
     const [w] = await webhook('checkout.session.completed', sess);
     const st2 = await status(sess.params.success_url);
     const em = emails(st2.ref);
-    t(`${tag}: verified webhook → CONFIRMED, exactly 1 owner email + 1 customer deposit receipt`, w === 200 && st2.status === 'CONFIRMED' && em.filter((e) => e.kind === 'owner_confirmed' && e.recipient === 'owner@example.test').length === 1 && em.filter((e) => e.kind === 'customer_deposit_receipt' && e.recipient === 'customer@example.test').length === 1 && em.length === 2, JSON.stringify(em));
+    t(`${tag}: verified webhook → CONFIRMED, exactly 1 owner email + 1 customer deposit receipt`, w === 200 && st2.status === 'CONFIRMED' && em.filter((e) => e.kind === 'owner_confirmed' && e.recipient === 'owner@example.test').length === 1 && em.filter((e) => e.kind === 'customer_deposit_receipt' && e.recipient === 'customer@example.test').length === 1 && em.filter((e) => e.kind !== 'owner_whatsapp').length === 2 && em.filter((e) => e.kind === 'owner_whatsapp').length === 1, JSON.stringify(em)); // + the private WhatsApp hook record (disabled: not operational, 2026-12-01)
     const ob = body(st2.ref, 'owner_confirmed')[0];
     t(`${tag}: owner email shows "${hours} HOURS" first + all contact-form fields + amounts`, ob.subject.includes(`${hours} HOURS`) && ob.body.includes(`TRIP DURATION: ${hours} HOURS`) && ob.body.indexOf(`TRIP DURATION: ${hours} HOURS`) < ob.body.indexOf('Booking reference') &&
       ['First name: Test', 'Last name: Customer', 'Email: customer@example.test', 'Phone: +1 555 010 0000', `Date: ${date}`, 'People aboard: 2', `Duration: ${hours === 6 ? '3/4 day (6 hours)' : 'Full day (8 hours)'}`, 'Message: Test booking', `Booking reference: ${st2.ref}`, `Boat: Boat #${i + 1} (${SIZE[id]} ft)`, `Total charter price: $${total.toLocaleString('en-US')} USD base — card price paid by the customer $${(total + pv).toLocaleString('en-US')} USD`, `Required deposit: $${deposit.toLocaleString('en-US')}.00 USD`, `Deposit verified: $${deposit.toLocaleString('en-US')}.00 USD`,
@@ -513,9 +513,11 @@ try {
   t('unblock', (await avail('boat-01', day(80))) === 'available');
   [s, j] = await admin('settings', { wise_hold_hours: 9999 });
   t('settings validated', s === 400);
-  [s, j] = await admin('settings', { min_lead_hours: 48 });
-  t('settings saved (minimum notice 48 h)', s === 200 && (await avail('boat-01', day(1))) === 'unavailable');
-  await admin('settings', { min_lead_hours: 24 });
+  [s, j] = await admin('settings', { min_lead_hours: 0 });
+  t('old "minimum notice" setting refused (the 15:00 deadline is fixed, no bypass)', s === 400);
+  [s, j] = await admin('settings', { booking_window_days: 400 });
+  t('settings saved (booking window)', s === 200);
+  await admin('settings', { booking_window_days: 365 });
   [s, j] = await reserve(customer('boat-08', day(84), 6, 'stripe', { message: '=HYPERLINK("http://x")' }));
   const csv = await (await fetch(BASE + '/api/admin/export.csv', { headers: { cookie } })).text();
   t('CSV export with all bookings, formula injection neutralised', csv.includes('ref,boat_number') && csv.includes(`"'=HYPERLINK`) && csv.split('\r\n').length > 20);

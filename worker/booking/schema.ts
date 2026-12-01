@@ -67,8 +67,8 @@ CREATE TABLE IF NOT EXISTS rate_limits (k TEXT PRIMARY KEY, n INTEGER NOT NULL, 
 const MIGRATIONS = [M1];
 
 const DEFAULT_SETTINGS: Record<string, string> = {
-  min_lead_hours: '24', // owner: bookings at least 24 h before departure
-  departure_hour_local: '6', // owner: customers arrive at 6:30 AM (customer email) → reference departure 6:30 local for the 24 h rule
+  min_lead_hours: '24', // UNUSED since 2026-12-01 (kept for old databases): the deadline is 15:00 the day before (util.ts cutoffPassed), not editable
+  departure_hour_local: '6', // owner: customers arrive at 6:30 AM (customer email)
   departure_minute_local: '30',
   booking_window_days: '365',
   stripe_fee_pct: '6', // HISTORY ONLY — former rule "card deposits = deposit + 6 %" (replaced 2026-12-01). Not used for any price.

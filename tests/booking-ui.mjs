@@ -67,15 +67,17 @@ async function run(label, ctxOpts, boatId, number, hours, total, deposit) {
   await p.waitForFunction(() => { const h = document.querySelector('main h1'); return h && !/checking your booking/i.test(h.textContent || ''); }, null, { timeout: 15000 }); const conf = await p.locator('main').innerText();
   t(`${label}: Wise booking → confirmation page (awaiting verification, not "confirmed")`, /Wise/i.test(conf) && !/booking is confirmed/i.test(conf), conf.slice(0, 200));
   // local run = email not really sent (dry run) → honest fallback, never "We also sent…"
-  t(`${label}: Wise confirmation does not claim the email was sent when it was not accepted; WhatsApp + Contact Form fallback`, !conf.includes('We also sent these instructions') && conf.includes('We could not confirm that our email') && (await p.locator('main a[href^="https://wa.me/526241223506"]').count()) === 1 && (await p.locator('main a[href="/contact"]').count()) >= 1);
+  t(`${label}: Wise confirmation does not claim the email was sent when it was not accepted; Contact Form fallback (no WhatsApp before a confirmed booking, 2026-12-01)`, !conf.includes('We also sent these instructions') && conf.includes('We could not confirm that our email') && (await p.locator('main a[href*="wa.me"]').count()) === 0 && (await p.locator('main a[href="/contact"]').count()) >= 1);
   t(`${label}: only single-combination quotes (SHOW MY PRICE + re-check before payment), never a price grid`, reqs.filter((u) => u.includes('/api/booking/quote')).length <= 4 && !reqs.some((u) => /price|grid/i.test(u.replace('/api/booking/quote', ''))));
-  // same boat + date again → booked → WhatsApp request
+  // same boat + date again → booked → REQUEST AVAILABILITY opens the chat assistant (2026-12-01)
   const p2 = await ctx.newPage(); await p2.goto(`${BASE}/book-now?boat=${boatId}`, { waitUntil: 'networkidle' });
   if (number !== 1) await p2.locator(`input[name=duration][value="${hours}"]`).check();
   await p2.waitForSelector('.day'); await p2.locator('.bk-nav[data-m="1"]').click(); await p2.waitForTimeout(400);
   await p2.locator(`.day[data-d="${date}"]`).click();
-  const href = await p2.locator('#req').getAttribute('href'); const txt = decodeURIComponent(href.split('text=')[1] || '');
-  t(`${label}: booked date → REQUEST AVAILABILITY opens WhatsApp +52 624 122 3506 with boat, date, duration`, (await p2.locator('#booked').isVisible()) && href.startsWith('https://wa.me/526241223506?text=') && txt.includes(`Boat #${number}`) && txt.includes(`Duration: ${hours} hours`) && txt.includes('Date: '), txt);
+  const href = await p2.locator('#req').getAttribute('href');
+  await p2.locator('#req').click(); await p2.waitForTimeout(500);
+  const chatOpen = await p2.evaluate(() => document.getElementById('efc-chat-window')?.classList.contains('active'));
+  t(`${label}: booked date → REQUEST AVAILABILITY opens the chat assistant (no WhatsApp, stays on /book-now)`, href === '/contact' && chatOpen && /\/book-now/.test(p2.url()), `${href} ${chatOpen} ${p2.url()}`);
   t(`${label}: no SHOW MY PRICE on a booked date`, await p2.locator('#s-price').isHidden());
   await ctx.close();
 }

@@ -14,13 +14,13 @@ async function run(name, qs, check) {
     price: !document.getElementById('s-price').hidden, booked: !document.getElementById('booked').hidden,
     balts: document.getElementById('balts').hidden ? '' : document.getElementById('balts').textContent.replace(/\s+/g, ' ').slice(0, 200),
     lalts: document.getElementById('lalts').hidden ? '' : document.getElementById('lalts').textContent.replace(/\s+/g, ' ').slice(0, 200),
-    help: document.querySelector('a[data-track="booking_help_whatsapp"]').href,
+    help: (() => { const a = document.querySelector('a[data-track="booking_help_chat"]'); return !!a && a.hasAttribute('data-efc-chat-open') && a.getAttribute('href') === '/contact' && a.textContent === 'CHAT WITH US'; })(), // 2026-12-01: former WHATSAPP → chat
     holds: 0 }));
   const ok = check(st) && !errs.length; results.push({ name, ok, st, errs }); await p.close();
 }
 await run('boat only', '?boat=boat-03', (s) => s.boat === 'boat-03' && !s.dur && !s.lmsg);
 await run('short boat', '?boat=3', (s) => s.boat === 'boat-03');
-await run('full link available', '?boat=boat-04&date=2026-12-14&hours=8&people=4', (s) => s.boat === 'boat-04' && s.dur === '8' && s.date === '2026-12-14' && s.people === '4' && s.price && !s.lmsg && s.help.includes('Boat%20%234'));
+await run('full link available', '?boat=boat-04&date=2026-12-14&hours=8&people=4', (s) => s.boat === 'boat-04' && s.dur === '8' && s.date === '2026-12-14' && s.people === '4' && s.price && !s.lmsg && s.help);
 await run('duration alias', '?boat=boat-04&date=2026-12-14&duration=6', (s) => s.dur === '6' && s.price);
 await run('boat 1 + 8h', '?boat=1&date=2026-12-14&hours=8&people=2', (s) => s.boat === 'boat-01' && /6-hour trips only/.test(s.lmsg) && s.people === '2');
 await run('too many people', '?boat=boat-03&date=2026-12-14&hours=8&people=9', (s) => /up to 4 people/.test(s.lmsg) && s.dur === '8');
@@ -40,12 +40,12 @@ console.log('switch boat:', await p.evaluate(() => [document.querySelector('inpu
 const p2 = await newPage(); await p2.goto(U + '/book-now?boat=boat-03&date=2026-12-14&hours=8'); await p2.waitForTimeout(2500);
 await p2.selectOption('#balts [data-altp]', '6'); await p2.click('#balts [data-altgo]'); await p2.waitForTimeout(1500);
 console.log('ask people → ', await p2.evaluate(() => document.getElementById('balts').textContent.replace(/\s+/g, ' ').slice(0, 160)));
-// search failure (options API down): the customer still has REQUEST AVAILABILITY (WhatsApp with the request) + other dates
+// search failure (options API down): the customer still has REQUEST AVAILABILITY (opens the chat assistant, 2026-12-01) + other dates
 { const p3 = await newPage(); await p3.route('**/api/booking/options*', (r) => r.abort());
   await p3.goto(U + '/book-now?boat=boat-03&date=2026-12-14&hours=8&people=4'); await p3.waitForTimeout(2500);
-  const st = await p3.evaluate(() => ({ booked: !document.getElementById('booked').hidden, req: document.getElementById('req').href, help: document.querySelector('#s-date a[data-track="booking_help_whatsapp"]').href }));
-  const ok = st.booked && /wa\.me\/526241223506\?text=.*Boat%20%233.*December%2014.*8%20hours/.test(st.req) && /wa\.me/.test(st.help);
-  console.log(ok ? 'PASS' : 'FAIL', 'options API failure → REQUEST AVAILABILITY WhatsApp with boat/date/duration still offered', ok ? '' : JSON.stringify(st)); }
+  const st = await p3.evaluate(() => ({ booked: !document.getElementById('booked').hidden, req: document.getElementById('req').getAttribute('href'), reqChat: document.getElementById('req').hasAttribute('data-efc-chat-open'), help: document.querySelector('#s-date a[data-track="booking_help_chat"]')?.hasAttribute('data-efc-chat-open') }));
+  const ok = st.booked && st.req === '/contact' && st.reqChat && st.help;
+  console.log(ok ? 'PASS' : 'FAIL', 'options API failure → REQUEST AVAILABILITY (chat assistant) still offered, no WhatsApp', ok ? '' : JSON.stringify(st)); }
 // a link copied from the admin tool opens the right selection
 if (process.env.ADMIN_PW) {
   const ctx = await b.newContext(); const pa = await ctx.newPage(); await pa.goto(U + '/booking-admin'); await pa.fill('#pw', process.env.ADMIN_PW); await pa.click('#lf button'); await pa.waitForTimeout(1500);

@@ -32,6 +32,13 @@ export interface Env {
   GCAL_CALENDAR_ID?: string;
   GCAL_API_BASE?: string; // local tests only
   GCAL_TOKEN_URL?: string; // local tests only
+  // Booking-deadline tests only (2026-12-01): never honoured when SITE_ENV=production or on fish-cabo.com — see testNowFor()
+  TEST_NOW?: string; // fixed server clock (ISO date-time or ms) for a local/staging test run
+  TEST_CLOCK?: string; // "1" = local runs may move the clock per request with the x-efc-test-now header (127.0.0.1/localhost only)
+  // Private owner WhatsApp notification hook (disabled until the owner validates a provider) — worker/booking/owner-alert.ts
+  OWNER_ALERT_PROVIDER?: string;
+  OWNER_ALERT_URL?: string;
+  OWNER_ALERT_TOKEN?: string;
 }
 import REDIRECTS from '../src/data/redirects.json';
 import { publishNotify } from './notify';
@@ -40,6 +47,28 @@ import { apiBoats, apiAvailability, apiOptions, apiQuote, apiSummary, apiReserve
 import { adminPage, adminApi } from './booking/admin';
 import { apiPaypalReturn, apiPaypalWebhook } from './booking/paypal';
 import { reconcile as gcalReconcile } from './booking/gcal';
+import { parse as parseRequest } from './booking/assist';
+import { localToday, addDays, cutoffPassed, setTestNow, CUTOFF_MSG, CUTOFF_RULE } from './booking/util';
+import { testNowFor } from './booking/envmode';
+
+/** Contact form (2026-12-01): a request for a fishing date whose booking deadline has passed (tomorrow after 15:00
+ * Los Cabos time, or today) is answered automatically and NEVER forwarded to the owner. Conservative: only a date that
+ * can be read for certain (date field, "tomorrow"/"demain"/"mañana", "today", an explicit date in the message). */
+function lateContactRequest(data: { date: string; message: string }): string | null {
+  const today = localToday();
+  const dates = new Set<string>();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(data.date)) dates.add(data.date);
+  for (const txt of [data.date, data.message]) {
+    const p = parseRequest(String(txt || '').slice(0, 2000), today);
+    if (p.date) dates.add(p.date);
+    if (p.handoff === 'today' && /\b(fish|fishing|trip|charter|boat|book|pesca|pescar|viaje|bote|barco|reserv|peche|pêche|sortie|bateau)/i.test(txt)) dates.add(today);
+  }
+  for (const d of [...dates].sort()) {
+    if (d < today || !cutoffPassed(d)) continue;
+    return d === addDays(today, 1) ? CUTOFF_MSG : `Bookings for this date are closed. ${CUTOFF_RULE} Please select another available date. We look forward to taking you fishing!`;
+  }
+  return null;
+}
 const TEST_TURNSTILE_SECRET = '1x0000000000000000000000000000000AA';
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const STAGING_OPEN_UNTIL = Date.parse('2026-11-04T16:55:00Z'); // = 2026-11-04 09:55 Mazatlán (post-deploy verification window)
@@ -79,6 +108,9 @@ async function contact(request: Request, env: Env) {
   const missing = Object.entries(data).filter(([, v]) => !v).map(([k]) => k);
   if (missing.length) return json({ ok: false, error: 'Please complete all required fields.' }, 400);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) return json({ ok: false, error: 'Please enter a valid email address.' }, 400);
+  // booking deadline: a late request for tomorrow never reaches the owner (no email, nothing stored)
+  const late = lateContactRequest(data);
+  if (late) return json({ ok: false, code: 'CUTOFF', error: late, bookUrl: '/book-now' }, 409);
   // Cloudflare Turnstile verification
   const token = String(fd.get('cf-turnstile-response') ?? '');
   const host = new URL(request.url).hostname;
@@ -97,14 +129,14 @@ async function contact(request: Request, env: Env) {
   if (!env.RESEND_API_KEY || !env.CONTACT_TO) {
     // staging: test mode (nothing sent). fish-cabo.com: never pretend a request was sent when no email is configured
     if (isStagingEnv(env, new URL(request.url))) return json({ ok: true, test: true });
-    return json({ ok: false, error: 'The form is temporarily unavailable. Please contact us on WhatsApp +52 624 122 3506 or at contact@fish-cabo.com.' }, 503);
+    return json({ ok: false, error: 'The form is temporarily unavailable. Please try again later or use the chat on this page.' }, 503);
   }
   const text = Object.entries(data).map(([k, v]) => `${k}: ${v}`).join('\n');
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
     body: JSON.stringify({ from: env.CONTACT_FROM || 'Exotic Fish Cabo <onboarding@resend.dev>', to: [env.CONTACT_TO], reply_to: data.email, subject: `New charter request — ${data.firstName} ${data.lastName} (${data.date})`, text }),
   });
-  return r.ok ? json({ ok: true }) : json({ ok: false, error: 'Sorry, the message could not be sent. Please contact us on WhatsApp.' }, 502);
+  return r.ok ? json({ ok: true }) : json({ ok: false, error: 'Sorry, the message could not be sent. Please try again later or use the chat on this page.' }, 502);
 }
 
 export default {
@@ -120,6 +152,7 @@ export default {
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
   },
   async scheduled(_c: ScheduledController, env: Env, ctx: ExecutionContext) {
+    setTestNow(null); // the hourly job always runs on the real clock
     ctx.waitUntil(cron(env).catch((e) => console.log('cron error', String(e))));
     ctx.waitUntil(gcalReconcile(env, true).catch((e) => console.log('gcal cron error', String(e)))); // safety net (retries, missed triggers)
   },
@@ -132,6 +165,7 @@ function calendarRelevant(request: Request) {
 }
 
 async function handle(request: Request, env: Env): Promise<Response> {
+    setTestNow(testNowFor(request, env)); // booking clock for this request (real server time on production, always)
     // Canonical host + old URLs: one permanent redirect, never a chain (www → apex and old path → new path together)
     {
       const u = new URL(request.url);
@@ -191,7 +225,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     if (url.pathname.startsWith('/api/booking/') || url.pathname.startsWith('/api/admin/') || url.pathname === '/booking-admin') {
       if (!env.DB) return json({ ok: false, error: 'Online booking is not available yet.' }, 503);
       // before the owner-authorised public launch (src/data/launch.json): booking API closed on production
-      if (url.pathname.startsWith('/api/booking/') && !bookingOpen(env)) return json({ ok: false, error: 'Online booking is not open yet. Please contact us on WhatsApp +52 624 122 3506.' }, 503);
+      if (url.pathname.startsWith('/api/booking/') && !bookingOpen(env)) return json({ ok: false, error: 'Online booking is not open yet. Please use our contact form.' }, 503);
       try {
         switch (url.pathname) {
           case '/api/booking/boats': return await apiBoats(env);
@@ -210,7 +244,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
         if (url.pathname.startsWith('/api/admin/')) return await adminApi(request, env);
       } catch (e) {
         console.log('booking error', String(e));
-        return json({ ok: false, error: 'Something went wrong. Please try again or contact us on WhatsApp +52 624 122 3506.' }, 500);
+        return json({ ok: false, error: 'Something went wrong. Please try again.' }, 500);
       }
       return json({ ok: false, error: 'Not found' }, 404);
     }

@@ -87,14 +87,14 @@ for (const [vw, label] of [[375, 'mobile'], [768, 'tablet'], [1440, 'desktop']])
   if (label !== 'tablet') for (const [lang, q, expect] of [['en', 'How much does it cost?', /\$|USD|price/i], ['es', '¿Cuánto cuesta?', /\$|USD|precio/i], ['fr', 'Quel est le prix ?', /\$|USD|prix/i]]) {
     await p.goto(BASE + '/contact', { waitUntil: 'networkidle' });
     await p.evaluate(() => localStorage.clear());
-    // phones: no floating bubble (owner 2026-11-11), the bottom bar's WhatsApp button opens the assistant
+    // phones: no floating bubble (owner 2026-11-11), the bottom bar's CHAT WITH US button (former WhatsApp) opens the assistant
     await p.click(vw >= 861 ? '#efc-chat-bubble' : '.efd-mbar [data-efc-chat-open]'); await p.waitForTimeout(300);
     await p.click(`#btn-${lang}`); await p.waitForTimeout(200);
     await p.fill('#efc-input', q); await p.keyboard.press('Enter'); await p.waitForTimeout(1800);
     const last = await p.evaluate(() => [...document.querySelectorAll('#efc-messages .efc-bot')].pop()?.textContent || '');
     rec('Chatbot', `${lang.toUpperCase()} answers a price question (${label})`, expect.test(last), last.replace(/\s+/g, ' ').slice(0, 120));
     const wa = await p.evaluate(() => [...document.querySelectorAll('#efc-messages a')].map((a) => a.getAttribute('href')).find((h) => h?.includes('wa.me')) || '');
-    if (lang === 'en' && label === 'desktop') rec('Chatbot', 'WhatsApp handoff link → +526241223506', !wa || /wa\.me\/526241223506/.test(wa), wa || '(no WhatsApp action in this answer)');
+    if (lang === 'en' && label === 'desktop') rec('Chatbot', 'no WhatsApp link in the chat (2026-12-01: former WhatsApp hand-off = contact form)', !wa, wa);
   }
   // Contact form client validation
   await p.goto(BASE + '/contact', { waitUntil: 'domcontentloaded' });
