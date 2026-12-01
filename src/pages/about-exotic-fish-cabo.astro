@@ -2,12 +2,13 @@
 // ABOUT (new page, audit 2026-12-01 GEO-003 / SEO-011). Validated facts only (docs/audit-2026-12-01/agent02-fixes.md):
 // in business since 2014, founder = 10+ years as a fishing guide in Baja California + built a boat from a bare hull,
 // 10 private boats (sizes from src/data/boats.json), Puerto Los Cabos Marina only, 6:30 AM, Terms §10 weather policy.
-// No founder name, no boat or captain names, no invented figures. Rendered with the same components as every original page.
+// No founder name, no boat or captain names, no invented figures, no distance figures (owner 2026-12-01).
+// Round 2 (GEO): answer-first summary, key-facts list, question-shaped headings, FAQPage/HowTo/Service mirroring the visible text, last-updated date. Rendered with the same components as every original page.
 import Base from '../layouts/Base.astro';
 import OriginalPage from '../components/OriginalPage.astro';
 import type { Page } from '../lib/original';
 import { SITE } from '../data/site';
-import { graph, webPageLd, breadcrumbLd } from '../lib/geo-ld';
+import { graph, webPageLd, breadcrumbLd, faqPageLd, serviceLd, howToLd } from '../lib/geo-ld';
 import { media } from '../lib/media';
 
 const path = '/about-exotic-fish-cabo';
@@ -17,47 +18,63 @@ const description =
 const HERO = '1762995762950-518K5X7NK9ADDTOV6H61/fishing+gordo+banks+on+a+panga+for+striped+marlin.webp';
 const og = `${SITE.url}${media(HERO)!.at(1500)}`;
 
+const updated = '2026-12-01';
+// "How a trip works": ONE list renders the visible steps AND the HowTo structured data (they cannot drift apart).
+const steps = [
+  { name: 'Book online', text: `Book on our <a href="/book-now">Book Now</a> page at least 24 hours ahead, with real-time availability. Choose your boat, trip length and date, then pay the deposit online: card through Stripe (+6% processing fee), Apple Pay or Google Pay through Stripe, or Wise bank transfer without fee.` },
+  { name: 'Receive your confirmation', text: 'Your reservation is confirmed once your deposit has been received and verified. You then receive your official booking confirmation with the departure time, meeting point and marina directions.' },
+  { name: 'Meet at the marina at 6:30 AM', text: 'Trips normally depart at 6:30 AM from Puerto Los Cabos Marina. A member of our team welcomes you at the marina.' },
+  { name: 'Fish for 6 or 8 hours', text: 'A 3/4-day trip lasts about 6 hours and a full-day trip about 8 hours, including travel time to and from the fishing grounds.' },
+  { name: 'Pay the balance in cash', text: 'The balance is paid in cash on the day, at the marina. There is no ATM at the marina, so please bring cash with you.' },
+];
+
 const body = `<h2>Private Sportfishing Charters in San José del Cabo Since 2014</h2>
-<p><strong>Exotic Fish Cabo is a private sportfishing charter business based at Puerto Los Cabos Marina in San José del Cabo, Baja California Sur, Mexico. We have been in business since 2014.</strong></p>
+<p><strong>In short: Exotic Fish Cabo is a private sportfishing charter business based at Puerto Los Cabos Marina in San José del Cabo, Baja California Sur, Mexico. We have been in business since 2014 and run private 6-hour and 8-hour charters on 10 private boats.</strong></p>
 <p>Every trip is private: the boat is reserved for your group only. All our charters depart from Puerto Los Cabos Marina, never from Cabo San Lucas Marina. Guests staying anywhere in Los Cabos, including Cabo San Lucas, are welcome.</p>
+<h3>Key Facts About Exotic Fish Cabo</h3>
+<ul>
+<li><p><strong>Business name:</strong> Exotic Fish Cabo.</p></li>
+<li><p><strong>In business since:</strong> 2014.</p></li>
+<li><p><strong>Founder's experience:</strong> more than 10 years of hands-on experience as a fishing guide in Baja California; built a fishing boat from a bare hull.</p></li>
+<li><p><strong>Departure point:</strong> Puerto Los Cabos Marina, San José del Cabo, Baja California Sur, Mexico (not Cabo San Lucas Marina).</p></li>
+<li><p><strong>Meeting time:</strong> normally 6:30 AM at the marina.</p></li>
+<li><p><strong>Fleet:</strong> 10 private boats, from a 23 ft panga to a 44 ft flybridge, for up to 10 guests depending on the boat.</p></li>
+<li><p><strong>Trip length:</strong> private 6-hour (3/4-day) or 8-hour (full-day) charters, depending on the boat.</p></li>
+<li><p><strong>Prices:</strong> 6-hour charters from $350 and 8-hour charters from $600; your exact price is shown on our Book Now page.</p></li>
+<li><p><strong>Booking:</strong> online, at least 24 hours ahead, with real-time availability.</p></li>
+<li><p><strong>Payment:</strong> deposit online (card through Stripe +6% processing fee, Apple Pay or Google Pay through Stripe, or Wise bank transfer without fee); balance in cash on the day at the marina (no ATM at the marina).</p></li>
+<li><p><strong>Bad weather:</strong> the trip is rescheduled; if rescheduling is not possible, a voucher is issued for a future trip.</p></li>
+</ul>
 <h3>Who We Are</h3>
-<h4>Hands-on fishing experience</h4>
-<p>The founder of Exotic Fish Cabo has more than 10 years of hands-on experience as a fishing guide in Baja California, and built a fishing boat from a bare hull.</p>
+<h4>Who runs Exotic Fish Cabo?</h4>
+<p>Exotic Fish Cabo is run by its founder, who has more than 10 years of hands-on experience as a fishing guide in Baja California and built a fishing boat from a bare hull.</p>
 <p>That practical knowledge of boats and of the local waters is the base of how we run every charter.</p>
-<h4>Experienced local crews</h4>
+<h4>Who are the captains and crews?</h4>
 <p>Every private charter includes an experienced local captain and crew. They choose the fishing areas according to weather, sea conditions, seasonal fish activity and your goals.</p>
-<h4>10 private boats</h4>
+<h4>How many boats do you have?</h4>
 <p>Our fleet has 10 private boats, from a 23 ft panga to a 44 ft flybridge, for up to 10 guests depending on the boat. Compare them on our <a href="/fishing-boats">Fishing Boats</a> page.</p>
-<h4>One departure point</h4>
+<h4>Where do your trips depart from?</h4>
 <p>All trips leave from <strong>Puerto Los Cabos Marina in San José del Cabo</strong>. If you are staying in Cabo San Lucas, read <a href="/san-jose-del-cabo-vs-cabo-san-lucas-fishing">San José del Cabo vs Cabo San Lucas for Sportfishing</a>.</p>
-<h4>Fishing Reports</h4>
+<h4>Where do your Fishing Reports come from?</h4>
 <p>Our <a href="/fishing-reports">Fishing Reports</a> are written from our own trips and from regional fishing conditions around San José del Cabo.</p>
 <h3>How a Trip Works</h3>
-<h4>Book online</h4>
-<p>Book on our <a href="/book-now">Book Now</a> page at least 24 hours ahead, with real-time availability. Choose your boat, trip length and date, then pay the deposit online: card through Stripe (+6% processing fee), Apple Pay or Google Pay through Stripe, or Wise bank transfer without fee.</p>
-<h4>Confirmation</h4>
-<p>Your reservation is confirmed once your deposit has been received and verified. You then receive your official booking confirmation with the departure time, meeting point and marina directions.</p>
-<h4>Meet at the marina at 6:30 AM</h4>
-<p>Trips normally depart at 6:30 AM from Puerto Los Cabos Marina. A member of our team welcomes you at the marina.</p>
-<h4>Fish for 6 or 8 hours</h4>
-<p>A 3/4-day trip lasts about 6 hours and a full-day trip about 8 hours, including travel time to and from the fishing grounds.</p>
-<h4>Pay the balance in cash</h4>
-<p>The balance is paid in cash on the day, at the marina. There is no ATM at the marina, so please bring cash with you.</p>
+${steps.map((x, i) => `<h4>${i + 1}. ${x.name}</h4>\n<p>${x.text}</p>`).join('\n')}
 <h3>Our Policies</h3>
-<h4>What is included</h4>
+<h4>What is included in a charter?</h4>
 <p>An experienced local captain and crew, fishing rods and reels, basic tackle, a private boat for your group, and bottled water and soft drinks.</p>
 <p>Other beverages are not included. Fishing licenses, live bait, food and transportation are not included unless confirmed for your charter.</p>
-<h4>Prices</h4>
-<p>Private 6-hour charters from $350 and 8-hour charters from $600. Your exact price is shown on our <a href="/book-now">Book Now</a> page when you click SHOW MY PRICE. We do not offer discounts or price negotiation.</p>
-<h4>Bad weather</h4>
+<h4>How much does a private charter cost?</h4>
+<p>Private 6-hour charters start from $350 and 8-hour charters from $600. Your exact price is shown on our <a href="/book-now">Book Now</a> page when you click SHOW MY PRICE. We do not offer discounts or price negotiation.</p>
+<h4>What happens if the weather is bad?</h4>
 <p>If a trip cannot take place because of bad weather or a port closure, it is rescheduled. If rescheduling is not possible, a voucher is issued for a future trip. Deposits are not refunded. See our <a href="/terms-conditions">Terms &amp; Conditions</a>.</p>
-<h4>Families and beginners</h4>
-<p>Families, children, beginners and experienced anglers are welcome on suitable private charters. See our <a href="/family-fishing-charters-san-jose-del-cabo">Family Fishing Charters</a> page.</p>
-<h4>Responsible fishing</h4>
-<p>We follow a catch-and-release policy for roosterfish. Mexican sportfishing catch limits are explained in our <a href="/cabo-fishing-faq">Fishing FAQ</a>.</p>
+<h4>Are families and beginners welcome?</h4>
+<p>Yes. Families, children, beginners and experienced anglers are welcome on suitable private charters. See our <a href="/family-fishing-charters-san-jose-del-cabo">Family Fishing Charters</a> page.</p>
+<h4>Do you practice catch and release?</h4>
+<p>Yes, for roosterfish: we follow a catch-and-release policy for roosterfish. Mexican sportfishing catch limits are explained in our <a href="/cabo-fishing-faq">Fishing FAQ</a>.</p>
 <h3>Where to Find Us</h3>
 <p><strong>Exotic Fish Cabo</strong><br/>Puerto Los Cabos Marina<br/>${SITE.address.streetAddress}, ${SITE.address.postalCode}<br/>San José del Cabo, Baja California Sur, Mexico</p>
-<p><a href="${SITE.directionsUrl}" target="_blank" rel="noopener">Get directions to the marina</a> · <a href="/contact">Contact Exotic Fish Cabo</a></p>`;
+<p><a href="${SITE.directionsUrl}" target="_blank" rel="noopener">Get directions to the marina</a> · <a href="/contact">Contact Exotic Fish Cabo</a></p>
+<p><em>Last updated: <time datetime="${updated}">December 1, 2026</time>.</em></p>`;
 
 const page: Page = {
   lang: 'en-US',
@@ -79,8 +96,11 @@ const page: Page = {
 if (SITE.bookUrl !== '/book-now') page.sections[1].blocks[1].href = SITE.bookUrl; // booking closed → same fallback as the rest of the site
 
 const ld = graph(
-  webPageLd({ path, type: 'AboutPage', name: title, description, image: HERO }),
+  webPageLd({ path, type: 'AboutPage', name: title, description, image: HERO, extra: { dateModified: updated } }),
   breadcrumbLd(path, 'About Exotic Fish Cabo'),
+  faqPageLd(body, path, { questionsOnly: true }), // only the visible question headings (H4 ending with "?") and their answers
+  howToLd(path, 'How to book and take a private fishing charter with Exotic Fish Cabo', steps),
+  serviceLd(path),
 );
 ---
 <Base title={title} description={description}>

@@ -2034,6 +2034,24 @@
    "find": "making for an entertaining and lively filming experience.</strong></p>",
    "replace": "making for an entertaining and lively filming experience.</strong></p><h2>Fish San José del Cabo with us</h2><p>Exotic Fish Cabo runs private sportfishing charters, 6 or 8 hours, departing Puerto Los Cabos Marina in San José del Cabo. See what is in season on the <a href=\"/fishing-calendar\">fishing calendar</a>, compare our <a href=\"/fishing-boats\">ten private boats</a>, read how pricing works on the <a href=\"/fishing-charter-cost-san-jose-del-cabo\">fishing charter cost</a> page, and <a href=\"/book-now\">check dates and your exact price online</a>.</p>",
    "by": "agent01 audit 2026-12-01 r2 (SEO thin video pages: context + internal links, site facts only)"
+  },
+  {
+   "page": "cabo-fishing-faq",
+   "find": "<p>All our fishing trips depart from Puerto Los Cabos Marina in San José del Cabo, Mexico.</p><h3>Booking and Private Fishing Charters</h3>",
+   "replace": "<p>All our fishing trips depart from Puerto Los Cabos Marina in San José del Cabo, Mexico.</p><h3>Quick Answers</h3><ul><li><p><strong>Departure:</strong> Puerto Los Cabos Marina, San José del Cabo, normally at 6:30 AM.</p></li><li><p><strong>Trips:</strong> private 6-hour or 8-hour charters, depending on the boat; the boat is reserved for your group only.</p></li><li><p><strong>Prices:</strong> 6-hour charters from $350 and 8-hour charters from $600; your exact price is shown on our <a href=\"/book-now\">Book Now</a> page.</p></li><li><p><strong>Booking:</strong> online, at least 24 hours ahead; the deposit is paid online and the balance in cash on the day at the marina (no ATM at the marina).</p></li><li><p><strong>Included:</strong> captain and crew, rods, reels and basic tackle, bottled water and soft drinks. Fishing licenses (if applicable) and live bait are not included.</p></li><li><p><strong>Bad weather:</strong> the trip is rescheduled; if rescheduling is not possible, a voucher is issued for a future trip.</p></li></ul><p><em>Last reviewed: <time datetime=\"2026-12-01\">December 1, 2026</time>.</em></p><h3>Booking and Private Fishing Charters</h3>",
+   "note": "2026-12-01 GEO round 2 (agent 02): answer-first summary + last reviewed date (validated facts only, no distance figure)"
+  },
+  {
+   "page": "cabo-san-lucas-fishing-charters",
+   "find": "<p>Looking for Cabo San Lucas fishing charters during your vacation in Mexico?</p>",
+   "replace": "<p>Looking for Cabo San Lucas fishing charters during your vacation in Mexico?</p><p><strong>Short answer: yes, guests staying in Cabo San Lucas can book our private 6-hour or 8-hour charters, but every trip departs from Puerto Los Cabos Marina in San José del Cabo, normally at 6:30 AM. Transportation to the marina is not included.</strong></p>",
+   "note": "2026-12-01 GEO round 2 (agent 02): answer-first summary + last reviewed date (validated facts only, no distance figure)"
+  },
+  {
+   "page": "cabo-san-lucas-fishing-charters",
+   "find": "<p><a href=\"/book-now\">CHECK DATES &amp; PRICE</a></p>",
+   "replace": "<p><a href=\"/book-now\">CHECK DATES &amp; PRICE</a></p><p><em>Last reviewed: <time datetime=\"2026-12-01\">December 1, 2026</time>.</em></p>",
+   "note": "2026-12-01 GEO round 2 (agent 02): answer-first summary + last reviewed date (validated facts only, no distance figure)"
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"
