@@ -22,7 +22,7 @@ function build(open, card = false) {
 }
 async function start(extra = []) {
   rmSync('/tmp/wp-launch', { recursive: true, force: true });
-  const p = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--persist-to', '/tmp/wp-launch', ...['ADMIN_PASSWORD:' + PASS, 'CONTACT_TO:owner@example.test', 'STRIPE_WEBHOOK_SECRET:whsec_launch_test', ...extra].flatMap((v) => ['--var', v])], { stdio: 'ignore', detached: true });
+  const p = spawn('npx', ['wrangler', 'dev', '--local', '--port', String(PORT), '--persist-to', '/tmp/wp-launch', ...['ADMIN_PASSWORD:' + PASS, 'CONTACT_TO:owner@example.test', 'STRIPE_WEBHOOK_SECRET:whsec_launch_test', ...extra].flatMap((v) => ['--var', v])], { stdio: 'ignore', detached: true });
   for (let i = 0; i < 60; i++) { try { if ((await fetch(BASE + '/')).ok) return p; } catch {} await sleep(1000); }
   throw new Error('wrangler dev did not start');
 }
