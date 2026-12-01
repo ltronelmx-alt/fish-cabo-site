@@ -117,7 +117,57 @@ const fixedImg = fixed.replace(/<image:loc>https?:\/\/images\.squarespace-cdn\.c
 // Images removed from the pages at the owner's request (src/data/removed-images.json) are removed from the image sitemap too
 const removedImgs = JSON.parse(readFileSync('src/data/removed-images.json', 'utf8')).paths.map((p) => p.split('/')[0]);
 const cleanImg = removedImgs.reduce((x, id) => x.replace(new RegExp(`\\s*<image:image>\\s*<image:loc>[^<]*${id}[^<]*</image:loc>[\\s\\S]*?</image:image>`, 'g'), ''), fixedImg);
-const sitemap = extra.length ? cleanImg.replace('</urlset>', extra.join('') + '</urlset>') : cleanImg;
+// New pages created after the migration (audit 2026-12-01): the cost page (SEO-002) and the 2 report categories (SEO-006: the
+// only complete list of each series, kept indexable). Tag pages stay out of the sitemap (noindex, follow).
+const NEW_PAGES = ['/fishing-charter-cost-san-jose-del-cabo'];
+for (const p of NEW_PAGES) { try { readFileSync(join(DIST, p.slice(1) + '.html')); if (!known.has(p)) extra.push(`<url><loc>${SITE}${p}</loc></url>`); } catch {} }
+try { for (const f of readdirSync(join(DIST, 'fishing-reports', 'category'))) if (f.endsWith('.html')) extra.push(`<url><loc>${SITE}/fishing-reports/category/${encodeURIComponent(f.replace(/\.html$/, ''))}</loc></url>`); } catch {}
+const sitemap0 = extra.length ? cleanImg.replace('</urlset>', extra.join('') + '</urlset>') : cleanImg;
+
+// SEO-007 (audit 2026-12-01): REAL lastmod dates instead of the frozen Squarespace ones.
+//   - a page = the latest of (its original Squarespace lastmod, the last git commit of its source files);
+//   - a Fishing Report = its own date (or `updated`), never older than the Squarespace value;
+//   - pages that list the latest reports (/, /fishing-reports, the categories) = also the date of the newest report they show.
+// Without git history (e.g. a build from a tarball), the original lastmod is kept: never the build time.
+const reportsMeta = readdirSync('src/content/fishing-reports').filter((f) => f.endsWith('.md')).map((f) => {
+  const src = readFileSync(join('src/content/fishing-reports', f), 'utf8');
+  const get = (k) => ((src.match(new RegExp(`^${k}:\\s*["']?(\\d{4}-\\d{2}-\\d{2})`, 'm')) || [])[1] || '');
+  const cat = ((src.match(/^category:\s*["']?([^"'\n]+)/m) || [])[1] || 'Fishing Report').trim();
+  return { slug: f.replace(/\.md$/, ''), date: [get('date'), get('updated')].sort().at(-1), cat, draft: /^draft:\s*true\s*$/m.test(src) };
+}).filter((r) => !r.draft && r.date);
+const newest = (list) => list.map((r) => r.date).sort().at(-1) || '';
+const gitDate = (files) => {
+  const ex = files.filter((x) => { try { statSync(x); return true; } catch { return false; } });
+  if (!ex.length) return '';
+  try { return execSync(`git log -1 --format=%cs -- ${ex.map((x) => JSON.stringify(x)).join(' ')}`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; }
+};
+const sources = (p) => {
+  if (p === '/') return ['src/data/original/home.json', 'src/pages/index.astro'];
+  if (p === '/fishing-boats') return ['src/data/original/fishing-boats.json', 'src/pages/fishing-boats.astro', 'src/data/boat-showcase.json'];
+  if (p === '/fishing-charters') return ['src/data/original/fishing-charters.json', 'src/pages/fishing-charters.astro'];
+  if (p === '/book-now') return ['src/pages/book-now.astro'];
+  if (p.startsWith('/fishing-reports')) return [];
+  if (NEW_PAGES.includes(p)) return [`src/pages${p}.astro`];
+  return [`src/data/original${p}.json`];
+};
+const lastmodOf = (p, orig) => {
+  const d = [orig || ''];
+  const r = p.match(/^\/fishing-reports\/([^/]+)$/);
+  if (r) d.push(reportsMeta.find((x) => x.slug === r[1])?.date || '');
+  else if (p === '/fishing-reports' || p === '/') d.push(newest(reportsMeta));
+  else if (p.startsWith('/fishing-reports/category/')) { const c = decodeURIComponent(p.split('/').pop()); d.push(newest(reportsMeta.filter((x) => x.cat === c))); }
+  d.push(gitDate(sources(p)));
+  return d.filter(Boolean).sort().at(-1) || '';
+};
+const sitemap = sitemap0.replace(/<url>([\s\S]*?)<\/url>/g, (m, inner) => {
+  const loc = (inner.match(/<loc>([^<]+)<\/loc>/) || [])[1];
+  if (!loc) return m;
+  const p = loc.replace(SITE, '') || '/';
+  const orig = (inner.match(/<lastmod>([^<]+)<\/lastmod>/) || [])[1] || '';
+  const lm = lastmodOf(p, orig);
+  if (!lm) return m;
+  return orig ? m.replace(`<lastmod>${orig}</lastmod>`, `<lastmod>${lm}</lastmod>`) : m.replace(/<\/loc>/, `</loc><lastmod>${lm}</lastmod>`);
+});
 const pages = [...known];
 writeFileSync(join(DIST, 'sitemap.xml'), sitemap);
 

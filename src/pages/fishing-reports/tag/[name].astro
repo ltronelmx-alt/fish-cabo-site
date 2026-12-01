@@ -1,13 +1,25 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import OriginalPage from '../../../components/OriginalPage.astro';
-import { published, itemHtml } from '../../../lib/reports';
+import { published, itemHtml, tagUrl } from '../../../lib/reports';
+// SEO-006 (audit 2026-12-01): tag pages are thin lists of excerpts (1–8 posts, case/variant duplicates such as
+// "wahoo" / "wahoo fishing" / "Wahoo fishing"). They stay online (no URL removed) for visitors and keep passing links
+// to the reports, but they are "noindex, follow" and stay out of the sitemap.
+// Typo fix: the tag "Rosterfish fishing" is now "Roosterfish fishing"; the old URL still answers (same list), noindex, with
+// its canonical on the corrected URL.
+const LEGACY: Record<string, string> = { 'Rosterfish fishing': 'Roosterfish fishing' };
 export async function getStaticPaths() {
   const all = await published();
-  return [...new Set(all.flatMap((e) => e.data.tags))].map((name) => ({ params: { name }, props: { name, items: all.filter((e) => e.data.tags.includes(name)) } }));
+  const names = [...new Set(all.flatMap((e) => e.data.tags))];
+  const legacy = Object.entries({ 'Rosterfish fishing': 'Roosterfish fishing' }).filter(([o, n]) => names.includes(n) && !names.includes(o));
+  return [
+    ...names.map((name) => ({ params: { name }, props: { name, canonicalName: name, items: all.filter((e) => e.data.tags.includes(name)) } })),
+    ...legacy.map(([old, name]) => ({ params: { name: old }, props: { name, canonicalName: name, items: all.filter((e) => e.data.tags.includes(name)) } })),
+  ];
 }
-const { name, items } = Astro.props;
-const page = { lang: 'en-US', head: [`<title>${name} — Cabo Fishing Reports | Exotic Fish Cabo</title>`, `<meta name="description" content="Fishing Reports tagged “${name}” from Exotic Fish Cabo, private fishing charters departing from Puerto Los Cabos Marina, San José del Cabo."/>`, `<link rel="canonical" href="https://fish-cabo.com/fishing-reports/tag/${encodeURIComponent(name)}"/>`], bodyLd: [],
+const { name, canonicalName, items } = Astro.props;
+void LEGACY;
+const page = { lang: 'en-US', head: [`<title>${name} — Cabo Fishing Reports | Exotic Fish Cabo</title>`, `<meta name="description" content="Fishing Reports tagged “${name}” from Exotic Fish Cabo, private fishing charters departing from Puerto Los Cabos Marina, San José del Cabo."/>`, `<link rel="canonical" href="https://fish-cabo.com${tagUrl(canonicalName)}"/>`, `<meta name="robots" content="noindex, follow"/>`], bodyLd: [],
   sections: [{ theme: 'light', bg: null, blocks: [{ kind: 'text', html: `<h1>${name}</h1>`, ga: [0, 0, 0, 0] }] }, { theme: 'white', bg: null, blocks: [{ kind: 'html', html: items.map(itemHtml).join(''), ga: [0, 0, 0, 0] }] }] };
 ---
 <Base original={page as any} solidHeader><OriginalPage page={page as any} slug="fishing-reports" /></Base>

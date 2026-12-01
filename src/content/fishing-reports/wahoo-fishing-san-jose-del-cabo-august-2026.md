@@ -4,7 +4,7 @@ seoTitle: "Wahoo Fishing Report | Iman Bank, San José del Cabo"
 description: "Wahoo fishing report from Iman Bank near San José del Cabo on August 13, 2026. See how Julian landed a wahoo on live bait during a private fishing charter."
 date: 2026-08-13
 category: "Fishing Report"
-tags: ["Marlin fishing", "Tuna Fishing", "Mahi-Mahi fishing", "Rosterfish fishing", "Wahoo fishing", "Grouper fishing", "Sail Fish fishing", "Swordfish fishing", "Bottom fishing", "jigging", "Tournament fishing"]
+tags: ["Marlin fishing", "Tuna Fishing", "Mahi-Mahi fishing", "Roosterfish fishing", "Wahoo fishing", "Grouper fishing", "Sail Fish fishing", "Swordfish fishing", "Bottom fishing", "jigging", "Tournament fishing"]
 author: "EXOTIC FISH-CABO"
 image: null
 thumbnail: {"src": "1786637947899-F1WBFUUACMDU7ON4B8ZX/BIG%252BWAHOO.webp", "alt": ""}
@@ -43,7 +43,7 @@ Written by <a href="/fishing-reports?author=69113037595a20384a76acde">EXOTIC FIS
 
 
 
-<a href="/fishing-reports/tag/Marlin%20fishing" rel="tag">Marlin fishing</a><a href="/fishing-reports/tag/Tuna%20Fishing" rel="tag">Tuna Fishing</a><a href="/fishing-reports/tag/Mahi-Mahi%20fishing" rel="tag">Mahi-Mahi fishing</a><a href="/fishing-reports/tag/Rosterfish%20fishing" rel="tag">Rosterfish fishing</a><a href="/fishing-reports/tag/Wahoo%20fishing" rel="tag">Wahoo fishing</a><a href="/fishing-reports/tag/Grouper%20fishing" rel="tag">Grouper fishing</a><a href="/fishing-reports/tag/Sail%20Fish%20fishing" rel="tag">Sail Fish fishing</a><a href="/fishing-reports/tag/Swordfish%20fishing" rel="tag">Swordfish fishing</a><a href="/fishing-reports/tag/Bottom%20fishing" rel="tag">Bottom fishing</a><a href="/fishing-reports/tag/jigging" rel="tag">jigging</a><a href="/fishing-reports/tag/Tournament%20fishing" rel="tag">Tournament fishing</a>
+<a href="/fishing-reports/tag/Marlin%20fishing" rel="tag">Marlin fishing</a><a href="/fishing-reports/tag/Tuna%20Fishing" rel="tag">Tuna Fishing</a><a href="/fishing-reports/tag/Mahi-Mahi%20fishing" rel="tag">Mahi-Mahi fishing</a><a href="/fishing-reports/tag/Roosterfish%20fishing" rel="tag">Roosterfish fishing</a><a href="/fishing-reports/tag/Wahoo%20fishing" rel="tag">Wahoo fishing</a><a href="/fishing-reports/tag/Grouper%20fishing" rel="tag">Grouper fishing</a><a href="/fishing-reports/tag/Sail%20Fish%20fishing" rel="tag">Sail Fish fishing</a><a href="/fishing-reports/tag/Swordfish%20fishing" rel="tag">Swordfish fishing</a><a href="/fishing-reports/tag/Bottom%20fishing" rel="tag">Bottom fishing</a><a href="/fishing-reports/tag/jigging" rel="tag">jigging</a><a href="/fishing-reports/tag/Tournament%20fishing" rel="tag">Tournament fishing</a>
 
 
 <a href="/fishing-reports?author=69113037595a20384a76acde">
