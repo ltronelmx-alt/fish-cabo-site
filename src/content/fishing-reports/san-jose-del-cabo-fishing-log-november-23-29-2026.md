@@ -15,7 +15,7 @@ draft: false
 
 **The larger yellowfin tuna reported at the Gordo Banks still favored the afternoon during November 23–29, 2026, even as the bite became less dependable.** Punta Gorda produced most of the week's reported wahoo, but anglers could spend a morning trolling for only one or two chances.
 
-The [November 29 Gordo Banks Pangas bulletin](https://gordobanks.com/spotty-tuna-and-wahoo-bite/) supplies the regional observations in this log. Its [November 22 bulletin](https://gordobanks.com/tuna-and-wahoo/) provides the comparison with the previous week. Catch and hookup observations reflect regional activity.
+Catch and hookup observations in this log reflect regional activity, not verified Exotic Fish Cabo catches.
 
 ## Weather and Ocean Conditions
 
