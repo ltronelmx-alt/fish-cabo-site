@@ -18,12 +18,18 @@ mkdirSync('/tmp/shots', { recursive: true });
   const D = JSON.parse(readFileSync(new URL('../src/data/reviews.json', import.meta.url)));
   for (const k of ['google', 'tripadvisor']) {
     const it = D[k].items;
-    t(`data: ${k} has exactly 5 reviews`, it.length === 5);
+    const exK = (D.excluded || []).filter((x) => x.platform === k).map((x) => x.review.id);
+    // 5 verified reviews per platform, minus the ones the owner removed from display (audit 2026-12-01: CRO-004, CRO-005)
+    t(`data: ${k} has exactly ${5 - exK.length} reviews (5 minus ${exK.length} owner-excluded)`, it.length === 5 - exK.length);
+    t(`data: ${k} no owner-excluded review is in the displayed list`, it.every((r) => !exK.includes(r.id)));
+    t(`data: ${k} no review signed by an affiliated business (Cabo Casita Keeper)`, it.every((r) => !/casita keeper/i.test(r.author)));
     t(`data: ${k} every rating is exactly 5`, it.every((r) => r.rating === 5));
     t(`data: ${k} newest first`, it.every((r, i) => i === 0 || r.date <= it[i - 1].date), it.map((r) => r.date).join(','));
     t(`data: ${k} every review has author, text, date and its own source URL`, it.every((r) => r.author && r.text && r.date && /^https:\/\/www\.(google|tripadvisor)\.com\//.test(r.url)));
     t(`data: ${k} ids unique`, new Set(it.map((r) => r.id)).size === it.length);
   }
+  const texts = [...D.google.items, ...D.tripadvisor.items].map((r) => r.text);
+  t('data: no testimonial displayed twice across platforms', new Set(texts).size === texts.length);
 }
 const browser = await chromium.launch();
 const errors = [];

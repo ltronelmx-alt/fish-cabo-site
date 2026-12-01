@@ -220,6 +220,18 @@
    "page": "tuna-fishing-cabo",
    "find": "<h4>Contact Exotic Fish Cabo</h4><p></p>",
    "replace": ""
+  },
+  {
+   "page": "cabo-fishing-videos/v/thrilling-rooster-fish-catch-on-canadian-tv-fishing-show",
+   "find": "Captain Raul, eyes wide",
+   "replace": "Our captain, eyes wide",
+   "note": "2026-12-01 owner order (audit GEO-002): no captain names (Bible rule 1)."
+  },
+  {
+   "page": "cabo-fishing-videos/v/tuna-jackpot-fishing-tournament",
+   "find": "Captain Lalo, a Baja veteran",
+   "replace": "Our captain, a Baja veteran",
+   "note": "2026-12-01 owner order (audit GEO-002): no captain names (Bible rule 1)."
   }
  ]
 }
