@@ -73,7 +73,11 @@ try {
   build(false, true); // = production now: closed, cards configured
   const home = page('index.html'), boatsPage = page('fishing-boats.html'), panga = page('fishing-boats/23ft-panga.html'), cabo = page('cabo-fishing.html');
   t('no /book-now page in the production build, no /book-now in the sitemap', !existsSync('dist/book-now.html') && !existsSync('dist/book-now') && !page('sitemap.xml').includes('/book-now'));
-  t('header BOOK NOW → /fishing-boats (as today)', count(home, /href="\/fishing-boats"[^>]*>BOOK NOW</g) === 2 && !/href="\/book-now/.test(home));
+  // The header was redesigned (2026-11): the BOOK NOW label now sits inside nested markup, so the old `>BOOK NOW<` pattern no
+  // longer matched although the links were right. Check the links themselves: header + menu BOOK NOW (data-track) → /fishing-boats.
+  { const bn = [...home.matchAll(/<a\b[^>]*data-track="(book_now_[a-z]+)"[^>]*>/g)].map((m) => [m[1], (m[0].match(/href="([^"]*)"/) || [])[1]]);
+    const tracks = bn.map(([k]) => k);
+    t('header BOOK NOW → /fishing-boats (as today)', tracks.includes('book_now_header') && tracks.includes('book_now_menu') && bn.every(([, h]) => h === '/fishing-boats') && !/href="\/book-now/.test(home), JSON.stringify(bn)); }
   t('FAQ "Book Now" on home and /cabo-fishing → /fishing-boats (as today)', /href="\/fishing-boats"[^>]*>Book Now</.test(home) && /href="\/fishing-boats"[^>]*>Book Now</.test(cabo));
   t('no BOOK THIS BOAT anywhere, no link to /book-now on any page', !boatsPage.includes('BOOK THIS BOAT') && !panga.includes('BOOK THIS BOAT') && !execSync("grep -rl 'href=\"/book-now' dist --include=*.html || true").toString().trim());
   t('original direct-payment buttons still on the boat pages (Stripe + Wise)', /buy\.stripe\.com/.test(panga) && /wise\.com\/pay\/me\/loict92/.test(panga));

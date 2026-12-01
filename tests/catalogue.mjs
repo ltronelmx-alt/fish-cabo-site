@@ -29,7 +29,14 @@ const pub = walk('dist').filter((f) => /\.(html|js|json|txt|xml)$/.test(f));
 const bad = pub.filter((f) => { const s = readFileSync(f, 'utf8'); return DIST.filter((v) => new RegExp(`\\b${v}\\b`).test(s)).length >= 3 && /deposit|price/i.test(s); });
 t(`no price grid in any public file (${pub.length} files under dist/)`, bad.length === 0, bad.join(', '));
 const bk = readFileSync('dist/book-now.html', 'utf8');
-t('/book-now HTML: no dollar amount at all', !/\$\s?\d/.test(bk));
+// Owner 2026-11-10 approved ONE public amount family on /book-now: the $ → $$$$ price scale (PriceScale.astro, tiers in
+// boat-showcase.json). This assertion predates it (2026-11-08) and was never updated. Same strict rule as tests/booking.mjs:
+// exactly one scale block, only the approved tiers inside it, and NO other dollar amount anywhere else in the page.
+{ const sc = JSON.parse(readFileSync('src/data/boat-showcase.json', 'utf8')).priceScale;
+  const scale = bk.match(/<p class="price-scale[^"]*"[^>]*>[\s\S]*?<\/p>/g) || [];
+  const tiers = scale.join(' ').replace(/<[^>]+>/g, ' ').match(/\$[\d,]+(?:\s*[–-]\s*[\d,]+)?\+?/g) || [];
+  const approved = [1, 2, 3, 4].map((n) => String(sc[n])).join(' ');
+  t('/book-now HTML: no dollar amount except the approved $ price scale', scale.length === 1 && tiers.length > 0 && tiers.every((x) => approved.includes(x)) && !/\$\s?\d/.test(bk.replace(scale[0], '')), JSON.stringify(tiers)); }
 const legacyPages = walk('dist/fishing-boats').filter((f) => f.endsWith('.html')).map((f) => readFileSync(f, 'utf8'));
 // Owner 2026-11-09: no parallel payment systems. An OPEN build (staging, or production after the launch switch) has BOOK
 // THIS BOAT and none of the old direct-payment links; the CLOSED production build is checked in tests/launch-switch.mjs.
