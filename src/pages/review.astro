@@ -1,0 +1,63 @@
+---
+// /review — short private page the owner shares with REAL customers after their trip (audit 2026-12-01, CRO-010).
+// noindex, not linked from the navigation, not in the sitemap (scripts/postbuild.mjs only lists the original
+// Squarespace URLs, the Fishing Reports and /book-now). Nothing is sent automatically: the owner sends the link himself
+// (template: docs/audit-2026-12-01/review-request-template.md). No incentive, no filtering of unhappy guests (Google
+// and Tripadvisor policies): every guest gets the same two official links.
+// Printable: the QR code points to this page, so one printed card works for both platforms.
+import { renderSVG } from 'uqr';
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+import reviews from '../data/reviews.json';
+
+const google = SITE.googleLeaveReview; // official Google Business Profile "write a review" short link (same profile as reviews.json)
+const tripadvisor = (reviews.tripadvisor as { writeReviewUrl?: string; allReviewsUrl: string }).writeReviewUrl ?? reviews.tripadvisor.allReviewsUrl;
+const pageUrl = `${SITE.url}/review`;
+const qr = renderSVG(pageUrl, { border: 2, ecc: 'M' }).replace('<svg ', '<svg role="img" aria-label="QR code that opens fish-cabo.com/review" ');
+---
+<Base title="Review your fishing trip | Exotic Fish Cabo" description="Thank you for fishing with Exotic Fish Cabo. Share your experience on Google or Tripadvisor." solidHeader>
+  <Fragment slot="head"><meta name="robots" content="noindex, nofollow" /></Fragment>
+  <section class="section bg-sand rq-top">
+    <div class="container rq">
+      <h1 class="rq-h1">Thank you for fishing with us</h1>
+      <p class="rq-lead">Your honest review helps other anglers choose their trip — it takes about a minute. Pick the platform you prefer.</p>
+      <div class="rq-btns">
+        <a class="btn btn-primary no-arrow rq-btn" href={google} target="_blank" rel="noopener" data-track="review_google">REVIEW US ON GOOGLE</a>
+        <a class="btn no-arrow rq-btn" href={tripadvisor} target="_blank" rel="noopener" data-track="review_tripadvisor">REVIEW US ON TRIPADVISOR</a>
+      </div>
+      <p class="rq-small">Tell other guests what you liked, and what we could do better. Tripadvisor may ask you to sign in before you write.</p>
+    </div>
+  </section>
+  <section class="section bg-white rq-print">
+    <div class="container rq rq-card">
+      <div class="rq-qr" set:html={qr} />
+      <div>
+        <p class="rq-ct">Enjoyed your trip with Exotic Fish Cabo?</p>
+        <p>Scan to leave a review on Google or Tripadvisor.</p>
+        <p class="rq-url">fish-cabo.com/review</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .rq-top { padding-block: clamp(110px, 12vw, 160px) clamp(32px, 4vw, 56px); }
+  .rq { max-width: 760px; }
+  .rq-h1 { font-family: var(--font-head); font-size: clamp(30px, 4vw, 54px); line-height: 1.05; margin: 0 0 16px; }
+  .rq-lead { font-size: var(--fs-lead); margin: 0 0 24px; }
+  .rq-btns { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 18px; }
+  .rq-btn { min-height: 48px; }
+  .rq-small { font-family: var(--font-ui); font-size: 14px; color: var(--muted); margin: 0; }
+  .rq-print { padding-block: clamp(32px, 4vw, 56px); }
+  .rq-card { display: grid; grid-template-columns: 180px 1fr; gap: 24px; align-items: center; padding: 22px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); font-family: var(--font-ui); }
+  .rq-card p { margin: 0 0 6px; }
+  .rq-qr :global(svg) { width: 180px; height: 180px; display: block; }
+  .rq-ct { font-weight: 700; font-size: 18px; color: var(--ink); }
+  .rq-url { font-weight: 700; color: var(--ink); }
+  @media (max-width: 560px) { .rq-card { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
+  /* print: only the QR card (the owner prints it for the boat / the marina) */
+  @media print {
+    :global(header), :global(footer), :global(#efc-chat-bubble), :global(#efc-chat-window), :global(.efd-mbar), .rq-top { display: none !important; }
+    .rq-card { border: 2px solid #000; break-inside: avoid; }
+  }
+</style>

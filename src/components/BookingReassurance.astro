@@ -1,0 +1,73 @@
+---
+// Reassurance shown in the /book-now journey where the customer decides to pay (audit 2026-12-01, CRO-003).
+// Facts only, all validated by the owner: weather policy = Terms & Conditions §10 (reschedule, otherwise a voucher;
+// no refunds otherwise), inclusions as already published on the site, payment methods as offered by /book-now.
+// NO amounts here (no prices, no deposits, no extras amounts — CRO-006 is an owner decision).
+// Insertion points: docs/audit-2026-12-01/agent04-integration.md.
+//   <BookingReassurance />                     full block — step 6, just above the booking conditions
+//   <BookingReassurance variant="compact" />   two lines — step 4, right after #quote (only visible once the price is shown)
+import { SITE } from '../data/site';
+import { BOOKING_CARD } from '../lib/launch';
+
+interface Props { variant?: 'full' | 'compact' }
+const { variant = 'full' } = Astro.props;
+const terms = '/terms-conditions';
+---
+{variant === 'compact' ? (
+  <div class="rs rs-compact" role="note" aria-label="Weather policy and payment">
+    <p><b>Weather protection:</b> if bad weather or a port closure stops your trip, we reschedule it — or, if that is not possible, you receive a voucher for a future trip. <a href={terms} target="_blank" rel="noopener" data-track="reassure_terms">Terms</a></p>
+    <p><b>Private boat with captain and crew</b> · rods, reels and tackle, bottled water and soft drinks included · balance in cash on the fishing day (no ATM at the marina).</p>
+  </div>
+) : (
+  <section class="rs" aria-labelledby="rs-h">
+    <p class="rs-h" id="rs-h">Before you pay — good to know</p>
+    <div class="rs-grid">
+      <div class="rs-item">
+        <p class="rs-t">Weather protection</p>
+        <p>If your trip cannot go out because of bad weather or a port closure, we reschedule it. If rescheduling is not possible, you receive a voucher for a future trip.</p>
+        <p class="rs-s">Other cancellations and no-shows are not refunded. Full policy: <a href={terms} target="_blank" rel="noopener" data-track="reassure_terms">Terms &amp; Conditions</a> (section 10).</p>
+      </div>
+      <div class="rs-item">
+        <p class="rs-t">Included in your charter</p>
+        <ul>
+          <li>Private boat with captain and crew — only your group aboard</li>
+          <li>Fishing rods, reels and basic tackle</li>
+          <li>Bottled water and soft drinks</li>
+        </ul>
+        <p class="rs-s"><b>Not included:</b> fishing license, live bait, food, other beverages and transportation to the marina.</p>
+      </div>
+      <div class="rs-item">
+        <p class="rs-t">Paying your deposit</p>
+        <ul>
+          {BOOKING_CARD && <li>Secure card payment through Stripe — Apple Pay &amp; Google Pay accepted (+6% processing fee on the deposit)</li>}
+          <li>Wise bank transfer — no processing fee</li>
+          <li>Balance in cash on the fishing day — there is no ATM at the marina, so please bring cash</li>
+        </ul>
+      </div>
+      <div class="rs-item">
+        <p class="rs-t">On the day</p>
+        <p>Meet us at <b>6:30 AM</b> at <b>Puerto Los Cabos Marina</b>, San José del Cabo. A member of our team welcomes you at the marina.</p>
+        <p class="rs-s">Your personal confirmation email includes the meeting point and marina directions. <a href={SITE.directionsUrl} target="_blank" rel="noopener" data-track="reassure_directions">Map to the marina</a></p>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  /* same tokens as the /book-now steps (.bk-quote / .bk-cond / .bk-sum): Arial UI font, sand panels, 10 px radius */
+  .rs { margin: 0 0 18px; font-family: var(--font-ui); font-size: 14px; line-height: 1.55; color: var(--text); }
+  .rs p { margin: 0; }
+  .rs a { color: var(--ink); font-weight: 700; text-decoration: underline; }
+  .rs-h { font-weight: 700; font-size: 15px; color: var(--ink); margin: 0 0 10px !important; }
+  .rs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .rs-item { padding: 14px 16px; background: var(--sand); border-radius: var(--radius-sm); display: grid; gap: 6px; align-content: start; }
+  .rs-t { font-weight: 700; color: var(--ink); }
+  .rs-t::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); margin-right: 8px; vertical-align: 1px; }
+  .rs ul { margin: 0; padding-left: 1.1em; display: grid; gap: 3px; }
+  .rs-s { color: var(--muted); }
+  .rs-s b { color: var(--ink); }
+  .rs-compact { margin: 12px 0 0; padding: 12px 16px; border-left: 4px solid var(--orange); background: #fff7ef; border-radius: var(--radius-sm); display: grid; gap: 6px; }
+  /* step 4: the compact note is only shown once the price is on screen (#quote is a sibling, hidden until SHOW MY PRICE) */
+  :global(#quote[hidden]) ~ .rs-compact { display: none; }
+  @media (max-width: 640px) { .rs-grid { grid-template-columns: 1fr; } }
+</style>
