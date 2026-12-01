@@ -2,7 +2,7 @@
 // Usage: npm run build && node tests/catalogue.mjs
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { PRICING, cardChargeCents } from '../worker/booking/pricing.ts';
+import { PRICING, cardChargeCents, cardProvisionUsd, CARD_PROVISION_DEFAULT_PCT } from '../worker/booking/pricing.ts';
 
 const results = []; const t = (name, ok, info = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${!ok && info ? ' — ' + info : ''}`); };
 const cat = JSON.parse(readFileSync(new URL('../src/data/boats.json', import.meta.url), 'utf8')).boats;
@@ -15,8 +15,16 @@ t('prices and deposits = owner-approved table (USD)', cat.every((b) => { const [
 const combos = Object.values(PRICING).reduce((n, p) => n + (p[6] != null) + (p[8] != null), 0);
 t('exactly 19 valid boat/duration combinations; Boat #1 = 6 h only', combos === 19 && PRICING['boat-01'][8] === null && PRICING['boat-01'][6] === 350);
 t('balance > 0 for every combination', Object.values(PRICING).every((p) => [6, 8].every((h) => p[h] == null || p[h] - p.deposit > 0)));
-const fees = Object.values(PRICING).map((p) => cardChargeCents(p.deposit, 6));
-t('card charge = deposit + 6% exactly in cents (no rounding drift)', Object.values(PRICING).every((p, i) => fees[i] === p.deposit * 106));
+// Pricing rule (owner 2026-12-01): card payment provision = ceil(7.5 % × deposit) whole USD, INCLUDED in the card price
+const PROV = { 100: 8, 200: 15, 300: 23, 400: 30, 500: 38, 1000: 75 }; // owner's table
+t('card payment provision = owner table (deposit 100→8, 200→15, 300→23, 400→30, 500→38, 1000→75) at the 7.5 % default', CARD_PROVISION_DEFAULT_PCT === 7.5 && Object.entries(PROV).every(([d, v]) => cardProvisionUsd(+d, 7.5) === v));
+t('card charge = (deposit + provision) × 100 cents exactly, whole dollars, for all 10 boats', Object.values(PRICING).every((p) => cardChargeCents(p.deposit, 7.5) === (p.deposit + PROV[p.deposit]) * 100 && cardChargeCents(p.deposit, 7.5) % 100 === 0));
+t('provision always rounded UP and never below 7.5 % (no float drift: 0 → 0, 7.5 % of 100 = 7.5 → 8)', cardProvisionUsd(0, 7.5) === 0 && Object.keys(PROV).every((d) => cardProvisionUsd(+d, 7.5) >= +d * 0.075 && cardProvisionUsd(+d, 7.5) - +d * 0.075 < 1));
+const rows19 = Object.values(PRICING).flatMap((p) => [6, 8].filter((h) => p[h] != null).map((h) => ({ total: p[h], dep: p.deposit })));
+t('19 combinations: card price = total + provision, online = deposit + provision, balance = total − deposit (unchanged), Wise = total / deposit', rows19.length === 19 && rows19.every(({ total, dep }) => {
+  const prov = cardProvisionUsd(dep, 7.5); const cardPrice = total + prov, online = cardChargeCents(dep, 7.5) / 100;
+  return cardPrice - online === total - dep && online === dep + PROV[dep] && cardPrice === total + PROV[dep];
+}));
 t('public catalogue (boats.json) has no price or deposit field', !cat.some((b) => Object.keys(b).some((k) => /price|deposit/i.test(k))));
 t('sizes in boats.json match the boat names/slugs', cat.every((b) => b.name.startsWith(String(b.sizeFt)) && b.slug.includes(String(b.sizeFt))));
 // legacy src/data/boats.ts (not imported by any page) must not drift from boats.json

@@ -41,7 +41,7 @@ const wa = SITE.whatsapp.replace(/\D/g, '');
       <ul class="bk-facts">
         <li><b>One private trip per boat per day</b> — the boat is yours.</li>
         <li><b>See your price before giving any personal details.</b> A deposit secures your date; the balance is paid in cash on the fishing day.</li>
-        {BOOKING_CARD ? <li><b>Deposit by card</b> (Stripe, +6% processing fee), <b>PayPal</b> (+6% processing fee) <b>or Wise</b> (no fee).</li> : <li><b>Deposit by Wise</b> (no fee) <b>or PayPal</b> (+6% processing fee). Card payments are temporarily unavailable.</li>}
+        {BOOKING_CARD ? <li><b>Deposit by card</b> (Stripe — Apple Pay &amp; Google Pay accepted) <b>or Wise</b> bank transfer (lower price, no card processing). PayPal is currently unavailable.</li> : <li><b>Deposit by Wise</b> bank transfer (no card processing). Card payments are temporarily unavailable; PayPal is currently unavailable.</li>}
         <li><b>Book at least 24 hours</b> before your trip. Last minute? <a href={`https://wa.me/${wa}`}>WhatsApp us</a>.</li>
       </ul>
     </div>
@@ -130,10 +130,10 @@ const wa = SITE.whatsapp.replace(/\D/g, '');
           <h2><span>6</span> Review and pay your deposit</h2>
           <fieldset class="bk-payopts"><legend>Payment method *</legend>
             {BOOKING_CARD
-              ? <label data-card><input type="radio" name="payment" value="stripe" required /> <span><b>Card via Stripe (+6% processing fee)</b><small class="bk-wallets">Apple Pay &amp; Google Pay accepted</small></span></label>
+              ? <label data-card><input type="radio" name="payment" value="stripe" required /> <span><b>Card via Stripe</b><small class="bk-wallets">Apple Pay &amp; Google Pay accepted</small></span></label>
               : <label class="bk-off" aria-disabled="true" data-card><input type="radio" name="payment" value="stripe" disabled /> <span><b>Card via Stripe</b> — Card payments temporarily unavailable</span></label>}
-            <label><input type="radio" name="payment" value="wise" /> <span><b>Wise (no processing fee)</b> — your date is held 24 hours while we verify your transfer</span></label>
-            <label data-paypal><input type="radio" name="payment" value="paypal" /> <span><b>PayPal (+6% processing fee)</b></span></label>
+            <label><input type="radio" name="payment" value="wise" /> <span><b>Wise bank transfer (lower price, no card processing)</b> — your date is held 24 hours while we verify your transfer</span></label>
+            <label data-paypal><input type="radio" name="payment" value="paypal" /> <span><b>PayPal</b> <small class="bk-ppoff">— currently unavailable</small></span></label>
           </fieldset>
           <div class="bk-wise" id="paypal-note" hidden role="note">
             <p><b>PayPal checkout is not yet available</b></p>
@@ -172,8 +172,8 @@ const wa = SITE.whatsapp.replace(/\D/g, '');
 <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
 <script>
   type B = { id: string; number: number; sizeFt: number; capacity: number; durations: number[]; bookable: boolean };
-  type Q = { boat: string; hours: number; date: string; total: number; cardFeePct: number };
-  type S = { total: number; deposit: number; balance: number; cardFeePct: number; cardFeeCents: number; cardChargeCents: number; wiseChargeCents: number; paypalFeePct: number; paypalFeeCents: number; paypalChargeCents: number; paypalPayments?: boolean };
+  type Q = { boat: string; hours: number; date: string; total: number; cardTotal: number; cardProvisionPct: number };
+  type S = { total: number; deposit: number; balance: number; cardProvisionPct: number; cardProvisionCents: number; cardTotal: number; cardDeposit: number; cardChargeCents: number; wiseChargeCents: number; paypalFeePct: number; paypalFeeCents: number; paypalChargeCents: number; paypalPayments?: boolean };
   const f = document.getElementById('bk') as HTMLFormElement;
   const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T;
   const show = (id: string, on: boolean) => { const el = document.getElementById(id); if (el) el.hidden = !on; };
@@ -278,6 +278,7 @@ const wa = SITE.whatsapp.replace(/\D/g, '');
       boats = j.boats; today = j.today; month = today.slice(0, 7); lastMonth = j.lastMonth || '';
       if (j.cardPayments === false) cardOff();
       paypalOn = j.paypalPayments === true;
+      if (paypalOn) document.querySelectorAll('.bk-ppoff').forEach((e) => e.remove()); // PayPal connected: plain "PayPal" label
     } catch {
       const m = document.createElement('p'); m.className = 'bk-msg';
       m.innerHTML = 'Online booking is not available right now. Please <a href="/contact">contact us</a> or WhatsApp +52 624 122 3506.';
@@ -534,8 +535,8 @@ const wa = SITE.whatsapp.replace(/\D/g, '');
     }
     quote = j as Q; $('#qmsg').textContent = '';
     $('#quote').innerHTML = `<p class="bk-qline">Boat #${b.number} · ${h}-hour trip · ${longDate(d)} · <span class="bk-ok">Available ✓</span></p>
-      <p class="bk-total">Total charter price: <b>${money(quote.total)}</b></p>
-      <p class="bk-qnote">Private charter price for the boat. A deposit secures your date and the remaining balance is paid in cash on the fishing day. ${cardOn ? `Card and PayPal payments carry a ${quote.cardFeePct}% processing fee on the deposit; Wise has no fee.` : 'The deposit is paid by Wise (no fee) or PayPal (6% processing fee on the deposit).'} You will see every amount before you pay.</p>
+      <p class="bk-total">Total charter price: <b>${money(cardOn ? quote.cardTotal : quote.total)}</b>${cardOn ? ` <span class="bk-wprice">· or ${money(quote.total)} by Wise bank transfer (no card processing)</span>` : ''}</p>
+      <p class="bk-qnote">Private charter price for the boat. A deposit secures your date and the remaining balance is paid in cash on the fishing day. ${cardOn ? 'Card price (Stripe — Apple Pay &amp; Google Pay accepted); paying the deposit by Wise bank transfer gives the lower Wise price.' : 'The deposit is paid by Wise bank transfer (no card processing).'} You will see every amount before you pay.</p>
       <div class="bk-qbtns"><button type="button" class="btn btn-primary no-arrow" id="continue">CONTINUE TO BOOKING</button><button type="button" class="btn no-arrow" id="change">CHANGE MY SELECTION</button></div>`;
     show('quote', true); save();
     goTo('quote'); // 4. SHOW MY PRICE → the price
@@ -594,11 +595,15 @@ const wa = SITE.whatsapp.replace(/\D/g, '');
   function summary() {
     if (!quote || !sum) return;
     const b = boat()!, pay = val('payment');
-    const fee = pay === 'stripe' ? `<dt>Card processing fee (${sum.cardFeePct}% of the deposit)</dt><dd>${cents(sum.cardFeeCents)}</dd>` : pay === 'paypal' ? `<dt>PayPal processing fee (${sum.paypalFeePct}% of the deposit)</dt><dd>${cents(sum.paypalFeeCents)}</dd>` : pay === 'wise' ? '<dt>Processing fee</dt><dd>None (Wise)</dd>' : '';
-    const now = pay === 'stripe' ? cents(sum.cardChargeCents) : pay === 'paypal' ? cents(sum.paypalChargeCents) : pay === 'wise' ? cents(sum.wiseChargeCents) : 'Choose a payment method';
+    // Card (owner 2026-12-01): the card price already includes the payment provision — no fee line. Wise: Wise price.
+    // PayPal (inactive, logic unchanged): its fee line only exists once the owner's PayPal account is connected
+    const fee = pay === 'paypal' && paypalOn ? `<dt>PayPal processing fee (${sum.paypalFeePct}% of the deposit)</dt><dd>${cents(sum.paypalFeeCents)}</dd>` : '';
+    const card = pay === 'stripe' || (!pay && cardOn); // card price until another method is chosen (same price as SHOW MY PRICE)
+    const price = card ? sum.cardTotal : sum.total, dep = card ? sum.cardDeposit : sum.deposit;
+    const now = pay === 'stripe' ? cents(sum.cardChargeCents) : pay === 'paypal' ? (paypalOn ? cents(sum.paypalChargeCents) : 'PayPal is currently unavailable') : pay === 'wise' ? cents(sum.wiseChargeCents) : 'Choose a payment method';
     document.getElementById('sum')!.innerHTML = `<dl><dt>Boat</dt><dd>#${b.number} (${b.sizeFt} ft)</dd><dt>Date</dt><dd>${longDate(quote.date)} <span class="bk-ok">· Available ✓</span></dd><dt>Trip duration</dt><dd>${quote.hours} hours</dd>
-      <dt>Total charter price</dt><dd>${money(sum.total)}</dd><dt>Deposit</dt><dd>${money(sum.deposit)}</dd>${fee}
-      <dt>${pay === 'paypal' ? 'Total payable through PayPal' : 'Total charged now'}</dt><dd class="bk-now">${now}</dd><dt>Remaining balance (cash on the fishing day)</dt><dd>${money(sum.balance)}</dd>
+      <dt>Total charter price${pay === 'wise' ? ' (Wise price)' : pay === 'stripe' ? ' (card price)' : ''}</dt><dd>${money(price)}</dd><dt>Deposit</dt><dd>${money(dep)}</dd>${fee}
+      <dt>${pay === 'paypal' ? 'Total payable through PayPal' : 'Paid online now'}</dt><dd class="bk-now">${now}</dd><dt>Balance in cash on the day</dt><dd>${money(sum.balance)}</dd>
       <dt>Payment method</dt><dd>${pay === 'stripe' ? 'Card via Stripe' : pay === 'wise' ? 'Wise' : pay === 'paypal' ? 'PayPal' : '—'}</dd></dl>`;
   }
 

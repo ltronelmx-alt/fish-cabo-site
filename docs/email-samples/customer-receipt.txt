@@ -8,8 +8,8 @@ Booking reference: EFC-7KQ2MZ
 Boat: Boat #3
 Trip date: Friday, December 11, 2026
 Trip duration: 8 hours
-Total charter price: $800 USD
-Deposit received: $200.00 USD (card payment of $212.00 USD including the $12.00 USD processing fee)
+Total charter price: $815 USD (card price)
+Deposit received: $215.00 USD (paid online by card)
 Remaining balance: $600 USD
 
 Our team will personally send you a separate official booking confirmation email, including your departure time, meeting point, marina directions, and all necessary information for your fishing trip.

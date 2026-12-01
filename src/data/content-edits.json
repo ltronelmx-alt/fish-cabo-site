@@ -1856,9 +1856,9 @@
   },
   {
    "page": "cabo-fishing-faq",
-   "_note": "Audit 2026-12-01 agent 02 (GEO): GEO-008 direct answer: booking lead time, deposit methods, cash balance (validated booking facts).",
+   "_note": "Audit 2026-12-01 agent 02 (GEO): GEO-008 direct answer: booking lead time, deposit methods, cash balance (validated booking facts). Pricing rule 2026-12-01 (owner): +6% card fee wording replaced (card price incl. 7.5% provision on the deposit).",
    "find": "<h4>What is included in a private fishing charter?</h4>",
-   "replace": "<h4>How far ahead should we book, and how do we pay?</h4><p>Book online at least 24 hours before your trip; availability is shown in real time.</p><p>The deposit is paid online: card through Stripe (+6% processing fee), Apple Pay or Google Pay through Stripe, or Wise bank transfer without fee.</p><p>The balance is paid in cash on the day, at the marina. There is no ATM at the marina, so please bring cash.</p><h4>What is included in a private fishing charter?</h4>"
+   "replace": "<h4>How far ahead should we book, and how do we pay?</h4><p>Book online at least 24 hours before your trip; availability is shown in real time.</p><p>The deposit is paid online: card, Apple Pay or Google Pay through Stripe (card price), or Wise bank transfer (lower price, no card processing).</p><p>The balance is paid in cash on the day, at the marina. There is no ATM at the marina, so please bring cash.</p><h4>What is included in a private fishing charter?</h4>"
   },
   {
    "page": "cabo-fishing-faq",
@@ -2021,6 +2021,186 @@
    "find": "Yes. The page lists couples, families and small groups",
    "replace": "Yes. It suits couples, families and small groups",
    "note": "2026-12-01 LA POLICE reserves R1/R2/R4 (coordinator): factual accuracy"
+  },
+  {
+   "page": "fishing-boats/23ft-panga",
+   "find": "Book via Stripe (6% processing fee)",
+   "replace": "Book via Stripe — card price, Apple Pay &amp; Google Pay accepted",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/23ft-panga",
+   "find": "Book via Paypal (6% processing fee)",
+   "replace": "Book via PayPal (currently unavailable)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/23ft-panga",
+   "find": "Book via Wise (No Processing Fee)",
+   "replace": "Book via Wise (lower price, no card processing)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/26ft-super-panga",
+   "find": "Book via Stripe (6% processing fee)",
+   "replace": "Book via Stripe — card price, Apple Pay &amp; Google Pay accepted",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/26ft-super-panga",
+   "find": "Book via Paypal (6% processing fee)",
+   "replace": "Book via PayPal (currently unavailable)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/26ft-super-panga",
+   "find": "Book via Wise (No Processing Fee)",
+   "replace": "Book via Wise (lower price, no card processing)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/27ft-premium-center-console",
+   "find": "Book via Stripe (6% processing fee)",
+   "replace": "Book via Stripe — card price, Apple Pay &amp; Google Pay accepted",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/27ft-premium-center-console",
+   "find": "Book via Paypal (6% processing fee)",
+   "replace": "Book via PayPal (currently unavailable)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/27ft-premium-center-console",
+   "find": "Book via Wise (No Processing Fee)",
+   "replace": "Book via Wise (lower price, no card processing)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/29-ft-catamaran-center-console",
+   "find": "Book via Stripe (6% processing fee)",
+   "replace": "Book via Stripe — card price, Apple Pay &amp; Google Pay accepted",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/29-ft-catamaran-center-console",
+   "find": "Book via Paypal (6% processing fee)",
+   "replace": "Book via PayPal (currently unavailable)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/29-ft-catamaran-center-console",
+   "find": "Book via Wise (No processing fee)",
+   "replace": "Book via Wise (lower price, no card processing)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/30ft-cuddy-cabin",
+   "find": "Book via Stripe (6% processing fee)",
+   "replace": "Book via Stripe — card price, Apple Pay &amp; Google Pay accepted",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/30ft-cuddy-cabin",
+   "find": "Book via Paypal (6% processing fee)",
+   "replace": "Book via PayPal (currently unavailable)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/30ft-cuddy-cabin",
+   "find": "Book via Wise (No processing fee)",
+   "replace": "Book via Wise (lower price, no card processing)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/31ft-premium-center-console",
+   "find": "Book via Stripe (6% processing fee)",
+   "replace": "Book via Stripe — card price, Apple Pay &amp; Google Pay accepted",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/31ft-premium-center-console",
+   "find": "Book via Paypal (6% processing fee)",
+   "replace": "Book via PayPal (currently unavailable)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/31ft-premium-center-console",
+   "find": "Book via Wise (No processing fee)",
+   "replace": "Book via Wise (lower price, no card processing)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/35ft-premium-cuddy-cabin",
+   "find": "Book via Stripe (6% processing fee)",
+   "replace": "Book via Stripe — card price, Apple Pay &amp; Google Pay accepted",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/35ft-premium-cuddy-cabin",
+   "find": "Book via Paypal (6% processing fee)",
+   "replace": "Book via PayPal (currently unavailable)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/35ft-premium-cuddy-cabin",
+   "find": "Book via Wise (No processing fee)",
+   "replace": "Book via Wise (lower price, no card processing)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/37ft-ultimate-fishing-machine",
+   "find": "Book via Stripe (6% processing fee)",
+   "replace": "Book via Stripe — card price, Apple Pay &amp; Google Pay accepted",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/37ft-ultimate-fishing-machine",
+   "find": "Book via Paypal (6% processing fee)",
+   "replace": "Book via PayPal (currently unavailable)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/37ft-ultimate-fishing-machine",
+   "find": "Book via Wise (No processing fee)",
+   "replace": "Book via Wise (lower price, no card processing)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/38ft-flybridge",
+   "find": "Book via Stripe (6% processing fee)",
+   "replace": "Book via Stripe — card price, Apple Pay &amp; Google Pay accepted",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/38ft-flybridge",
+   "find": "Book via Paypal (6% processing fee)",
+   "replace": "Book via PayPal (currently unavailable)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/38ft-flybridge",
+   "find": "Book via Wise (No processing fee)",
+   "replace": "Book via Wise (lower price, no card processing)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/44ft-premium-flybridge",
+   "find": "Book via Stripe (6% processing fee)",
+   "replace": "Book via Stripe — card price, Apple Pay &amp; Google Pay accepted",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/44ft-premium-flybridge",
+   "find": "Book via Paypal (6% processing fee)",
+   "replace": "Book via PayPal (currently unavailable)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
+  },
+  {
+   "page": "fishing-boats/44ft-premium-flybridge",
+   "find": "Book via Wise (No processing fee)",
+   "replace": "Book via Wise (lower price, no card processing)",
+   "by": "pricing rule 2026-12-01 (owner): card price incl. 7.5% payment provision on the deposit replaces the +6% card fee"
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"

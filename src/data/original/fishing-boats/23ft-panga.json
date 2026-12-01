@@ -81,7 +81,7 @@
     },
     {
      "kind": "text",
-     "html": "<p><strong>Book via Stripe (6% processing fee)</strong></p>",
+     "html": "<p><strong>Book via Stripe — card price, Apple Pay &amp; Google Pay accepted</strong></p>",
      "ga": [
       18,
       8,
@@ -117,7 +117,7 @@
     },
     {
      "kind": "text",
-     "html": "<p><strong>Book via Paypal (6% processing fee)</strong></p>",
+     "html": "<p><strong>Book via PayPal (currently unavailable)</strong></p>",
      "ga": [
       21,
       8,
@@ -140,7 +140,7 @@
     },
     {
      "kind": "text",
-     "html": "<p><strong>Book via Wise (No Processing Fee)</strong></p>",
+     "html": "<p><strong>Book via Wise (lower price, no card processing)</strong></p>",
      "ga": [
       24,
       8,

@@ -17,11 +17,11 @@ Boat: Boat #3 (27 ft)
 Fishing date: Friday, December 11, 2026
 People aboard: 3
 Special requests / notes: Two kids aboard
-Total charter price: $800 USD
+Total charter price: $800 USD base — card price paid by the customer $815 USD
 Required deposit: $200.00 USD
 Deposit verified: $200.00 USD
-Card processing fee: $12.00 USD
-Total charged to the customer: $212.00 USD
+Payment provision 7.5% included: $15.00 USD (covers card processing; your net deposit $200.00 USD)
+Total charged to the customer: $215.00 USD
 Remaining balance (cash on the fishing day): $600 USD
 Payment method: Card via Stripe
 Payment status: VERIFIED

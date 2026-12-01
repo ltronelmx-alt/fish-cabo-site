@@ -86,10 +86,11 @@ for (const l of langs) {
 }
 
 // 6b PayPal policy (owner 2026-11-27): PayPal payments are currently unavailable — the chat says so in every language and
-// points to the options of the official form (card via Stripe +6 %, Wise no fee). No PayPal link, WhatsApp handoff kept.
+// points to the options of the official form (card via Stripe with Apple Pay/Google Pay, Wise without card processing at the lower price — owner 2026-12-01, no +6 %). No PayPal link, WhatsApp handoff kept.
 {
   const src = (await import('node:fs')).readFileSync('public/js/efc-chat.js', 'utf8');
   rec('PayPal', 'source never promises PayPal as a payment option (no "PayPal (+6"/"PayPal — 6")', !/PayPal \(\+6|PayPal — 6|o PayPal|ou PayPal|or PayPal/.test(src));
+  rec('Pricing', 'source has no "+6 %" / "6 % fee" wording left (owner 2026-12-01: card price includes the provision)', !/\+ ?6 ?%|6 ?% (de )?(frais|fee|comisi)/i.test(src));
   rec('PayPal', 'source contains no PayPal URL', !/paypal\.(com|me)/i.test(src));
   const QP = {
     en: ['Can I pay with PayPal?', 'Do you take paypal for the deposit', 'How do I pay the deposit?', 'Do you accept Stripe?', 'Can I pay with Wise?'],
@@ -97,7 +98,7 @@ for (const l of langs) {
     es: ['¿Puedo pagar con PayPal?', 'aceptan paypal?', '¿Cómo pago el depósito?', '¿Aceptan Stripe?', '¿Puedo pagar con Wise?'],
   };
   const OFF = { en: /PayPal payments are currently unavailable/, fr: /Le paiement PayPal est actuellement indisponible/, es: /El pago con PayPal no está disponible actualmente/ };
-  const OPTS = { en: /card via Stripe \(\+6% processing fee\)[^.]*Wise \(no fee\)/, fr: /carte via Stripe \(\+6 % de frais\)[^.]*Wise \(sans frais\)/, es: /tarjeta vía Stripe \(\+6 % de comisión\)[^.]*Wise \(sin comisión\)/ };
+  const OPTS = { en: /card via Stripe \(Apple Pay, Google Pay\)[^.]*Wise \(no card processing, lower price\)/, fr: /carte via Stripe \(Apple Pay, Google Pay\)[^.]*Wise \(sans frais de carte, prix plus bas\)/, es: /tarjeta vía Stripe \(Apple Pay, Google Pay\)[^.]*Wise \(sin procesamiento de tarjeta, precio más bajo\)/ };
   for (const l of langs) {
     const p = await page('en-US'); await open(p); await p.click('#btn-' + l);
     for (const q of QP[l]) {
@@ -107,7 +108,7 @@ for (const l of langs) {
       const ok = OFF[l].test(txt) && OPTS[l].test(txt) && !links.some((h) => /paypal\./i.test(h)) && !MIX[l].test(txt)
         && (!direct || links.some((h) => /\/book-now/.test(h)));
       const wa = direct ? null : await waText(p);
-      rec('PayPal', `${l.toUpperCase()} "${q}" → PayPal currently unavailable + Stripe (+6 %) / Wise options${direct ? ' + official form link' : ' + WhatsApp wa.me/526241223506'}`, ok && (direct || (wa.host === 'wa.me' && wa.path === '/526241223506')), txt.replace(/\s+/g, ' ').slice(0, 180));
+      rec('PayPal', `${l.toUpperCase()} "${q}" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options${direct ? ' + official form link' : ' + WhatsApp wa.me/526241223506'}`, ok && (direct || (wa.host === 'wa.me' && wa.path === '/526241223506')), txt.replace(/\s+/g, ' ').slice(0, 180));
     }
     await p.context().close();
   }

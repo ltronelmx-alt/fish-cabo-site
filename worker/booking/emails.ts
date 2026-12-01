@@ -18,6 +18,11 @@ type Env = { RESEND_API_KEY?: string; CONTACT_TO?: string; CONTACT_FROM?: string
 // Local tests only: a mock Resend on 127.0.0.1, never honoured by a production Worker.
 const resendBase = (env: Env) => (env.SITE_ENV !== 'production' && /^http:\/\/127\.0\.0\.1:\d+$/.test(env.RESEND_API_BASE || '') ? env.RESEND_API_BASE! : 'https://api.resend.com');
 
+// Card payment provision (owner, 2026-12-01): for a card (Stripe) booking fee_cents is the provision (whole dollars) on the
+// deposit, INCLUDED in the card price — never a fee added at checkout. total_usd stays the base (Wise) price, balance unchanged.
+const isCard = (r: Res) => r.payment_method === 'stripe';
+const cardPrice = (r: Res) => r.total_usd + Math.round(r.fee_cents) / 100; // card price = total + provision
+const provPct = (r: Res) => (Math.ceil(Math.round(r.deposit_usd * 7.5 * 100) / 10000) * 100 === r.fee_cents ? '7.5% ' : ''); // label only
 const B = (r: Res) => `Boat #${r.boat_number} (${r.boat_size_ft} ft)`;
 const PAY = (r: Res) => (r.payment_method === 'stripe' ? 'Card via Stripe' : r.payment_method === 'wise' ? 'Wise' : r.payment_method === 'paypal' ? 'PayPal' : 'Received directly (verified by the owner)');
 export const ADMIN_URL = 'https://fish-cabo.com/booking-admin';
@@ -48,8 +53,9 @@ function tripRows(r: Res): [string, string][] {
     ['Boat', B(r)],
     ['Fishing date', longDate(r.date)],
     ['Trip duration', `${r.hours} HOURS`],
-    ['Total charter price', usd(r.total_usd)],
-    ['Deposit', usd(r.deposit_usd) + (r.fee_cents ? ` + ${usdCents(r.fee_cents)} card processing fee` : '')],
+    ['Total charter price', isCard(r) ? `${usd(cardPrice(r))} (card price)` : usd(r.total_usd)],
+    isCard(r) ? ['Deposit paid online by card', usdCents(r.charge_cents)]
+      : ['Deposit', usd(r.deposit_usd) + (r.fee_cents ? ` + ${usdCents(r.fee_cents)} PayPal processing fee` : '')],
     ['Remaining balance', usd(r.balance_usd)],
     ['Payment method', PAY(r)],
   ];
@@ -68,7 +74,7 @@ const DUR = (h: number) => `${h} HOURS`; // owner rule: trip duration always spe
  * email address come first: the owner sends the official confirmation personally (owner decision 2026-11-08). */
 export function ownerConfirmed(r: Res, adminUrl = ADMIN_URL) {
   const email = r.email || '(no email given)';
-  const card = r.payment_method === 'stripe' || r.payment_method === 'paypal'; // deposit + processing fee (fee on the deposit only)
+  const card = r.payment_method === 'stripe' || r.payment_method === 'paypal'; // stripe: deposit + provision (included in the card price); paypal (inactive): deposit + fee
   const received = r.payment_amount_cents ?? null; // what the payment record actually shows (Stripe amount_total or the amount the owner verified)
   const rows: [string, string][] = [
     ['TRIP DURATION', `${DUR(r.hours)} (${r.hours === 6 ? '3/4 day' : 'full day'})`],
@@ -81,10 +87,12 @@ export function ownerConfirmed(r: Res, adminUrl = ADMIN_URL) {
     ['Fishing date', longDate(r.date)],
     ['People aboard', String(r.people)],
     ['Special requests / notes', r.message || '(none)'],
-    ['Total charter price', usd(r.total_usd)],
+    ['Total charter price', isCard(r) ? `${usd(r.total_usd)} base — card price paid by the customer ${usd(cardPrice(r))}` : usd(r.total_usd)],
     ['Required deposit', usdCents(r.deposit_usd * 100)],
     ['Deposit verified', card ? usdCents(r.deposit_usd * 100) : received != null ? usdCents(received) : '(amount not recorded)'],
-    [r.payment_method === 'paypal' ? 'PayPal processing fee' : 'Card processing fee', card ? usdCents(r.fee_cents) : 'none'],
+    r.payment_method === 'paypal' ? ['PayPal processing fee', usdCents(r.fee_cents)]
+      : isCard(r) ? [`Payment provision ${provPct(r)}included`, `${usdCents(r.fee_cents)} (covers card processing; your net deposit ${usdCents(r.deposit_usd * 100)})`]
+      : ['Payment provision', 'none (no card processing)'],
     ['Total charged to the customer', card ? (received != null ? usdCents(received) : usdCents(r.charge_cents)) : received != null ? usdCents(received) : '(amount not recorded)'],
     ['Remaining balance (cash on the fishing day)', usd(r.balance_usd)],
     ['Payment method', PAY(r)],
@@ -152,7 +160,7 @@ export function ownerWiseExpired(r: Res, adminUrl = ADMIN_URL) {
  * No meeting time, no marina directions, not the official confirmation (Loïc sends that one personally). */
 export function customerDepositReceipt(r: Res) {
   const received = r.payment_method === 'stripe'
-    ? `${usdCents(r.deposit_usd * 100)} (card payment of ${usdCents(r.charge_cents)} including the ${usdCents(r.fee_cents)} processing fee)`
+    ? `${usdCents(r.charge_cents)} (paid online by card)`
     : r.payment_method === 'paypal'
       ? `${usdCents(r.deposit_usd * 100)} (PayPal payment of ${usdCents(r.charge_cents)} including the ${usdCents(r.fee_cents)} PayPal processing fee)`
       : usdCents(r.deposit_usd * 100);
@@ -161,7 +169,7 @@ export function customerDepositReceipt(r: Res) {
     ['Boat', `Boat #${r.boat_number}`],
     ['Trip date', longDate(r.date)],
     ['Trip duration', `${r.hours} hours`],
-    ['Total charter price', usd(r.total_usd)],
+    ['Total charter price', isCard(r) ? `${usd(cardPrice(r))} (card price)` : usd(r.total_usd)],
     ['Deposit received', received],
     ['Remaining balance', usd(r.balance_usd)],
   ];
@@ -223,7 +231,7 @@ export function customerWisePending(r: Res) {
 export function customerPaymentRequest(r: Res, payUrl: string) {
   const intro = `Good news ${r.first_name}: we can take you out on ${B(r)} on ${longDate(r.date)} (${r.hours} hours). Pay your deposit to confirm the booking — the date is held for you until ${localDateTime(r.hold_expires_at!)}.`;
   const pay = r.payment_method === 'stripe'
-    ? `Pay ${usdCents(r.charge_cents)} by card (deposit ${usd(r.deposit_usd)} + 6% card fee): ${payUrl}`
+    ? `Pay your ${usdCents(r.charge_cents)} deposit by card (Apple Pay & Google Pay accepted): ${payUrl}`
     : `Pay ${usd(r.deposit_usd)} with Wise: ${WISE_PAY_URL} — write ${r.ref} in the payment note.`;
   const btn = r.payment_method === 'stripe' ? payUrl : WISE_PAY_URL;
   return { subject: `${test(r)}Your date is available — pay your deposit (${r.ref})`, text: `${intro}\n\n${pay}\nYou receive a deposit receipt by email once the deposit is received.\n\n${lines(tripRows(r))}`, html: wrap('Your date is available', `<p>${esc(intro)}</p><p><a href="${btn}" style="display:inline-block;background:#111;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:700">Pay the deposit</a></p><p>${esc(pay)}</p><p>You receive a deposit receipt by email once the deposit is received.</p>${table(tripRows(r))}`) };

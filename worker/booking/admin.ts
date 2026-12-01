@@ -16,7 +16,7 @@ const COOKIE = 'efc_admin';
 const TTL = 12 * 3600;
 const STATUSES = ['DRAFT', 'HELD', 'AWAITING_PAYMENT', 'AWAITING_PAYMENT_VERIFICATION', 'CONFIRMED', 'CANCELED', 'EXPIRED', 'PAYMENT_EXCEPTION', 'REFUND_PENDING', 'REFUNDED'];
 const SETTING_RANGES: Record<string, [number, number]> = {
-  min_lead_hours: [0, 240], departure_hour_local: [0, 23], departure_minute_local: [0, 59], booking_window_days: [7, 730], stripe_fee_pct: [0, 20],
+  min_lead_hours: [0, 240], departure_hour_local: [0, 23], departure_minute_local: [0, 59], booking_window_days: [7, 730], card_provision_pct: [0, 20],
   stripe_hold_minutes: [31, 120], wise_hold_hours: [1, 168], override_hold_hours: [1, 336],
 };
 
@@ -379,7 +379,7 @@ async function secondTrip(request: Request, env: BEnv, d: D1Database, b: Record<
   const max = await d.prepare(`SELECT COALESCE(MAX(slot), 0) m FROM reservations WHERE boat_id = ? AND date = ? AND holds_slot = 1`).bind(boat.id, date).first<{ m: number }>();
   const slot = (max?.m ?? 0) + 1;
   const id = newId(), ref = newRef(), token = newToken(), now = nowIso();
-  const fee = b.payment === 'stripe' ? chargeCents(boat.deposit_usd, s.stripe_fee_pct) - boat.deposit_usd * 100 : 0;
+  const fee = b.payment === 'stripe' ? chargeCents(boat.deposit_usd, s.card_provision_pct) - boat.deposit_usd * 100 : 0;
   const u = new URL(request.url);
   const isTest = isStagingEnv(env, u) || (env.STRIPE_SECRET_KEY || '').includes('_test_') ? 1 : 0;
   try {
@@ -404,7 +404,7 @@ async function secondTrip(request: Request, env: BEnv, d: D1Database, b: Record<
 /** Telephone booking by the owner (about one minute): boat, duration, date, customer, how the deposit is paid.
  * Same rules as the website: valid boat/duration only (Boat #1 = 6 h), approved price, one trip per boat per day
  * (a booked day needs the explicit SECOND TRIP override instead). Payment options:
- *  - stripe: the customer gets a card payment link (deposit + fee); CONFIRMED only after the verified webhook;
+ *  - stripe: the customer gets a card payment link (deposit + 7.5 % payment provision, card price); CONFIRMED only after the verified webhook;
  *  - wise: date held, the owner confirms after checking Wise (like online Wise bookings);
  *  - received: the owner already has the deposit (cash, Wise, …) and types VERIFIED → CONFIRMED + emails now. */
 async function phoneBooking(request: Request, env: BEnv, d: D1Database, b: Record<string, any>) {
@@ -436,7 +436,7 @@ async function phoneBooking(request: Request, env: BEnv, d: D1Database, b: Recor
   if (state === 'booked' || state === 'pending') return fail(`${BOOKED_MSG} Use “Record second trip” if you have personally checked that a second trip is possible.`, 409);
   if (state === 'closed') return fail('Date beyond the booking window.', 409);
   const method = b.payment === 'received' ? 'other' : b.payment;
-  const fee = method === 'stripe' ? chargeCents(boat.deposit_usd, s.stripe_fee_pct) - boat.deposit_usd * 100 : 0;
+  const fee = method === 'stripe' ? chargeCents(boat.deposit_usd, s.card_provision_pct) - boat.deposit_usd * 100 : 0;
   const id = newId(), ref = newRef(), token = newToken(), now = nowIso();
   const status = method === 'other' ? 'CONFIRMED' : method === 'stripe' ? 'AWAITING_PAYMENT' : 'AWAITING_PAYMENT_VERIFICATION';
   const holdH = method === 'wise' ? s.wise_hold_hours : s.override_hold_hours;
@@ -502,7 +502,7 @@ async function readiness(env: BEnv, d: D1Database, u: URL) {
   return {
     host: u.hostname, SITE_ENV: e.SITE_ENV || '(not set)', productionRules: isProductionEnv(e, u), publicBookingOpen: bookingOpen(e), cardPaymentsAllowedByConfig: cardEnabled(e), cardPaymentsActive: cardPaymentsOn(e),
     database: { tablesAndIndexesOk: need.every((n) => tables.includes(n)), missing: need.filter((n) => !tables.includes(n)), manualBlocks: blocks.map((b) => `Boat #${Number(b.boat_id.slice(5))} ${b.date}`), ...counts },
-    prices: prices.map((p) => `#${p.n} ${p.h}h $${p.price} (deposit $${p.deposit})`), settings: { stripe_fee_pct: s.stripe_fee_pct, wise_hold_hours: s.wise_hold_hours, min_lead_hours: s.min_lead_hours },
+    prices: prices.map((p) => `#${p.n} ${p.h}h $${p.price} (deposit $${p.deposit})`), settings: { card_provision_pct: s.card_provision_pct, wise_hold_hours: s.wise_hold_hours, min_lead_hours: s.min_lead_hours },
     ADMIN_PASSWORD: e.ADMIN_PASSWORD ? 'set' : 'missing', TURNSTILE_SECRET: e.TURNSTILE_SECRET ? 'set' : 'missing',
     CONTACT_TO: e.CONTACT_TO || 'missing', CONTACT_FROM: !from ? 'missing' : { name: from.replace(/<[^>]*>\s*$/, '').trim(), address: fromAddr || 'invalid format' },
     RESEND_API_KEY: resend, adminLinkInOwnerEmails: adminUrl(e), stripe,

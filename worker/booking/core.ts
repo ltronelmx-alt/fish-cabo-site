@@ -6,12 +6,12 @@
 //   no deposit, no automatic second trip. Only the owner can record a second trip (admin override, see admin.ts).
 // - Prices (2026-11-08): server-side only (pricing.ts → D1). The public API returns ONE quote at a time (SHOW MY PRICE),
 //   never the grid. Boat #1 = 6 hours only (19 valid combinations).
-// - Stripe = deposit + 6 %; Wise = deposit, 24 h hold, manual verification; bookings ≥ 24 h before departure.
+// - Card (Stripe, 2026-12-01) = card price incl. a 7.5 % payment provision on the deposit (pricing.ts); Wise = deposit, 24 h hold, manual verification; bookings ≥ 24 h before departure.
 // - Owner email ONLY once the deposit is verified and the booking CONFIRMED (deduplicated).
 // Concurrency: the unique index (boat_id, date, slot) WHERE holds_slot = 1 guarantees one holder per slot.
 import { ensureSchema, getSettings } from './schema';
 import { json, nowIso, newId, newRef, newToken, hmacHex, safeEqual, rateLimit, localToday, localTs, isDate, addDays } from './util';
-import { cardChargeCents } from './pricing';
+import { cardChargeCents, cardProvisionUsd } from './pricing';
 import { ensurePaypalSchema } from './schema';
 import { paypalMode, paypalPaymentsOn, paypalChargeCents, createPaypalOrder, cancelPaypal, wirePaypal, type PayPalEnv } from './paypal';
 import * as M from './emails';
@@ -120,7 +120,7 @@ export async function apiBoats(env: BEnv) {
     ok: true,
     cardPayments: cardPaymentsOn(env), // false → the page shows 'Card payments temporarily unavailable' (Wise only)
     paypalPayments: paypalPaymentsOn(env), // false → PayPal stays a listed option; choosing it explains checkout is not yet available
-    stripeFeePct: s.stripe_fee_pct, minLeadHours: s.min_lead_hours, wiseHoldHours: s.wise_hold_hours, today: localToday(), lastMonth: addDays(localToday(), s.booking_window_days).slice(0, 7), timezone: 'America/Mazatlan',
+    cardProvisionPct: s.card_provision_pct, minLeadHours: s.min_lead_hours, wiseHoldHours: s.wise_hold_hours, today: localToday(), lastMonth: addDays(localToday(), s.booking_window_days).slice(0, 7), timezone: 'America/Mazatlan',
     boats: (await boats(d)).map((b) => ({ id: b.id, number: b.number, sizeFt: b.size_ft, capacity: b.capacity, durations: durationsOf(b), bookable: !!b.active && durationsOf(b).length > 0 })),
   });
 }
@@ -148,7 +148,8 @@ export async function apiQuote(request: Request, env: BEnv) {
   const state = (await dayStates(d, boat.id, date, date))[date];
   if (state !== 'available') return json({ ok: false, code: 'UNAVAILABLE', error: UNAVAILABLE_MSG }, 409);
   const s = await getSettings(d);
-  return json({ ok: true, boat: boat.id, number: boat.number, hours, date, total, cardFeePct: s.stripe_fee_pct });
+  // total = Wise / base price; cardTotal = card price (7.5 % payment provision on the deposit included, owner 2026-12-01)
+  return json({ ok: true, boat: boat.id, number: boat.number, hours, date, total, cardTotal: total + cardProvisionUsd(boat.deposit_usd, s.card_provision_pct), cardProvisionPct: s.card_provision_pct });
 }
 
 /** Deposit + amounts for the final payment summary (asked only after the customer accepted the quote). */
@@ -164,9 +165,10 @@ export async function apiSummary(request: Request, env: BEnv) {
   const total = boat ? priceOf(boat, Number(body.hours)) : null;
   if (!boat || total == null) return json({ ok: false, error: 'Please choose a boat and a trip duration.' }, 400);
   const s = await getSettings(d);
-  const card = cardChargeCents(boat.deposit_usd, s.stripe_fee_pct);
-  const pp = paypalChargeCents(boat.deposit_usd, s.paypal_fee_pct); // PayPal fee on the DEPOSIT only — the balance is unchanged
-  return json({ ok: true, total, deposit: boat.deposit_usd, balance: total - boat.deposit_usd, cardFeePct: s.stripe_fee_pct, cardFeeCents: card - boat.deposit_usd * 100, cardChargeCents: card, wiseChargeCents: boat.deposit_usd * 100,
+  const prov = cardProvisionUsd(boat.deposit_usd, s.card_provision_pct); // card payment provision, on the DEPOSIT only, included in the card price
+  const card = cardChargeCents(boat.deposit_usd, s.card_provision_pct);
+  const pp = paypalChargeCents(boat.deposit_usd, s.paypal_fee_pct); // PayPal (inactive): logic unchanged — fee on the DEPOSIT only, balance unchanged
+  return json({ ok: true, total, deposit: boat.deposit_usd, balance: total - boat.deposit_usd, cardProvisionPct: s.card_provision_pct, cardProvisionCents: prov * 100, cardTotal: total + prov, cardDeposit: boat.deposit_usd + prov, cardChargeCents: card, wiseChargeCents: boat.deposit_usd * 100,
     paypalFeePct: s.paypal_fee_pct, paypalFeeCents: pp - boat.deposit_usd * 100, paypalChargeCents: pp, paypalPayments: paypalPaymentsOn(env) });
 }
 
@@ -340,7 +342,7 @@ export async function apiReserve(request: Request, env: BEnv) {
   if (state !== 'available') return json({ ok: false, code: 'UNAVAILABLE', field: 'date', error: UNAVAILABLE_MSG }, 409);
 
   const id = newId(), ref = newRef(), token = newToken(), now = nowIso();
-  const fee = f.payment === 'stripe' ? chargeCents(boat.deposit_usd, s.stripe_fee_pct) - boat.deposit_usd * 100
+  const fee = f.payment === 'stripe' ? chargeCents(boat.deposit_usd, s.card_provision_pct) - boat.deposit_usd * 100 // card payment provision (fee_cents)
     : f.payment === 'paypal' ? paypalChargeCents(boat.deposit_usd, s.paypal_fee_pct) - boat.deposit_usd * 100 : 0;
   const holdMs = f.payment === 'stripe' ? s.stripe_hold_minutes * 60e3 : f.payment === 'paypal' ? s.paypal_hold_minutes * 60e3 : s.wise_hold_hours * 3600e3;
   const isTest = isStagingEnv(env, u) || (f.payment === 'paypal' ? paypalMode(env) === 'sandbox' : stripeMode(env) === 'test') ? 1 : 0;
@@ -403,7 +405,7 @@ async function stripe(env: BEnv, origin: string, path: string, params: Record<st
   return { ok: !!r?.ok, status: r?.status ?? 0, body: body as Record<string, any> };
 }
 
-/** Creates a Stripe Checkout session for the deposit (+6 %) and links it to the reservation (status AWAITING_PAYMENT). */
+/** Creates a Stripe Checkout session for the card deposit (deposit + payment provision = r.charge_cents) and links it to the reservation (status AWAITING_PAYMENT). */
 export async function createCheckout(env: BEnv, d: D1Database, r: Res, origin: string): Promise<{ ok: boolean; url?: string; status?: number }> {
   const s = await getSettings(d);
   const expires = Math.floor(Date.now() / 1000) + Math.max(30, s.stripe_hold_minutes - 4) * 60; // Stripe minimum: 30 min
@@ -415,7 +417,7 @@ export async function createCheckout(env: BEnv, d: D1Database, r: Res, origin: s
     'line_items[0][price_data][currency]': 'usd',
     'line_items[0][price_data][unit_amount]': String(r.charge_cents),
     'line_items[0][price_data][product_data][name]': `Deposit — ${boatLabel(r)}, ${r.date}, ${r.hours}-hour trip — ${r.ref}`,
-    'line_items[0][price_data][product_data][description]': `Deposit $${r.deposit_usd} + ${Math.round((r.fee_cents / (r.deposit_usd * 100)) * 100)}% card processing fee`,
+    'line_items[0][price_data][product_data][description]': `Deposit for your private charter (card price) — balance $${r.balance_usd} in cash on the fishing day`,
     customer_email: r.email,
     client_reference_id: r.ref,
     'metadata[ref]': r.ref,
@@ -608,6 +610,7 @@ export async function apiStatus(request: Request, env: BEnv) {
   return json({
     ok: true, ref: r.ref, status: r.status, boat: boatLabel(r), date: r.date, hours: r.hours, people: r.people, firstName: r.first_name,
     total: r.total_usd, deposit: r.deposit_usd, balance: r.balance_usd, chargeCents: r.charge_cents, feeCents: r.fee_cents, payment: r.payment_method,
+    price: r.payment_method === 'stripe' ? r.total_usd + r.fee_cents / 100 : r.total_usd, // the customer's price: card price (provision included) or Wise price
     instructionsEmailed: r.payment_method === 'wise' ? !!(await d.prepare(`SELECT 1 FROM email_log WHERE reservation_id = ? AND kind IN ('customer_wise_pending','customer_wise_pending_resend') AND status = 'sent'`).bind(r.id).first()) : null,
     holdExpiresAt: r.hold_expires_at, wiseUrl: r.payment_method === 'wise' ? M.WISE_PAY_URL : null, test: !!r.is_test,
     canPay: r.payment_method === 'stripe' && r.status === 'AWAITING_PAYMENT' && !!r.hold_expires_at && Date.parse(r.hold_expires_at) > Date.now(),
