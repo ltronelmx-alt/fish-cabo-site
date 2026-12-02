@@ -1,0 +1,107 @@
+---
+// FISHING LICENSE, CATCH LIMITS & KEEPING YOUR FISH (new guide page, GEO 2026-12-02, docs/daliken-2026-12-02/geo.md).
+// Original text built ONLY from facts already published on this site (/cabo-fishing-faq "Fishing Licenses, Regulations and Fish Handling",
+// About, Terms): license and live bait not included and paid in cash at the marina (amounts NOT published), general Mexican limits
+// as already stated in the FAQ, roosterfish catch-and-release, taking fish home. No license price, no age threshold, no penalty figure,
+// no legal citation we cannot verify. No captain/boat/founder names.
+import Base from '../layouts/Base.astro';
+import OriginalPage from '../components/OriginalPage.astro';
+import type { Page } from '../lib/original';
+import { SITE } from '../data/site';
+import { graph, webPageLd, breadcrumbLd, faqPageLd } from '../lib/geo-ld';
+import { media } from '../lib/media';
+
+const path = '/fishing-license-catch-limits-cabo';
+const title = 'Cabo Fishing License, Catch Limits & Your Catch';
+const description =
+  'Do you need a Mexican fishing license in Cabo? How it works on our charters, daily catch limits, roosterfish catch and release, and taking your fish home.';
+const HERO = '1762995467181-6RB84HBN9SLF2LSXWXP1/fishing+gordo+bank+on+panga+for+mahi+mahi.webp';
+const og = `${SITE.url}${media(HERO)!.at(1500)}`;
+const updated = '2026-12-02';
+
+const body = `<h2>Fishing Licenses, Catch Limits and Your Catch in Los Cabos</h2>
+<p><strong>In short: a valid Mexican sportfishing license is generally required for anglers fishing from a boat in Los Cabos. On Exotic Fish Cabo charters the license is not included in the charter price: it is paid in cash at the marina on the day. Mexican rules set daily catch limits (for example, one billfish per angler per day), and we release every roosterfish.</strong></p>
+<p>This page gathers, in one place, what you need to know before you fish: licenses, catch limits, which fish you can keep and how to take them home. All our private charters depart from Puerto Los Cabos Marina in San José del Cabo, normally at 6:30 AM.</p>
+<h3>Key Facts</h3>
+<ul>
+<li><p><strong>License:</strong> a Mexican sportfishing license is generally required for anglers fishing from a boat.</p></li>
+<li><p><strong>On our charters:</strong> fishing licenses are not included; they are paid in cash at the marina.</p></li>
+<li><p><strong>Live bait:</strong> not included; paid in cash at the marina.</p></li>
+<li><p><strong>Cash:</strong> there is no ATM at the marina, so bring cash for the balance of your charter, licenses and live bait.</p></li>
+<li><p><strong>Billfish (marlin, sailfish, swordfish):</strong> a maximum of one per angler per day.</p></li>
+<li><p><strong>Dorado (mahi-mahi):</strong> a maximum of two per angler per day.</p></li>
+<li><p><strong>Other species:</strong> limits vary, with a general maximum of five fish of the same species.</p></li>
+<li><p><strong>Roosterfish:</strong> always catch-and-release on Exotic Fish Cabo charters.</p></li>
+</ul>
+<h3>Fishing Licenses</h3>
+<h4>Do I need a fishing license to fish in Cabo?</h4>
+<p>Yes, in general. A valid Mexican sportfishing license is generally required for anglers fishing from a boat in the waters of Los Cabos. Requirements for children and for passengers who do not fish should be confirmed before departure.</p>
+<h4>Is the fishing license included in my charter?</h4>
+<p>No. Fishing licenses are not included in the charter price. They are paid in cash at the marina on the day of your trip, together with live bait. Bottled water and soft drinks are included; the captain and crew, rods, reels and basic tackle are included too.</p>
+<h4>How much does a fishing license cost?</h4>
+<p>We do not publish license amounts on this website. The amount is paid in cash at the marina. If you want to confirm the current amount before your trip, <a href="/contact">contact us</a> or ask our chat assistant.</p>
+<h4>Do I need to bring cash?</h4>
+<p>Yes. The balance of your charter, fishing licenses and live bait are paid in cash at the marina, and there is no ATM at the marina. Bring enough cash with you before you arrive at 6:30 AM.</p>
+<h3>Catch Limits and Catch and Release</h3>
+<h4>What are the daily catch limits in Mexico?</h4>
+<p>Mexican sportfishing regulations set daily catch limits and specific restrictions for certain species. General saltwater limits are: one billfish (marlin, sailfish or swordfish) per angler per day; two dorado (mahi-mahi) per angler per day; and, for other species, limits that vary, with a general maximum of five fish of the same species. These limits are combined catch quotas, not separate allowances added together. Your crew can explain the rules that apply on the day.</p>
+<h4>Do you release roosterfish?</h4>
+<p>Yes. Exotic Fish Cabo follows a catch-and-release policy for roosterfish, to help protect this iconic inshore sportfish. Read more on our <a href="/roosterfish-fishing-cabo">Roosterfish Fishing</a> page.</p>
+<h4>Can I release other fish too?</h4>
+<p>Yes. You can ask the crew to release any fish you do not want to keep. When natural bait is used for billfish, appropriately sized circle hooks are recommended to support safer catch and release; see our <a href="/cabo-fishing-techniques">Cabo Fishing Techniques</a> guide.</p>
+<h3>Keeping and Taking Home Your Fish</h3>
+<h4>Can I keep the fish I catch?</h4>
+<p>Yes, within the legal limits, except roosterfish, which are always released on our charters. Yellowfin tuna are among the region's most popular food fish; check which species are in season on our <a href="/fishing-calendar">Fishing Calendar</a>.</p>
+<h4>Can my fish be cleaned and filleted?</h4>
+<p>Fish cleaning, filleting and freezing services may be available at the marina for an additional fee. These services are not part of the charter price.</p>
+<h4>Can I take my fish home on a plane?</h4>
+<p>You may take legally retained fish home, subject to the applicable regulations and transportation requirements. If you are flying with fish, check your airline's current rules for frozen seafood, approved coolers, packaging and baggage. International travelers should also check the customs and import rules of their destination country.</p>
+<h3>Before You Book</h3>
+<h4>What else is not included?</h4>
+<p>Besides fishing licenses and live bait, food, other beverages and transportation are not included unless confirmed for your charter. Guests may bring their own food and other beverages. See our <a href="/what-to-bring-fishing-cabo">What to Bring</a> checklist.</p>
+<h4>How do I book?</h4>
+<p>Book online on our <a href="/book-now">Book Now</a> page, with real-time availability. Bookings close at 3:00 PM (Los Cabos local time) the day before your fishing trip. The deposit is paid online and the balance in cash at the marina. Compare the <a href="/fishing-boats">Fishing Boats</a> first, and read the full <a href="/cabo-fishing-faq">Fishing FAQ</a>.</p>
+<p><em>Last updated: <time datetime="${updated}">December 2, 2026</time>.</em></p>`;
+
+const page: Page = {
+  lang: 'en-US',
+  head: [],
+  bodyLd: [],
+  sections: [
+    { theme: 'dark', bg: { path: HERO, alt: 'Dorado (mahi-mahi) caught on a panga near Gordo Banks, San José del Cabo' }, blocks: [{ kind: 'text', html: '<h1>Fishing License and Catch Limits in Cabo</h1>', ga: [] }] },
+    {
+      theme: 'white',
+      bg: null,
+      blocks: [
+        { kind: 'text', html: body, ga: [] },
+        { kind: 'button', href: '/book-now', text: 'Book Now', ga: [] },
+        { kind: 'button', href: '/cabo-fishing-faq', text: 'Read the Fishing FAQ', ga: [] },
+      ],
+    },
+  ],
+};
+if (SITE.bookUrl !== '/book-now') page.sections[1].blocks[1].href = SITE.bookUrl; // booking closed → same fallback as the rest of the site
+
+const ld = graph(
+  webPageLd({ path, name: title, description, image: HERO, extra: { dateModified: updated } }),
+  breadcrumbLd(path, 'Fishing License and Catch Limits in Cabo'),
+  faqPageLd(body, path, { questionsOnly: true }),
+);
+---
+<Base title={title} description={description}>
+  <Fragment slot="head">
+    <link rel="canonical" href={`${SITE.url}${path}`} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={`${SITE.url}${path}`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og} />
+    <script type="application/ld+json" set:html={ld} />
+  </Fragment>
+  <OriginalPage page={page} slug="fishing-license-catch-limits-cabo" />
+</Base>
