@@ -29,7 +29,7 @@ const taUrl = reviews.tripadvisor?.allReviewsUrl;
       <div class="rs-item rs-wide">
         <p class="rs-t">Who you are booking with</p>
         <p>Exotic Fish Cabo has run private fishing charters from San José del Cabo since 2014: 10 private boats from 23 to 44 ft, each with an experienced local captain and crew. Roosterfish are released (catch-and-release).</p>
-        {(gUrl || taUrl) && <p class="rs-s">Read our verified guest reviews on {gUrl && <a href={gUrl} target="_blank" rel="noopener nofollow" data-track="reassure_reviews_google">Google</a>}{gUrl && taUrl && ' and '}{taUrl && <a href={taUrl} target="_blank" rel="noopener nofollow" data-track="reassure_reviews_tripadvisor">Tripadvisor</a>}.</p>}
+        {(gUrl || taUrl) && <p class="rs-s">Read our guest reviews on {gUrl && <a href={gUrl} target="_blank" rel="noopener nofollow" data-track="reassure_reviews_google">Google</a>}{gUrl && taUrl && ' and '}{taUrl && <a href={taUrl} target="_blank" rel="noopener nofollow" data-track="reassure_reviews_tripadvisor">Tripadvisor</a>}.</p>}
       </div>
       <div class="rs-item">
         <p class="rs-t">Weather protection</p>
