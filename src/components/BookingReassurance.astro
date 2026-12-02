@@ -13,7 +13,7 @@ import reviews from '../data/reviews.json';
 interface Props { variant?: 'full' | 'compact' }
 const { variant = 'full' } = Astro.props;
 const terms = '/terms-conditions';
-// daliken 2026-12-02 (closer): links to the full verified review pages already used by Reviews.astro — no rating or review count shown.
+// parity work 2026-12-02 (closer): links to the full verified review pages already used by Reviews.astro — no rating or review count shown.
 const gUrl = reviews.google?.allReviewsUrl;
 const taUrl = reviews.tripadvisor?.allReviewsUrl;
 ---
