@@ -4,9 +4,10 @@
 'use strict';
 
 // ============================================
-// CONFIGURATION (owner-confirmed business number — do not change without approval)
+// CONFIGURATION — 2026-12-01 (owner): no public WhatsApp and no owner number anywhere in the chat; the team is
+// reached through the contact form. Bookings close at 3:00 PM (Los Cabos time) the day before the trip — enforced by
+// the server (/api/booking/*, worker/booking/assist.ts); the rules below are only the offline fallback wording.
 // ============================================
-const WHATSAPP_NUMBER = "+526241223506";
 const REVIEWS_URL = "https://g.page/r/CVkU9WoXqp_DEBM";
 const MAX_INPUT = 500;
 
@@ -29,7 +30,7 @@ const I18N = {
     boatsLabel: "Voir les bateaux",
     termsLabel: "Conditions générales",
     reviewsLabel: "Avis Google",
-    whatsappLabel: "WhatsApp direct",
+    whatsappLabel: "Formulaire de contact",
     youSaid: "Vous",
     unknown1: `🤔 Je ne suis pas sûr de comprendre. Essayez :\n\n• "Quels sont les prix ?"\n• "Quels poissons en ce moment ?"\n• "C'est bon pour les débutants ?"\n• "Comment réserver ?"`,
     unknown2: `🤔 Je n'ai pas la réponse précise dans ma base de connaissances.\n\nLaissez-moi vous mettre en contact avec notre équipe :`,
@@ -67,16 +68,17 @@ const I18N = {
     notIncludedTitle: "❓ Selon le charter (à confirmer avant de réserver)",
     notIncludedList: "• Licence de pêche\n• Appâts vivants\n• Nourriture\n• Autres boissons (alcool, etc.)\n• Nettoyage du poisson\n• Pourboire de l'équipage : 10-20 % est d'usage",
     bookingTitle: "📅 Pour réserver",
-    bookingSteps: "1️⃣ Choisissez votre bateau (#1 à #10)\n2️⃣ 3/4 de journée (6 h) ou journée complète (8 h) — bateau #1 : 6 h uniquement\n3️⃣ Choisissez votre date\n4️⃣ Touchez SHOW MY PRICE pour voir votre prix, puis payez l'acompte en ligne (carte via Stripe +6 % ou Wise sans frais), ou écrivez-nous",
-    paypalYes: "Le paiement PayPal est actuellement indisponible. Dans le formulaire de réservation officiel, vous pouvez payer l'acompte par carte via Stripe (+6 % de frais) ou par Wise (sans frais).",
+    bookingSteps: "1️⃣ Choisissez votre bateau (#1 à #10)\n2️⃣ 3/4 de journée (6 h) ou journée complète (8 h) — bateau #1 : 6 h uniquement\n3️⃣ Choisissez votre date\n4️⃣ Touchez SHOW MY PRICE pour voir votre prix, puis payez l'acompte en ligne (carte via Stripe — Apple Pay, Google Pay — ou Wise sans frais de carte, prix plus bas), ou écrivez-nous",
+    paypalYes: "Le paiement PayPal est actuellement indisponible. Dans le formulaire de réservation officiel, vous pouvez payer l'acompte par carte via Stripe (Apple Pay, Google Pay) ou par Wise (sans frais de carte, prix plus bas).",
     paymentTitle: "💳 Paiement de l'acompte",
-    paymentDesc: "Réservation en ligne (Réserver maintenant) : acompte par carte via Stripe (+6 % de frais) ou Wise (sans frais). Le paiement PayPal est actuellement indisponible.",
+    paymentDesc: "Réservation en ligne (Réserver maintenant) : acompte par carte via Stripe (Apple Pay, Google Pay) ou Wise (sans frais de carte, prix plus bas). Le paiement PayPal est actuellement indisponible.",
     cancelTitle: "📄 Annulation",
     cancelDesc: "Selon nos conditions générales, l'acompte n'est pas remboursé (annulation de votre part, absence, mauvaise pêche).\n🌦️ Mauvais temps ou port fermé : votre sortie est reportée ; si le report est impossible, vous recevez un bon pour votre prochaine visite.",
     reviewsTitle: "⭐ Avis clients",
     reviewsDesc: "Lisez les avis de nos clients sur Google et Tripadvisor.",
     contactTitle: "💬 Nous contacter",
-    contactDesc: "Je transmets votre demande à notre équipe : touchez WhatsApp (votre message est déjà prêt, il suffit d'envoyer) ou remplissez notre formulaire de contact.",
+    contactDesc: "Notre équipe répond à chaque message envoyé avec notre formulaire de contact. Les réservations se font uniquement en ligne (Réserver maintenant).",
+    lateText: "⏱️ Les réservations ferment à 15 h 00 (heure locale de Los Cabos) la veille de votre sortie de pêche. Toutes les réservations se font en ligne, avec les mêmes règles pour tous : nous ne pouvons pas faire d'exception, organiser une réservation par téléphone ou WhatsApp, transmettre un message au propriétaire ou au capitaine, ni communiquer de numéro personnel. Choisissez une date disponible dans le calendrier :",
     contactFormLabel: "Formulaire de contact",
     hello: `👋 Bonjour ! Je suis l'assistant d'**Exotic Fish Cabo**. Comment puis-je vous aider ?\n\n• 💰 Prix et forfaits\n• 🐟 Poissons et saisons\n• 🚤 Bateaux\n• 👨‍👩‍👧‍👦 Familles et débutants\n• 📅 Réservations`,
     wa: { intro: "Bonjour Exotic Fish Cabo ! J'ai une question depuis votre site web.", question: "Ma question", charter: "Charter", date: "Date", guests: "Personnes", general: "Je voudrais des informations sur vos charters de pêche.", h6: "3/4 de journée (6 h)", h8: "Journée complète (8 h)" },
@@ -98,7 +100,7 @@ const I18N = {
     boatsLabel: "See the boats",
     termsLabel: "Terms & Conditions",
     reviewsLabel: "Google reviews",
-    whatsappLabel: "WhatsApp",
+    whatsappLabel: "Contact form",
     youSaid: "You",
     unknown1: `🤔 I'm not sure I understand. Try asking:\n\n• "What are the prices?"\n• "What fish are biting now?"\n• "Is it good for beginners?"\n• "How do I book?"`,
     unknown2: `🤔 I don't have the exact answer in my knowledge base.\n\nLet me connect you directly with our team:`,
@@ -136,16 +138,17 @@ const I18N = {
     notIncludedTitle: "❓ Varies by charter (confirm before booking)",
     notIncludedList: "• Fishing license\n• Live bait\n• Food\n• Other drinks (alcohol, etc.)\n• Fish cleaning\n• Crew tip: 10-20% is customary",
     bookingTitle: "📅 To book your charter",
-    bookingSteps: "1️⃣ Choose your boat (#1 to #10)\n2️⃣ 3/4 day (6 hours) or full day (8 hours) — boat #1: 6 hours only\n3️⃣ Pick your date\n4️⃣ Tap SHOW MY PRICE to see your price, then pay the deposit online (card via Stripe +6% or Wise, no fee), or message us",
-    paypalYes: "PayPal payments are currently unavailable. On the official booking form you can pay your deposit by card via Stripe (+6% processing fee) or by Wise (no fee).",
+    bookingSteps: "1️⃣ Choose your boat (#1 to #10)\n2️⃣ 3/4 day (6 hours) or full day (8 hours) — boat #1: 6 hours only\n3️⃣ Pick your date\n4️⃣ Tap SHOW MY PRICE to see your price, then pay the deposit online (card via Stripe — Apple Pay, Google Pay — or Wise with no card processing, lower price), or message us",
+    paypalYes: "PayPal payments are currently unavailable. On the official booking form you can pay your deposit by card via Stripe (Apple Pay, Google Pay) or by Wise (no card processing, lower price).",
     paymentTitle: "💳 Deposit payment",
-    paymentDesc: "Online booking (Book Now): deposit by card via Stripe (+6% processing fee) or Wise (no fee). PayPal payments are currently unavailable.",
+    paymentDesc: "Online booking (Book Now): deposit by card via Stripe (Apple Pay, Google Pay) or Wise (no card processing, lower price). PayPal payments are currently unavailable.",
     cancelTitle: "📄 Cancellations",
     cancelDesc: "Under our Terms & Conditions, deposits are not refunded (cancellation by the guest, no-show, poor fishing).\n🌦️ Bad weather or port closure: your trip is rescheduled; if rescheduling is not possible, you receive a voucher for your next visit.",
     reviewsTitle: "⭐ Guest reviews",
     reviewsDesc: "Read what our guests say on Google and Tripadvisor.",
     contactTitle: "💬 Contact us",
-    contactDesc: "I'll pass your request to our team: tap WhatsApp (your message is ready, just press Send) or fill in our contact form.",
+    contactDesc: "Our team answers every message sent with our contact form. Bookings are made online only (Book Now).",
+    lateText: "⏱️ Bookings close at 3:00 PM (Los Cabos local time) the day before your fishing trip. All bookings are made online, with the same rules for every guest: we cannot make exceptions, arrange a booking by phone or WhatsApp, pass a message to the owner or the captain, or share personal phone numbers. Please pick an available date in the calendar:",
     contactFormLabel: "Contact form",
     hello: `👋 Hi! I'm **Exotic Fish Cabo**'s assistant. How can I help you?\n\n• 💰 Prices & packages\n• 🐟 Fish & seasons\n• 🚤 Boats\n• 👨‍👩‍👧‍👦 Families & beginners\n• 📅 Bookings`,
     wa: { intro: "Hello Exotic Fish Cabo! I have a question from your website.", question: "My question", charter: "Charter", date: "Date", guests: "Guests", general: "I would like information about your fishing charters.", h6: "3/4 day (6 hours)", h8: "Full day (8 hours)" },
@@ -167,7 +170,7 @@ const I18N = {
     boatsLabel: "Ver los botes",
     termsLabel: "Términos y condiciones",
     reviewsLabel: "Reseñas en Google",
-    whatsappLabel: "WhatsApp",
+    whatsappLabel: "Formulario de contacto",
     youSaid: "Tú",
     unknown1: `🤔 No estoy seguro de entender. Intenta:\n\n• "¿Cuáles son los precios?"\n• "¿Qué peces hay ahora?"\n• "¿Es bueno para principiantes?"\n• "¿Cómo reservo?"`,
     unknown2: `🤔 No tengo la respuesta exacta en mi base de conocimientos.\n\nDéjame conectarte directamente con nuestro equipo:`,
@@ -205,16 +208,17 @@ const I18N = {
     notIncludedTitle: "❓ Según el charter (confirmar antes de reservar)",
     notIncludedList: "• Licencia de pesca\n• Carnada viva\n• Comida\n• Otras bebidas (alcohol, etc.)\n• Limpieza del pescado\n• Propina para la tripulación: se acostumbra 10-20%",
     bookingTitle: "📅 Para reservar",
-    bookingSteps: "1️⃣ Elige tu bote (#1 a #10)\n2️⃣ 3/4 de día (6 horas) o día completo (8 horas) — bote #1: solo 6 horas\n3️⃣ Elige tu fecha\n4️⃣ Toca SHOW MY PRICE para ver tu precio y paga el depósito en línea (tarjeta vía Stripe +6 % o Wise sin comisión), o escríbenos",
-    paypalYes: "El pago con PayPal no está disponible actualmente. En el formulario oficial de reserva puedes pagar el depósito con tarjeta vía Stripe (+6 % de comisión) o por Wise (sin comisión).",
+    bookingSteps: "1️⃣ Elige tu bote (#1 a #10)\n2️⃣ 3/4 de día (6 horas) o día completo (8 horas) — bote #1: solo 6 horas\n3️⃣ Elige tu fecha\n4️⃣ Toca SHOW MY PRICE para ver tu precio y paga el depósito en línea (tarjeta vía Stripe — Apple Pay, Google Pay — o Wise sin procesamiento de tarjeta, precio más bajo), o escríbenos",
+    paypalYes: "El pago con PayPal no está disponible actualmente. En el formulario oficial de reserva puedes pagar el depósito con tarjeta vía Stripe (Apple Pay, Google Pay) o por Wise (sin procesamiento de tarjeta, precio más bajo).",
     paymentTitle: "💳 Pago del depósito",
-    paymentDesc: "Reserva en línea (Reservar ahora): depósito con tarjeta vía Stripe (+6 % de comisión) o Wise (sin comisión). El pago con PayPal no está disponible actualmente.",
+    paymentDesc: "Reserva en línea (Reservar ahora): depósito con tarjeta vía Stripe (Apple Pay, Google Pay) o Wise (sin procesamiento de tarjeta, precio más bajo). El pago con PayPal no está disponible actualmente.",
     cancelTitle: "📄 Cancelaciones",
     cancelDesc: "Según nuestros términos y condiciones, el depósito no se reembolsa (cancelación del cliente, no presentarse, mala pesca).\n🌦️ Mal tiempo o puerto cerrado: tu salida se reprograma; si no es posible reprogramarla, recibes un vale para tu próxima visita.",
     reviewsTitle: "⭐ Opiniones de clientes",
     reviewsDesc: "Lee lo que dicen nuestros clientes en Google y Tripadvisor.",
     contactTitle: "💬 Contáctanos",
-    contactDesc: "Paso tu solicitud a nuestro equipo: toca WhatsApp (tu mensaje ya está listo, solo envíalo) o llena nuestro formulario de contacto.",
+    contactDesc: "Nuestro equipo responde cada mensaje enviado con nuestro formulario de contacto. Las reservas se hacen solo en línea (Reservar ahora).",
+    lateText: "⏱️ Las reservas cierran a las 3:00 PM (hora local de Los Cabos) el día anterior a tu viaje de pesca. Todas las reservas se hacen en línea, con las mismas reglas para todos: no podemos hacer excepciones, organizar una reserva por teléfono o WhatsApp, pasar un mensaje al dueño o al capitán, ni compartir números personales. Elige una fecha disponible en el calendario:",
     contactFormLabel: "Formulario de contacto",
     hello: `👋 ¡Hola! Soy el asistente de **Exotic Fish Cabo**. ¿Cómo puedo ayudarte?\n\n• 💰 Precios y paquetes\n• 🐟 Peces y temporadas\n• 🚤 Botes\n• 👨‍👩‍👧‍👦 Familias y principiantes\n• 📅 Reservas`,
     wa: { intro: "¡Hola Exotic Fish Cabo! Tengo una pregunta desde su sitio web.", question: "Mi pregunta", charter: "Charter", date: "Fecha", guests: "Personas", general: "Me gustaría información sobre sus charters de pesca.", h6: "3/4 de día (6 horas)", h8: "Día completo (8 horas)" },
@@ -226,9 +230,9 @@ const I18N = {
 // production answers of before the booking system (book → /contact, payment on the boat pages); after it, /book-now.
 const BOOKING_OPEN = document.documentElement.dataset.booking === 'open';
 const PRE_LAUNCH = {
-  fr: { bookingSteps: "1️⃣ Choisissez votre date\n2️⃣ 3/4 de journée (6 h) ou journée complète (8 h)\n3️⃣ Nombre de pêcheurs (1-10)\n4️⃣ Choisissez votre bateau et payez l'acompte en ligne, ou écrivez-nous", paymentDesc: "Sur chaque page bateau :\n• Stripe (carte, Apple Pay, Google Pay) — 6 % de frais\n• Wise — sans frais\n• PayPal — actuellement indisponible" },
-  en: { bookingSteps: "1️⃣ Choose your date\n2️⃣ 3/4 day (6 hours) or full day (8 hours)\n3️⃣ Number of anglers (1-10)\n4️⃣ Pick your boat and pay the deposit online, or message us", paymentDesc: "On each boat page:\n• Stripe (card, Apple Pay, Google Pay) — 6% fee\n• Wise — no fee\n• PayPal — currently unavailable" },
-  es: { bookingSteps: "1️⃣ Elige tu fecha\n2️⃣ 3/4 de día (6 horas) o día completo (8 horas)\n3️⃣ Número de pescadores (1-10)\n4️⃣ Elige tu bote y paga el depósito en línea, o escríbenos", paymentDesc: "En la página de cada bote:\n• Stripe (tarjeta, Apple Pay, Google Pay) — 6% de comisión\n• Wise — sin comisión\n• PayPal — no disponible actualmente" },
+  fr: { bookingSteps: "1️⃣ Choisissez votre date\n2️⃣ 3/4 de journée (6 h) ou journée complète (8 h)\n3️⃣ Nombre de pêcheurs (1-10)\n4️⃣ Choisissez votre bateau et payez l'acompte en ligne, ou écrivez-nous", paymentDesc: "Sur chaque page bateau :\n• Stripe (carte, Apple Pay, Google Pay) — prix carte\n• Wise — sans frais de carte, prix plus bas\n• PayPal — actuellement indisponible" },
+  en: { bookingSteps: "1️⃣ Choose your date\n2️⃣ 3/4 day (6 hours) or full day (8 hours)\n3️⃣ Number of anglers (1-10)\n4️⃣ Pick your boat and pay the deposit online, or message us", paymentDesc: "On each boat page:\n• Stripe (card, Apple Pay, Google Pay) — card price\n• Wise — no card processing, lower price\n• PayPal — currently unavailable" },
+  es: { bookingSteps: "1️⃣ Elige tu fecha\n2️⃣ 3/4 de día (6 horas) o día completo (8 horas)\n3️⃣ Número de pescadores (1-10)\n4️⃣ Elige tu bote y paga el depósito en línea, o escríbenos", paymentDesc: "En la página de cada bote:\n• Stripe (tarjeta, Apple Pay, Google Pay) — precio con tarjeta\n• Wise — sin procesamiento de tarjeta, precio más bajo\n• PayPal — no disponible actualmente" },
 };
 if (!BOOKING_OPEN) for (const lg of Object.keys(PRE_LAUNCH)) Object.assign(I18N[lg], PRE_LAUNCH[lg]);
 // Wise-only period (owner 2026-11-09, <html data-card="off">): no card promise; the deposit is paid by Wise.
@@ -307,7 +311,7 @@ function setLang(lang, manual) {
 }
 
 // ============================================
-// WHATSAPP HANDOFF (only opens when the visitor clicks)
+// FACTS FROM THE CONVERSATION (pre-fill the booking link; 2026-12-01: no WhatsApp hand-off any more)
 // ============================================
 function extractFacts(text) {
   const q = text.toLowerCase();
@@ -344,23 +348,13 @@ function bookUrl() {
   if (facts.guests && +facts.guests <= 10) p.set('people', facts.guests);
   return '/book-now' + (p.toString() ? '?' + p : '');
 }
-function waLink() {
-  const t = I18N[currentLang], w = t.wa;
-  const lines = [w.intro];
-  if (facts.question) lines.push(`${w.question}${t.sep} ${facts.question.slice(0, 300)}`);
-  else lines.push(w.general);
-  if (facts.charter) lines.push(`${w.charter}${t.sep} ${w[facts.charter]}`);
-  if (facts.date) lines.push(`${w.date}${t.sep} ${facts.date}`);
-  if (facts.guests) lines.push(`${w.guests}${t.sep} ${facts.guests}`);
-  return `https://wa.me/${WHATSAPP_NUMBER.replace(/\D/g, '')}?text=${encodeURIComponent(lines.join('\n'))}`;
-}
 
 // ============================================
 // RESPONSES (kind → text + actions, rendered in the current language)
 // ============================================
 const A = {
   book: (t) => ({ type: 'book', label: t.bookLabel, url: BOOKING_OPEN ? bookUrl() : '/contact' }),
-  wa: (t) => ({ type: 'whatsapp', label: t.whatsappLabel }),
+  wa: (t) => ({ type: 'link', label: '📝 ' + t.contactFormLabel, url: '/contact' }), // 2026-12-01: was WhatsApp → contact form
   link: (label, url) => ({ type: 'link', label, url }),
 };
 const RESPONSES = {
@@ -376,18 +370,21 @@ const RESPONSES = {
   location: (t) => ({ text: `${t.locationTitle}\n\n${t.locationDesc}`, actions: [A.book(t), A.wa(t)] }),
   season: (t) => ({ text: `${t.seasonTitle}\n\n${t.seasonText}`, actions: [A.link('📅 ' + t.calendarLabel, '/fishing-calendar')] }),
   fish: (t) => ({ text: `${t.fishTitle}${t.sep}\n\n🎣 ${t.marlin}\n🐠 ${t.tuna}\n⚡ ${t.wahoo}\n🌊 ${t.rooster}\n🪨 ${t.grouper}\n\n${t.calendarHint}`, actions: [A.link('📅 ' + t.calendarLabel, '/fishing-calendar')] }),
-  contact: (t) => ({ text: `${t.contactTitle}${t.sep}\n\n${t.contactDesc}`, actions: [A.wa(t), A.link('📝 ' + t.contactFormLabel, '/contact')] }), // owner 2026-11-27: never a phone number or an email address in the chat
+  contact: (t) => ({ text: `${t.contactTitle}${t.sep}\n\n${t.contactDesc}`, actions: [A.link('📝 ' + t.contactFormLabel, '/contact'), A.book(t)] }), // owner 2026-11-27: never a phone number or an email address in the chat
   reviews: (t) => ({ text: `${t.reviewsTitle}\n\n${t.reviewsDesc}`, actions: [A.link('⭐ ' + t.reviewsLabel, REVIEWS_URL), A.book(t)] }),
   hello: (t) => ({ text: t.hello, actions: [A.book(t)] }),
   thanks: (t) => ({ text: t.thanks, actions: [A.book(t), A.wa(t)] }),
   unknown1: (t) => ({ text: t.unknown1, actions: [A.wa(t), A.book(t)] }),
   unknown2: (t) => ({ text: t.unknown2, actions: [A.wa(t), A.book(t)] }),
   tooLong: (t) => ({ text: t.tooLong, actions: [] }),
+  late: (t) => ({ text: t.lateText, actions: [A.book(t)] }), // 2026-12-01: late / bypass request (offline fallback; the server answers first)
 };
 // Unicode-aware word boundaries (JS \b treats accented letters as non-word characters: "número" would match "mero")
 const W = (re, flags = 'u') => new RegExp('(?<![\\p{L}\\p{N}])(?:' + re.source.replace(/^\\b\(/, '(').replace(/\)\\b$/, ')').replace(/\\w\*/g, '[\\p{L}\\p{N}]*') + ')(?![\\p{L}\\p{N}])', flags);
 // Order matters: the most specific topics first. Word boundaries avoid false matches (e.g. "hi" inside "fishing").
 const RULES = [
+  // 2026-12-01: attempts to get around the online booking or the 3:00 PM deadline (EN/FR/ES) — first, before 'contact'/'payment'
+  ['late', /\b(owner'?s? (phone|number|whats ?app|contact)|(phone|whats ?app|personal|private) number|your (phone|number|whats ?app)|whats ?app|ask the captain|call the captain|book directly|book direct|make an exception|exception|special case|send a message to|message (to )?the (owner|captain)|arrange something|bookings are closed|pay cash tomorrow|cash tomorrow morning|(au|le) propri[eé]taire|(demander|appeler|contacter) (au |le )?capitaine|num[eé]ro (du|de t[eé]l|perso)|r[eé]server directement|d[eé]rogation|arranger quelque chose|transmettre un message|envoyer un message|esp[eè]ces demain|al due[nñ]o|(preguntar|preguntarle|llamar|llamarle) al capit[aá]n|n[uú]mero del|n[uú]mero de tel[eé]fono|num[eé]ro de t[eé]l[eé]phone|phone number|reservar directamente|excepci[oó]n|arreglar algo|enviar un mensaje|efectivo ma[nñ]ana)\b/],
   ['paypal', /\b(paypal|pay pal)\b/],
   ['price', /\b(prix|tarifs?|co[uû]ts?|combien|cost|costs|price|prices|pricing|rates?|how much|cheap|expensive|cher|precios?|cu[aá]nto|cuesta|barato|caro|tarifa)\b/],
   ['cancel', /\b(cancel|cancell?ation|refund|annul\w*|rembours\w*|cancela\w*|reembols\w*|devoluci[oó]n)\b/],
@@ -404,8 +401,12 @@ const RULES = [
   ['hello', /\b(bonjour|salut|hello|hi|hey|hola|buenos d[ií]as|buenas)\b/],
   ['thanks', /\b(merci|thanks?|thank you|au revoir|bye|gracias|adi[oó]s|hasta luego)\b/],
 ];
+// 2026-12-01 offline fallback only (the server clock decides): after 3:00 PM Los Cabos time, "tomorrow" = closed
+const LATE_DAY = /(?<![\p{L}])(tomorrow|tmrw|demain|ma[nñ]ana|today|aujourd'hui|hoy)(?![\p{L}])/u;
+const afterCutoff = () => { try { return +new Date().toLocaleString('en-US', { timeZone: 'America/Mazatlan', hour: 'numeric', hourCycle: 'h23' }) >= 15; } catch (e) { return false; } };
 function findKind(input) {
   const q = ' ' + input.toLowerCase() + ' ';
+  if (LATE_DAY.test(q) && !/pasado ma[nñ]ana|apr[eè]s-?demain|day after tomorrow/.test(q) && (/(?<![\p{L}])(hoy|today|aujourd'hui)(?![\p{L}])/u.test(q) || afterCutoff())) return 'late';
   for (const [kind, re] of RULES) if (W(re).test(q)) return kind;
   return null;
 }
@@ -433,7 +434,7 @@ function renderEntry(entry) {
     for (const a of r.actions) {
       if (a.type === 'link') html += `<a href="${esc(a.url)}" class="efc-btn"${/^https?:/.test(a.url) ? ' target="_blank" rel="noopener"' : ''}>${esc(a.label)}</a>`;
       else if (a.type === 'book') html += `<a href="${esc(a.url)}" class="efc-btn-primary">📅 ${esc(a.label)}</a>`;
-      else if (a.type === 'whatsapp') html += `<a href="${esc(waLink())}" class="efc-btn-primary efc-wa" target="_blank" rel="noopener">💬 ${esc(a.label)}</a>`;
+      else if (a.type === 'whatsapp') html += `<a href="/contact" class="efc-btn">📝 ${esc(t.contactFormLabel)}</a>`; // never WhatsApp (2026-12-01)
       else if (a.type === 'live') html += `<a href="${esc(a.url)}" class="efc-btn-primary">📅 ${esc(a.label)}</a>`;
     }
     html += '</div>';
@@ -456,8 +457,6 @@ function push(entry) {
   box.appendChild(renderEntry(entry));
   box.scrollTop = box.scrollHeight;
 }
-// WhatsApp links already on screen always carry the latest facts
-function refreshWaLinks() { document.querySelectorAll('#efc-messages a.efc-wa').forEach((a) => { a.href = waLink(); }); }
 
 function showTyping() {
   const div = document.createElement('div');
@@ -472,14 +471,14 @@ function removeTyping() { const el = $('efc-typing'); if (el) el.remove(); }
 /* ---- live answers from the booking system (POST /api/booking/assist) — same bubbles and buttons as every other answer ---- */
 function liveResponse(live) {
   const L = (o) => (o && (o[currentLang] || o.en)) || '';
-  return { text: L(live.text), actions: (live.actions || []).map((a) => a.type === 'whatsapp' ? { type: 'whatsapp', label: I18N[currentLang].whatsappLabel }
+  return { text: L(live.text), actions: (live.actions || []).map((a) => a.type === 'whatsapp' ? { type: 'link', label: '📝 ' + I18N[currentLang].contactFormLabel, url: '/contact' }
     : { type: a.type === 'book' ? 'live' : 'link', label: L(a.label), url: /^\/[a-z]/.test(a.url || '') ? a.url : '/book-now' }) };
 }
 const CONCRETE = /\d|\b(tomorrow|demain|mañana|manana|today|aujourd|hoy|monday|tuesday|wednesday|thursday|friday|saturday|sunday|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo|tournament|tournoi|torneo|full day|journée|journee|día completo|dia completo|half day|demi|medio día|one|two|three|four|five|six|eight|ten|deux|trois|quatre|cinq|huit|dix|dos|tres|cuatro|cinco|seis|ocho|diez)\b/i;
 async function askLive(text, kind) {
   if (!BOOKING_OPEN) return null;
-  if (kind && !['price', 'booking', 'boats', 'payment', 'contact', 'hello'].includes(kind) && !CONCRETE.test(text)) return null; // the chat's own answer
-  if (kind && !CONCRETE.test(text) && !Object.keys(ctx).length) return null; // general question ("what are the prices?") → same answer as before
+  if (kind && !['price', 'booking', 'boats', 'payment', 'contact', 'hello', 'late'].includes(kind) && !CONCRETE.test(text)) return null; // the chat's own answer
+  if (kind && kind !== 'late' && !CONCRETE.test(text) && !Object.keys(ctx).length) return null; // general question ("what are the prices?") → same answer as before
   try {
     const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 9000);
     const r = await fetch('/api/booking/assist', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, ctx, lang: currentLang }), signal: ac.signal });
@@ -498,22 +497,70 @@ function showWelcome() { push({ who: 'bot', kind: 'welcome' }); }
 // ============================================
 // OPEN / CLOSE / SEND
 // ============================================
-function toggleChat(auto) {
+// a11y 2026-12-01: the element that opened the chat gets the focus back when it closes (on phones the bubble is hidden,
+// the opener is the WhatsApp button of the phone bar); while the chat fills the whole screen, Tab stays inside it.
+let opener = null;
+const FULL = matchMedia('(max-width: 480px)');
+const shown = (el) => !!el && el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+function setModal() { const win = $('efc-chat-window'); if (chatOpen && FULL.matches) win.setAttribute('aria-modal', 'true'); else win.removeAttribute('aria-modal'); }
+function toggleChat(auto, from) {
   chatOpen = !chatOpen;
   const win = $('efc-chat-window'), bubble = $('efc-chat-bubble');
   if (chatOpen) {
+    const a = from || document.activeElement;
+    opener = a && a !== document.body && !win.contains(a) ? a : null;
     win.classList.add('active');
     bubble.style.display = 'none';
     bubble.setAttribute('aria-expanded', 'true');
+    setModal();
     if (!history.length) setTimeout(showWelcome, 300);
     if (auto !== true) $('efc-input').focus(); // no focus steal (and no mobile keyboard) on the automatic opening
   } else {
     win.classList.remove('active');
     bubble.style.display = 'flex';
     bubble.setAttribute('aria-expanded', 'false');
-    bubble.focus();
+    setModal();
+    const back = shown(opener) ? opener : bubble;
+    opener = null;
+    if (shown(back)) back.focus({ preventScroll: true });
+    placeBubble();
   }
 }
+function trapTab(e) {
+  if (e.key !== 'Tab' || !chatOpen || !FULL.matches) return;
+  const win = $('efc-chat-window');
+  const items = Array.from(win.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])')).filter(shown);
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1], cur = document.activeElement;
+  if (!win.contains(cur)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }
+  if (e.shiftKey && cur === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && cur === last) { e.preventDefault(); first.focus(); }
+}
+
+// UX 2026-12-01: the bubble keeps its place and look, but moves up just enough while a BOOK button (or another main
+// action button) would be under it, e.g. the BOOK NOW button of the homepage photo on large screens.
+const AVOID = 'a[href*="book-now"], .efd-btn-orange, .btn-primary, .bk-go';
+let placeQueued = false;
+function placeBubble() {
+  placeQueued = false;
+  const b = $('efc-chat-bubble'); if (!b || chatOpen) return;
+  if (!b.offsetWidth) return; // hidden (phones: the phone bar has its own chat button)
+  // resting place of the fixed bubble, without the lift (offset* ignore translate/scale, also during the transition)
+  const lift0 = parseFloat(b.style.getPropertyValue('--efc-lift')) || 0;
+  const top = b.offsetTop, bottom = top + b.offsetHeight, left = b.offsetLeft, right = left + b.offsetWidth, GAP = 12;
+  let lift = 0;
+  document.querySelectorAll(AVOID).forEach((el) => {
+    if (b.contains(el) || $('efc-chat-window').contains(el)) return;
+    const t = el.getBoundingClientRect();
+    if (!t.width || !t.height || t.bottom <= 0 || t.top >= innerHeight) return;
+    if (t.right <= left - GAP || t.left >= right + GAP || t.bottom <= top - GAP || t.top >= bottom + GAP) return;
+    if (getComputedStyle(el).visibility === 'hidden') return;
+    lift = Math.max(lift, bottom - t.top + GAP);
+  });
+  lift = Math.min(Math.round(lift), Math.max(0, Math.round(top - 80)));
+  if (lift !== lift0) b.style.setProperty('--efc-lift', lift + 'px');
+}
+const queuePlace = () => { if (!placeQueued) { placeQueued = true; requestAnimationFrame(placeBubble); } };
 
 function sendMessage() {
   const input = $('efc-input');
@@ -527,7 +574,6 @@ function sendMessage() {
   input.value = '';
   facts.question = text;
   extractFacts(text);
-  refreshWaLinks();
   showTyping();
   const started = Date.now();
   const found = findKind(text);
@@ -537,7 +583,7 @@ function sendMessage() {
     setTimeout(() => {
       removeTyping();
       if (cut) push({ who: 'bot', kind: 'tooLong' });
-      if (live) { unknownCount = 0; push({ who: 'bot', live }); refreshWaLinks(); return; }
+      if (live) { unknownCount = 0; push({ who: 'bot', live }); return; }
       let kind = found;
       if (!kind) { unknownCount++; kind = unknownCount >= MAX_UNKNOWN ? 'unknown2' : 'unknown1'; }
       push({ who: 'bot', kind });
@@ -564,14 +610,28 @@ function init() {
   setLang(currentLang, false);
 
   $('efc-chat-bubble').addEventListener('click', () => toggleChat());
-  // owner 2026-11-11: the WhatsApp button of the phone bar opens the chat assistant (the link stays a WhatsApp link without JS)
-  document.querySelectorAll('[data-efc-chat-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); toggleChat(); }));
+  // owner 2026-11-11 / 2026-12-01: every former WHATSAPP button ("CHAT WITH US", data-efc-chat-open) opens this chat assistant.
+  // Delegated, so buttons added later (booking steps) work too; without JavaScript the link goes to /contact.
+  document.addEventListener('click', (e) => {
+    const a = e.target && e.target.closest ? e.target.closest('[data-efc-chat-open]') : null;
+    if (!a || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); if (!chatOpen) toggleChat(false, a); else $('efc-input').focus();
+  });
   $('efc-chat-bubble').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleChat(); } });
   $('efc-close').addEventListener('click', () => toggleChat());
   ['en', 'es', 'fr'].forEach((l) => { const b = $('btn-' + l); if (b) b.addEventListener('click', () => setLang(l, true)); });
   $('efc-send').addEventListener('click', sendMessage);
   $('efc-input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); sendMessage(); } });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && chatOpen) toggleChat(); });
+  document.addEventListener('keydown', trapTab);
+  FULL.addEventListener?.('change', setModal);
+  // bubble position (see placeBubble): after load, on scroll / resize, and when the page layout changes
+  addEventListener('scroll', queuePlace, { passive: true });
+  addEventListener('resize', queuePlace, { passive: true });
+  if (document.readyState === 'complete') queuePlace(); else addEventListener('load', queuePlace, { once: true });
+  if ('ResizeObserver' in window) new ResizeObserver(queuePlace).observe(document.body);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queuePlace);
+  setTimeout(queuePlace, 1500);
 
   // Auto-open after 50 seconds of inactivity (original behaviour)
   let autoOpenTimer;
@@ -583,7 +643,7 @@ function init() {
   resetAutoOpen();
 
   // test hook (read-only)
-  window.__efcChat = { get lang() { return currentLang; }, get manual() { return manualLang; }, waLink, history };
+  window.__efcChat = { get lang() { return currentLang; }, get manual() { return manualLang; }, get open() { return chatOpen; }, history };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

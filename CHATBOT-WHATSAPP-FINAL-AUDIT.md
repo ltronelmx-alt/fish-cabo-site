@@ -1,5 +1,7 @@
 # Chatbot & WhatsApp audit: final report
 
+> **Superseded on 2026-12-01 (owner, PROMPT-15H):** the chat no longer hands off to WhatsApp and no public page links to WhatsApp; the former WhatsApp buttons say CHAT WITH US and open this chat. Bookings close at 3:00 PM (Los Cabos time) the day before. See `docs/CUTOFF-15H.md`.
+
 **Date:** 2026-11-04
 **Branch:** `chatbot-audit`. It is **not merged and not deployed** to fish-cabo.com. Production stays on `main` (d0f7aa9).
 **Files changed:**

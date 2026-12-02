@@ -1,5 +1,6 @@
 ---
 // FISHING CHARTERS — ORIGINAL content/SEO verbatim (src/data/original/fishing-charters.json); design only here.
+import { fixAlt } from '../lib/media'; // SEO-012: documented alt for a hero photo whose original alt is empty
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Rich from '../components/Rich.astro';
@@ -15,7 +16,7 @@ const im = b1.filter((b) => b.kind === 'img');
 const bt = b1.filter((b) => b.kind === 'button');
 ---
 <Base original={P}>
-  <Hero position="50% 35%" image={{ src: s0.bg!.path, alt: s0.bg!.alt }}>
+  <Hero position="50% 35%" image={{ src: s0.bg!.path, alt: fixAlt(s0.bg!.path, s0.bg!.alt) }}>
     {s0.blocks.map((b) => <div set:html={b.html} />)}
   </Hero>
 

@@ -1,7 +1,7 @@
 // Runs after `astro build`. Writes _headers, robots.txt and sitemap.xml.
 // Staging (default): everything is noindex and robots.txt blocks all crawlers.
 // Production: only when PUBLIC_SITE_ENV=production is set explicitly.
-import { readdirSync, statSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { readdirSync, statSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const DIST = 'dist';
@@ -54,6 +54,9 @@ ${isProd ? '' : '  X-Robots-Tag: noindex, nofollow\n'}
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /media/*
   Cache-Control: public, max-age=31536000, immutable
 
@@ -103,6 +106,9 @@ try {
     extra.push(`<url><loc>${SITE}${path}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}</url>`);
   }
 } catch {}
+// New pages (audit 2026-12-01, agent 02 GEO): About + San José del Cabo vs Cabo San Lucas. lastmod = date the content was written.
+for (const [p, d] of [['/about-exotic-fish-cabo', '2026-12-01'], ['/san-jose-del-cabo-vs-cabo-san-lucas-fishing', '2026-12-01']])
+  if (existsSync(join(DIST, p.slice(1) + '.html')) && !known.has(p)) extra.push(`<url><loc>${SITE}${p}</loc><lastmod>${d}</lastmod></url>`);
 // Booking page (new URL, indexable). Its private sub-pages (/book-now/confirmation, /book-now/canceled) are noindex.
 try { readFileSync(join(DIST, 'book-now.html')); if (!known.has('/book-now')) extra.push(`<url><loc>${SITE}/book-now</loc></url>`); } catch {}
 // F7 — /cabo-fishing is a duplicate of the homepage and canonicalises to "/": list the canonical homepage URL instead
@@ -117,9 +123,144 @@ const fixedImg = fixed.replace(/<image:loc>https?:\/\/images\.squarespace-cdn\.c
 // Images removed from the pages at the owner's request (src/data/removed-images.json) are removed from the image sitemap too
 const removedImgs = JSON.parse(readFileSync('src/data/removed-images.json', 'utf8')).paths.map((p) => p.split('/')[0]);
 const cleanImg = removedImgs.reduce((x, id) => x.replace(new RegExp(`\\s*<image:image>\\s*<image:loc>[^<]*${id}[^<]*</image:loc>[\\s\\S]*?</image:image>`, 'g'), ''), fixedImg);
-const sitemap = extra.length ? cleanImg.replace('</urlset>', extra.join('') + '</urlset>') : cleanImg;
+// New pages created after the migration (audit 2026-12-01): the cost page (SEO-002) and the 2 report categories (SEO-006: the
+// only complete list of each series, kept indexable). Tag pages stay out of the sitemap (noindex, follow).
+const NEW_PAGES = ['/fishing-charter-cost-san-jose-del-cabo'];
+for (const p of NEW_PAGES) { try { readFileSync(join(DIST, p.slice(1) + '.html')); if (!known.has(p)) extra.push(`<url><loc>${SITE}${p}</loc></url>`); } catch {} }
+try { for (const f of readdirSync(join(DIST, 'fishing-reports', 'category'))) if (f.endsWith('.html')) extra.push(`<url><loc>${SITE}/fishing-reports/category/${encodeURIComponent(f.replace(/\.html$/, ''))}</loc></url>`); } catch {}
+const sitemap0 = extra.length ? cleanImg.replace('</urlset>', extra.join('') + '</urlset>') : cleanImg;
+
+// SEO-007 (audit 2026-12-01): REAL lastmod dates instead of the frozen Squarespace ones.
+//   - a page = the latest of (its original Squarespace lastmod, the last git commit of its source files);
+//   - a Fishing Report = its own date (or `updated`), never older than the Squarespace value;
+//   - pages that list the latest reports (/, /fishing-reports, the categories) = also the date of the newest report they show.
+// Without git history (e.g. a build from a tarball), the original lastmod is kept: never the build time.
+const reportsMeta = readdirSync('src/content/fishing-reports').filter((f) => f.endsWith('.md')).map((f) => {
+  const src = readFileSync(join('src/content/fishing-reports', f), 'utf8');
+  const get = (k) => ((src.match(new RegExp(`^${k}:\\s*["']?(\\d{4}-\\d{2}-\\d{2})`, 'm')) || [])[1] || '');
+  const cat = ((src.match(/^category:\s*["']?([^"'\n]+)/m) || [])[1] || 'Fishing Report').trim();
+  return { slug: f.replace(/\.md$/, ''), date: [get('date'), get('updated')].sort().at(-1), cat, draft: /^draft:\s*true\s*$/m.test(src) };
+}).filter((r) => !r.draft && r.date);
+const newest = (list) => list.map((r) => r.date).sort().at(-1) || '';
+const gitDate = (files) => {
+  const ex = files.filter((x) => { try { statSync(x); return true; } catch { return false; } });
+  if (!ex.length) return '';
+  try { return execSync(`git log -1 --format=%cs -- ${ex.map((x) => JSON.stringify(x)).join(' ')}`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; }
+};
+const sources = (p) => {
+  if (p === '/') return ['src/data/original/home.json', 'src/pages/index.astro'];
+  if (p === '/fishing-boats') return ['src/data/original/fishing-boats.json', 'src/pages/fishing-boats.astro', 'src/data/boat-showcase.json'];
+  if (p === '/fishing-charters') return ['src/data/original/fishing-charters.json', 'src/pages/fishing-charters.astro'];
+  if (p === '/book-now') return ['src/pages/book-now.astro'];
+  if (p.startsWith('/fishing-reports')) return [];
+  if (NEW_PAGES.includes(p)) return [`src/pages${p}.astro`];
+  return [`src/data/original${p}.json`];
+};
+const lastmodOf = (p, orig) => {
+  const d = [orig || ''];
+  const r = p.match(/^\/fishing-reports\/([^/]+)$/);
+  if (r) d.push(reportsMeta.find((x) => x.slug === r[1])?.date || '');
+  else if (p === '/fishing-reports' || p === '/') d.push(newest(reportsMeta));
+  else if (p.startsWith('/fishing-reports/category/')) { const c = decodeURIComponent(p.split('/').pop()); d.push(newest(reportsMeta.filter((x) => x.cat === c))); }
+  d.push(gitDate(sources(p)));
+  return d.filter(Boolean).sort().at(-1) || '';
+};
+const sitemap = sitemap0.replace(/<url>([\s\S]*?)<\/url>/g, (m, inner) => {
+  const loc = (inner.match(/<loc>([^<]+)<\/loc>/) || [])[1];
+  if (!loc) return m;
+  const p = loc.replace(SITE, '') || '/';
+  const orig = (inner.match(/<lastmod>([^<]+)<\/lastmod>/) || [])[1] || '';
+  const lm = lastmodOf(p, orig);
+  if (!lm) return m;
+  return orig ? m.replace(`<lastmod>${orig}</lastmod>`, `<lastmod>${lm}</lastmod>`) : m.replace(/<\/loc>/, `</loc><lastmod>${lm}</lastmod>`);
+});
 const pages = [...known];
-writeFileSync(join(DIST, 'sitemap.xml'), sitemap);
+
+// Agent 01 round 2 (audit 2026-12-01). Reads the built HTML only; no text, title, H1 or URL changes.
+const htmlOf = (p) => { const f = join(DIST, p === '/' ? 'index.html' : decodeURIComponent(p.slice(1)) + '.html'); try { return readFileSync(f, 'utf8'); } catch { return ''; } };
+const xmlEsc = (s) => s.replace(/&(?!amp;|lt;|gt;|quot;|apos;)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// (a) Image sitemap: 73 of 93 URLs (every page created after the Squarespace export) had no <image:image>.
+//     Add the authentic photos the page itself shows in <main> (local /media files with a non-empty alt) + its og:image.
+const pageImages = (html) => {
+  const main = (html.match(/<main[\s\S]*?<\/main>/) || [''])[0];
+  const out = [];
+  for (const m of main.matchAll(/<img\b[^>]*>/g)) {
+    const t = m[0]; const src = (t.match(/\ssrc="([^"]+)"/) || [])[1]; const alt = (t.match(/\salt="([^"]*)"/) || [])[1];
+    if (!src || !alt || !alt.trim() || !/^\/(media|og)\//.test(src)) continue;
+    const u = SITE + src.split('?')[0];
+    if (!out.includes(u)) out.push(u);
+  }
+  const og = (html.match(/<meta content="([^"]+)" property="og:image"/) || html.match(/property="og:image" content="([^"]+)"/) || [])[1];
+  if (og && og.startsWith(SITE + '/') && !out.includes(og)) out.push(og);
+  return out.filter((u) => existsSync(join(DIST, decodeURIComponent(u.slice(SITE.length + 1))))).slice(0, 12);
+};
+let imgAdded = 0;
+// (b) Indexable pages the Squarespace sitemap left out (legal pages), so every indexable URL is listed.
+let sitemapR2 = sitemap;
+for (const p of ['/privacy-policy', '/terms-conditions'])
+  if (existsSync(join(DIST, p.slice(1) + '.html')) && !sitemapR2.includes(`<loc>${SITE}${p}</loc>`)) {
+    const lm = lastmodOf(p, '');
+    sitemapR2 = sitemapR2.replace('</urlset>', `<url><loc>${SITE}${p}</loc>${lm ? `<lastmod>${lm}</lastmod>` : ''}</url></urlset>`);
+  }
+sitemapR2 = sitemapR2.replace(/<url>([\s\S]*?)<\/url>/g, (m, inner) => {
+  if (inner.includes('<image:image>')) return m;
+  const loc = (inner.match(/<loc>([^<]+)<\/loc>/) || [])[1]; if (!loc) return m;
+  const imgs = pageImages(htmlOf(loc.replace(SITE, '') || '/'));
+  if (!imgs.length) return m;
+  imgAdded++;
+  return m.replace('</url>', imgs.map((u) => `<image:image><image:loc>${xmlEsc(u)}</image:loc></image:image>`).join('') + '</url>');
+});
+if (!/xmlns:image=/.test(sitemapR2)) sitemapR2 = sitemapR2.replace('<urlset', '<urlset xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
+console.log(`postbuild: image entries added to ${imgAdded} sitemap URLs`);
+writeFileSync(join(DIST, 'sitemap.xml'), sitemapR2);
+
+// (c) JSON-LD, added only where missing: BreadcrumbList on every indexable, self-canonical page (except the homepage),
+//     and a Service entity on the 10 boat pages (no price, no offer, no rating: nothing that is not on the page).
+{
+  const walkH = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walkH(p) : p.endsWith('.html') ? [p] : []; });
+  const BOATS = Object.fromEntries(JSON.parse(readFileSync('src/data/boat-showcase.json', 'utf8')).boats.map((b) => [b.slug, b.name]));
+  const SECTION = { 'fishing-boats': 'Fishing Boats', 'fishing-reports': 'Fishing Reports', 'cabo-fishing-videos': 'Cabo Fishing Videos' };
+  const strip = (s) => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+  let nb = 0, ns = 0;
+  for (const f of walkH(DIST)) {
+    const rel = relative(DIST, f).replace(/\\/g, '/');
+    if (/^(admin|booking-admin|book-now\/|404)/.test(rel)) continue;
+    let html = readFileSync(f, 'utf8');
+    // staging builds add one global `noindex, nofollow` (Base.astro): ignore it so staging and production carry the same JSON-LD
+    const own = isProd ? html : html.replace('<meta name="robots" content="noindex, nofollow">', '');
+    if (/<meta[^>]+name="robots"[^>]+noindex|<meta[^>]+content="[^"]*noindex[^"]*"[^>]+name="robots"/.test(own)) continue;
+    const path = rel === 'index.html' ? '/' : '/' + rel.replace(/\.html$/, '');
+    const url = SITE + path.split('/').map((s) => encodeURIComponent(s)).join('/');
+    const can = (html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"|<link[^>]+href="([^"]+)"[^>]+rel="canonical"/) || []).slice(1).find(Boolean);
+    if (path === '/' || !can || decodeURIComponent(can) !== decodeURIComponent(url)) continue;
+    const h1 = strip((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '');
+    const title = strip((html.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '');
+    const name = h1 || title.split(' | ')[0];
+    const add = [];
+    if (!html.includes('"BreadcrumbList"') && name) {
+      const segs = path.split('/').filter(Boolean);
+      const items = [{ name: 'Home', item: SITE + '/' }];
+      if (segs.length > 1 && SECTION[segs[0]]) items.push({ name: SECTION[segs[0]], item: `${SITE}/${segs[0]}` });
+      items.push({ name, item: url });
+      add.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, ...x })) });
+      nb++;
+    }
+    if (/^\/fishing-boats\/[^/]+$/.test(path) && !html.includes('"@type":"Service"')) {
+      const desc = (html.match(/<meta[^>]+name="description"[^>]+content="([^"]*)"|<meta[^>]+content="([^"]*)"[^>]+name="description"/) || []).slice(1).find(Boolean) || '';
+      const img = (html.match(/<meta content="([^"]+)" property="og:image"/) || html.match(/property="og:image" content="([^"]+)"/) || [])[1];
+      const boat = BOATS[path.split('/').pop()] || name.split(/\s[–-]\s/)[0].replace(/^#\d+:?\s*/, '').trim();
+      add.push({ '@context': 'https://schema.org', '@type': 'Service', '@id': `${url}#service`, name: `Private fishing charter on the ${boat}`,
+        serviceType: 'Private sportfishing charter', url, description: strip(desc), ...(img ? { image: img } : {}),
+        provider: { '@id': `${SITE}/#business` }, areaServed: { '@type': 'Place', name: 'San José del Cabo, Baja California Sur, Mexico' } });
+      ns++;
+    }
+    if (!add.length) continue;
+    const tags = add.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('');
+    html = html.replace('</head>', tags + '</head>');
+    writeFileSync(f, html);
+  }
+  console.log(`postbuild: JSON-LD added — BreadcrumbList on ${nb} pages, Service on ${ns} boat pages`);
+}
 
 writeFileSync(
   join(DIST, 'robots.txt'),

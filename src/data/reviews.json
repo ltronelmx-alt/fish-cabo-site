@@ -4,6 +4,7 @@
     "verifiedAt": "2026-11-04",
     "listingUrl": "https://www.google.com/maps/place/Exotic+Fish+Cabo/@23.0600625,-109.6706875,17z/data=!4m6!3m5!1s0x86af50aeb0005895:0xc39faa176af51459!8m2!3d23.0600625!4d-109.6706875!16s%2Fg%2F11c0pj78pt",
     "allReviewsUrl": "https://g.page/r/CVkU9WoXqp_DEBM",
+    "writeReviewUrl": "https://g.page/r/CVkU9WoXqp_DEBM/review",
     "items": [
       {
         "id": "g-101640265681105381514",
@@ -14,15 +15,6 @@
         "date": "2026-05",
         "dateLabel": "2026",
         "url": "https://www.google.com/maps/reviews/data=!4m5!14m4!1m3!1m2!1s101640265681105381514!2s0x86af50aeb0005895:0xc39faa176af51459"
-      },
-      {
-        "id": "g-105099981144725820527",
-        "author": "Agnes xE Benitez",
-        "rating": 5,
-        "text": "I’ve been a loyal client of Exotic for over 15 years… An excursion with Exotic is always pure joy: impeccable vibes, effortless elegance, and, of course, fish… an abundance of fish!",
-        "date": "2026-04",
-        "dateLabel": "2026",
-        "url": "https://www.google.com/maps/reviews/data=!4m5!14m4!1m3!1m2!1s105099981144725820527!2s0x86af50aeb0005895:0xc39faa176af51459"
       },
       {
         "id": "g-116314337626315953153",
@@ -56,6 +48,7 @@
   "tripadvisor": {
     "verifiedAt": "2026-11-04",
     "allReviewsUrl": "https://www.tripadvisor.com/Attraction_Review-g152516-d9569970-Reviews-Exotic_Fish_Cabo_Sportfishing_Charter-San_Jose_del_Cabo_Los_Cabos_Baja_California.html",
+    "writeReviewUrl": "https://www.tripadvisor.com/UserReviewEdit-g152516-d9569970-Exotic_Fish_Cabo_Sportfishing_Charter-San_Jose_del_Cabo_Los_Cabos_Baja_California.html",
     "items": [
       {
         "id": "ta-1073477935",
@@ -95,8 +88,14 @@
         "text": "They knew we were all inexperienced fisherman and they basically took care of everything except reeling in the fish! We caugt 4 Yellow fin tuna…",
         "date": "2025-08-20",
         "url": "https://www.tripadvisor.com/ShowUserReviews-g152516-d9569970-r1025742240-Exotic_Fish_Cabo_Sportfishing_Charter-San_Jose_del_Cabo_Los_Cabos_Baja_Californ.html"
-      },
-      {
+      }
+    ]
+  },
+  "excluded": [
+    {
+      "platform": "tripadvisor",
+      "reason": "Owner decision 2026-12-01 (audit CRO-005): author name matches the owner's affiliated business Cabo Casita Keeper — removed from commercial display. Original review left untouched on Tripadvisor.",
+      "review": {
         "id": "ta-1017994206",
         "author": "Cabo Casita Keeper",
         "authorMeta": "San Jose del Cabo, Mexico",
@@ -106,6 +105,19 @@
         "date": "2025-07-13",
         "url": "https://www.tripadvisor.com/ShowUserReviews-g152516-d9569970-r1017994206-Exotic_Fish_Cabo_Sportfishing_Charter-San_Jose_del_Cabo_Los_Cabos_Baja_Californ.html"
       }
-    ]
-  }
+    },
+    {
+      "platform": "google",
+      "reason": "Owner decision 2026-12-01 (audit CRO-004): same testimonial as Tripadvisor ta-1055459421 (Agnès B) — duplicate removed, the Tripadvisor copy stays displayed verbatim.",
+      "review": {
+        "id": "g-105099981144725820527",
+        "author": "Agnes xE Benitez",
+        "rating": 5,
+        "text": "I’ve been a loyal client of Exotic for over 15 years… An excursion with Exotic is always pure joy: impeccable vibes, effortless elegance, and, of course, fish… an abundance of fish!",
+        "date": "2026-04",
+        "dateLabel": "2026",
+        "url": "https://www.google.com/maps/reviews/data=!4m5!14m4!1m3!1m2!1s105099981144725820527!2s0x86af50aeb0005895:0xc39faa176af51459"
+      }
+    }
+  ]
 }

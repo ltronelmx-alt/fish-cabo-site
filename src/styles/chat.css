@@ -13,8 +13,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, translate 0.25s ease;
   animation: efc-pulse 2s infinite;
+  translate: 0 calc(-1 * var(--efc-lift, 0px)); /* set by efc-chat.js only while a BOOK button would be under the bubble */
 }
 #efc-chat-bubble:hover {
   transform: scale(1.1);
@@ -94,7 +95,7 @@
 }
 #efc-lang-selector button:hover, #efc-lang-selector button.active {
   background: white;
-  color: #128C7E;
+  color: #0F7D70; /* a11y 2026-12-01: was #128C7E (4.1:1 on white) → 5.0:1 */
 }
 #efc-close {
   background: none;
@@ -143,7 +144,7 @@
   box-shadow: 0 1px 2px rgba(0,0,0,0.1);
 }
 .efc-user {
-  background: #25D366;
+  background: #25D366; /* owner decision pending (A11Y-003): keep the original green until approved */
   color: white;
   align-self: flex-end;
   border-bottom-right-radius: 4px;
@@ -154,7 +155,8 @@
   margin-top: 4px;
   text-align: right;
 }
-.efc-bot .efc-time { color: #aaa; text-align: left; }
+.efc-bot .efc-time { color: #737373; text-align: left; } /* a11y: was #aaa (2.3:1) → 4.7:1 */
+.efc-user .efc-time { color: #eef7f6; } /* a11y: was #999 on green (1.4:1) → ≥4.5:1 */
 
 .efc-actions {
   display: flex;
@@ -165,7 +167,7 @@
 .efc-btn {
   background: #fff;
   border: 1px solid #25D366;
-  color: #128C7E;
+  color: #0F7D70; /* a11y: was #128C7E (4.1:1) → 5.0:1 */
   padding: 6px 12px;
   border-radius: 16px;
   font-size: 12px;
@@ -180,7 +182,7 @@
   color: white;
 }
 .efc-btn-primary {
-  background: #25D366;
+  background: #25D366; /* owner decision pending (A11Y-003) */
   color: white;
   border: none;
   padding: 10px 16px;
@@ -272,3 +274,10 @@
 
 /* Cloudflare version: keep the bubble above the mobile BOOK NOW bar */
 @media (max-width: 800px) { #efc-chat-bubble { bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; right: 14px !important; width: 54px; height: 54px; } }
+
+/* a11y 2026-12-01: visible keyboard focus in the chat (mouse/touch clicks unchanged) */
+#efc-chat-bubble:focus-visible { outline: 3px solid #0B6157; outline-offset: 3px; }
+#efc-chat-window :focus-visible { outline: 2px solid #0B6157; outline-offset: 2px; }
+#efc-header :focus-visible { outline-color: #fff; }
+#efc-input:focus-visible { outline: none; border-color: #0F7D70; box-shadow: 0 0 0 2px rgba(15, 125, 112, 0.35); }
+@media (prefers-reduced-motion: reduce) { #efc-chat-bubble { transition: none; } }

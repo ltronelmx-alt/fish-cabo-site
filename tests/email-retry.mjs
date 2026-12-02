@@ -21,7 +21,7 @@ const mock = http.createServer((req, res) => {
 }).listen(MOCK, '127.0.0.1');
 
 rmSync(PERSIST, { recursive: true, force: true });
-const wr = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--persist-to', PERSIST, '--test-scheduled',
+const wr = spawn('npx', ['wrangler', 'dev', '--local', '--port', String(PORT), '--persist-to', PERSIST, '--test-scheduled',
   ...['ADMIN_PASSWORD:' + PASS, 'CONTACT_TO:' + OWNER, 'CONTACT_FROM:Exotic Fish Cabo TEST <bookings@example.test>', 'RESEND_API_KEY:re_mock_local',
     `RESEND_API_BASE:http://127.0.0.1:${MOCK}`, 'SITE_ENV:staging', `SITE_URL:${BASE}`].flatMap((v) => ['--var', v])], { stdio: 'ignore', detached: true });
 for (let i = 0; i < 60; i++) { try { if ((await fetch(BASE + '/api/booking/boats')).ok) break; } catch {} await sleep(1000); }

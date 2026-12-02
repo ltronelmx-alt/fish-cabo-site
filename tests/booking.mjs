@@ -17,6 +17,10 @@ const DEPOSITS = { 'boat-01': 100, 'boat-02': 200, 'boat-03': 200, 'boat-04': 20
 // Owner-approved prices (2026-11-08) — the test's own copy, compared with what the server answers. null = not offered.
 const PRICES = { 'boat-01': [350, null], 'boat-02': [550, 600], 'boat-03': [680, 800], 'boat-04': [640, 800], 'boat-05': [1500, 1800], 'boat-06': [1400, 1600], 'boat-07': [1600, 1900], 'boat-08': [2700, 3000], 'boat-09': [3000, 3500], 'boat-10': [4500, 5000] };
 const price = (id, h) => PRICES[id][h === 6 ? 0 : 1];
+// Pricing rule (owner 2026-12-01): card payment provision = ceil(deposit / 0.925) − deposit (net deposit preserved) whole USD, INCLUDED in the card price
+// (the former +6 % card fee at checkout is gone). Test's own copy of the owner's table, compared with the server.
+const PROVISION = { 100: 9, 200: 17, 300: 25, 400: 33, 500: 41, 1000: 82 };
+const prov = (id) => PROVISION[DEPOSITS[id]];
 const COMBOS = Object.keys(PRICES).flatMap((id) => [6, 8].filter((h) => price(id, h) != null).map((h) => [id, h]));
 const CAP = { 'boat-01': 2, 'boat-02': 3, 'boat-03': 4, 'boat-04': 6, 'boat-05': 8, 'boat-06': 5, 'boat-07': 6, 'boat-08': 8, 'boat-09': 10, 'boat-10': 6 };
 
@@ -84,8 +88,8 @@ try {
 
   section = 'SHOW MY PRICE (quote)';
   let qok = true, qinfo = '';
-  for (const [id, h] of COMBOS) { const [qs1, qj] = await quote({ boat: id, hours: h, date: day(200) }, undefined, `192.0.2.${100 + COMBOS.findIndex((c) => c[0] === id && c[1] === h)}`); if (qs1 !== 200 || qj.total !== price(id, h) || 'deposit' in qj || 'prices' in qj) { qok = false; qinfo += `${id}/${h}: ${qs1} ${JSON.stringify(qj)} `; } }
-  t('19 quotes = approved total price, one combination per answer, no deposit/grid', qok, qinfo);
+  for (const [id, h] of COMBOS) { const [qs1, qj] = await quote({ boat: id, hours: h, date: day(200) }, undefined, `192.0.2.${100 + COMBOS.findIndex((c) => c[0] === id && c[1] === h)}`); if (qs1 !== 200 || qj.total !== price(id, h) || qj.cardTotal !== price(id, h) + prov(id) || qj.cardProvisionPct !== 7.5 || 'deposit' in qj || 'cardDeposit' in qj || 'prices' in qj) { qok = false; qinfo += `${id}/${h}: ${qs1} ${JSON.stringify(qj)} `; } }
+  t('19 quotes = approved total price (Wise) + card price = total + ceil(deposit / 0.925) − deposit (net deposit preserved), one combination per answer, no deposit/grid', qok, qinfo);
   [s, j] = await quote({ boat: 'boat-01', hours: 8, date: day(200) });
   t('Boat #1 8 hours → refused (not offered)', s === 409 && j.code === 'DURATION' && !('total' in j));
   [s, j] = await quote({ boat: 'boat-02', hours: 7, date: day(200) });
@@ -95,14 +99,15 @@ try {
   [s, j] = await quote({ boat: 'boat-02', hours: 6, date: day(200) }, { origin: 'https://evil.example', 'x-efc-quote': '1' });
   t('cross-origin quote → 403', s === 403);
   [s, j] = await quote({ boat: 'boat-02', hours: 6, date: day(0) });
-  t('quote for a date less than 24 h away → refused, no price', s === 409 && !('total' in j));
+  t('quote for today (booking deadline 15:00 the day before passed) → refused, no price', s === 409 && j.code === 'CUTOFF' && !('total' in j));
   let sumOk = true, sumInfo = '';
   for (const [id, h] of COMBOS) {
     const [, sj] = await summaryApi({ boat: id, hours: h });
-    const dep = DEPOSITS[id], tot = price(id, h), fee = Math.round(dep * 6), charge = dep * 100 + fee;
-    if (!(sj.ok && sj.total === tot && sj.deposit === dep && sj.balance === tot - dep && sj.cardFeeCents === fee && sj.cardChargeCents === charge && sj.wiseChargeCents === dep * 100 && sj.cardFeePct === 6)) { sumOk = false; sumInfo += `${id}/${h} ${JSON.stringify(sj)} `; }
+    const dep = DEPOSITS[id], tot = price(id, h), pv = prov(id), charge = (dep + pv) * 100;
+    if (!(sj.ok && sj.total === tot && sj.deposit === dep && sj.balance === tot - dep && sj.cardProvisionCents === pv * 100 && sj.cardTotal === tot + pv && sj.cardDeposit === dep + pv && sj.cardChargeCents === charge
+      && sj.cardTotal - sj.cardDeposit === sj.balance && sj.wiseChargeCents === dep * 100 && sj.cardProvisionPct === 7.5 && !('cardFeeCents' in sj) && !('cardFeePct' in sj))) { sumOk = false; sumInfo += `${id}/${h} ${JSON.stringify(sj)} `; }
   }
-  t('final summary for all 19: deposit, balance = total − deposit, card fee = 6% of the deposit (cents), Wise = deposit', sumOk, sumInfo);
+  t('final summary for all 19: card price = total + ceil(deposit / 0.925) − deposit (net deposit preserved), charged online = deposit + provision (whole $), balance = total − deposit (unchanged), Wise = total / deposit, no fee field', sumOk, sumInfo);
   [s, j] = await summaryApi({ boat: 'boat-01', hours: 8 });
   t('summary refuses Boat #1 8 hours', s === 400);
 
@@ -116,7 +121,7 @@ try {
     const tiers = scale.join(' ').replace(/<[^>]+>/g, ' ').match(/\$[\d,]+(?:\s*[–-]\s*[\d,]+)?\+?/g) || [];
     const approved = [1, 2, 3, 4].map((n) => String(sc[n])).join(' ');
     t('/book-now HTML contains no price or deposit amount (only the approved $ price scale)', scale.length === 1 && tiers.length > 0 && tiers.every((x) => approved.includes(x)) && !/\$\s?\d/.test(html.replace(scale[0], '')) && !/depositUsd|price6|price8/.test(html), JSON.stringify(tiers)); }
-  t('/book-now: SHOW MY PRICE, exact card label, legal statement (no checkbox), WhatsApp request', html.includes('SHOW MY PRICE') && html.includes('Card via Stripe (+6% processing fee)') && html.includes('By completing your booking, you agree to our <a href="/terms-conditions"') && html.includes('acknowledge our <a href="/privacy-policy"') && !/name="consent"/.test(html) && /id="req" href="https:\/\/wa\.me\/526241223506"/.test(html));
+  t('/book-now: SHOW MY PRICE, exact card label, legal statement (no checkbox), request availability opens the chat (no WhatsApp)', html.includes('SHOW MY PRICE') && html.includes('<b>Card via Stripe</b><small class="bk-wallets">Apple Pay &amp; Google Pay accepted</small>') && !/\+ ?6 ?%|6% processing|processing fee/i.test(html) && html.includes('By completing your booking, you agree to our <a href="/terms-conditions"') && html.includes('acknowledge our <a href="/privacy-policy"') && !/name="consent"/.test(html) && /id="req" href="\/contact" data-efc-chat-open/.test(html) && !/wa\.me|api\.whatsapp|6241223506/.test(html) && html.includes('Bookings close at 3:00 PM (Los Cabos local time) the day before your fishing trip.') && !html.includes('Book at least 24 hours'));
   [ps, html, hd] = await get('/book-now/confirmation');
   t('/book-now/confirmation noindex (meta + header)', ps === 200 && html.includes('content="noindex, nofollow"') && /noindex/.test(hd.get('x-robots-tag') || ''));
   [ps, html, hd] = await get('/book-now/canceled');
@@ -159,7 +164,7 @@ try {
   const forgedCookie = cookie.replace(/\.[a-f0-9]{4}/, '.0000');
   t('forged cookie → 401', (await fetch(BASE + '/api/admin/overview', { headers: { cookie: forgedCookie } })).status === 401);
   [s, j] = await get('/api/admin/overview', { admin: true });
-  t('session works; holds 35 min / 24 h / 48 h, notice 24 h, departure 6:30', s === 200 && j.boats.length === 10 && j.settings.min_lead_hours === 24 && j.settings.stripe_fee_pct === 6 && j.settings.wise_hold_hours === 24 && j.settings.stripe_hold_minutes === 35 && j.settings.override_hold_hours === 48 && j.settings.departure_hour_local === 6 && j.settings.departure_minute_local === 30);
+  t('session works; holds 35 min / 24 h / 48 h, departure 6:30 (notice = 15:00 the day before, not a setting)', s === 200 && j.boats.length === 10 && j.settings.card_provision_pct === 7.5 && j.settings.wise_hold_hours === 24 && j.settings.stripe_hold_minutes === 35 && j.settings.override_hold_hours === 48 && j.settings.departure_hour_local === 6 && j.settings.departure_minute_local === 30);
   t('database seeded with the approved prices and deposits (19 combinations)', j.boats.every((b) => b.p6 === price(b.id, 6) && b.p8 === price(b.id, 8) && b.deposit_usd === DEPOSITS[b.id]), JSON.stringify(j.boats.map((b) => [b.id, b.p6, b.p8, b.deposit_usd])));
   [s, j] = await admin('price', { boat: 'boat-01', field: 'price6', value: 12.5 });
   t('price validation (whole USD)', s === 400);
@@ -195,8 +200,8 @@ try {
   [s, j] = await reserve(customer('boat-01', day(-1)));
   t('past date refused', s === 409);
   [s, j] = await reserve(customer('boat-01', day(0)));
-  t('today refused (24 h minimum notice), neutral message', s === 409 && j.code === 'UNAVAILABLE');
-  t('availability today (< 24 h) = unavailable, reason not disclosed', (await avail('boat-01', day(0))) === 'unavailable');
+  t('today refused (booking deadline 15:00 the day before), deadline message', s === 409 && j.code === 'CUTOFF' && /3:00 PM/.test(j.error));
+  t('availability today (deadline passed) = unavailable, reason not disclosed', (await avail('boat-01', day(0))) === 'unavailable');
   [s, j] = await reserve(customer('boat-01', day(6), 6, 'stripe', { email: 'nope' })); t('bad email refused', s === 400 && j.field === 'email');
   [s, j] = await reserve(customer('boat-01', day(6), 6, 'stripe', { people: 3 })); t('people > boat capacity refused (#1 = 2)', s === 400 && j.field === 'people');
   [s, j] = await reserve(customer('boat-01', day(6), 7)); t('duration must be 6 or 8', s === 400);
@@ -223,13 +228,13 @@ try {
     const tag = `${id} ${hours} h`;
     [s, j] = await reserve(customer(id, date, hours));
     const sess = j.redirect && sessionOf(j.redirect);
-    const charge = Math.round(deposit * 106);
-    t(`${tag}: Stripe charge = deposit ${deposit} + 6% = ${(charge / 100).toFixed(2)} USD`, s === 200 && !!sess && sess.amount_total === charge && sess.currency === 'usd' && +sess.params.expires_at - Date.now() / 1000 >= 1790, JSON.stringify(j));
+    const pv = prov(id), charge = (deposit + pv) * 100;
+    t(`${tag}: Stripe charge = deposit ${deposit} + provision ${pv} = ${(charge / 100).toFixed(2)} USD (card deposit, no fee line)`, s === 200 && !!sess && sess.amount_total === charge && !/fee|6 ?%/i.test(sess.params['line_items[0][price_data][product_data][description]'] || '') && sess.currency === 'usd' && +sess.params.expires_at - Date.now() / 1000 >= 1790, JSON.stringify(j));
     if (!sess) continue;
     t(`${tag}: duration in Stripe metadata (session + payment)`, sess.params['metadata[trip_duration_hours]'] === String(hours) && sess.params['payment_intent_data[metadata][trip_duration_hours]'] === String(hours) && sess.params['line_items[0][price_data][product_data][name]'].includes(`${hours}-hour trip`));
     const st1 = await status(sess.params.success_url);
-    const row = sql(`SELECT hours, total_usd, deposit_usd, balance_usd FROM reservations WHERE ref='${st1.ref}'`)[0];
-    t(`${tag}: saved duration ${hours}, total ${total}, deposit ${deposit}, balance ${balance}`, row.hours === hours && row.total_usd === total && row.deposit_usd === deposit && row.balance_usd === balance, JSON.stringify(row));
+    const row = sql(`SELECT hours, total_usd, deposit_usd, balance_usd, fee_cents, charge_cents FROM reservations WHERE ref='${st1.ref}'`)[0];
+    t(`${tag}: saved duration ${hours}, total ${total}, deposit ${deposit}, balance ${balance} (unchanged), provision ${pv * 100} ¢, charge ${charge} ¢`, row.hours === hours && row.total_usd === total && row.deposit_usd === deposit && row.balance_usd === balance && row.fee_cents === pv * 100 && row.charge_cents === charge, JSON.stringify(row));
     t(`${tag}: before payment → no email at all`, st1.status === 'AWAITING_PAYMENT' && emails(st1.ref).length === 0);
     const other = price(id, hours === 6 ? 8 : 6) != null ? (hours === 6 ? 8 : 6) : hours; // Boat #1: 6 h only → same duration again
     const [s2, j2] = await reserve(customer(id, date, other));
@@ -237,19 +242,19 @@ try {
     const [w] = await webhook('checkout.session.completed', sess);
     const st2 = await status(sess.params.success_url);
     const em = emails(st2.ref);
-    t(`${tag}: verified webhook → CONFIRMED, exactly 1 owner email + 1 customer deposit receipt`, w === 200 && st2.status === 'CONFIRMED' && em.filter((e) => e.kind === 'owner_confirmed' && e.recipient === 'owner@example.test').length === 1 && em.filter((e) => e.kind === 'customer_deposit_receipt' && e.recipient === 'customer@example.test').length === 1 && em.length === 2, JSON.stringify(em));
+    t(`${tag}: verified webhook → CONFIRMED, exactly 1 owner email + 1 customer deposit receipt`, w === 200 && st2.status === 'CONFIRMED' && em.filter((e) => e.kind === 'owner_confirmed' && e.recipient === 'owner@example.test').length === 1 && em.filter((e) => e.kind === 'customer_deposit_receipt' && e.recipient === 'customer@example.test').length === 1 && em.filter((e) => e.kind !== 'owner_whatsapp').length === 2 && em.filter((e) => e.kind === 'owner_whatsapp').length === 1, JSON.stringify(em)); // + the private WhatsApp hook record (disabled: not operational, 2026-12-01)
     const ob = body(st2.ref, 'owner_confirmed')[0];
     t(`${tag}: owner email shows "${hours} HOURS" first + all contact-form fields + amounts`, ob.subject.includes(`${hours} HOURS`) && ob.body.includes(`TRIP DURATION: ${hours} HOURS`) && ob.body.indexOf(`TRIP DURATION: ${hours} HOURS`) < ob.body.indexOf('Booking reference') &&
-      ['First name: Test', 'Last name: Customer', 'Email: customer@example.test', 'Phone: +1 555 010 0000', `Date: ${date}`, 'People aboard: 2', `Duration: ${hours === 6 ? '3/4 day (6 hours)' : 'Full day (8 hours)'}`, 'Message: Test booking', `Booking reference: ${st2.ref}`, `Boat: Boat #${i + 1} (${SIZE[id]} ft)`, `Total charter price: $${total.toLocaleString('en-US')} USD`, `Required deposit: $${deposit.toLocaleString('en-US')}.00 USD`, `Deposit verified: $${deposit.toLocaleString('en-US')}.00 USD`,
-        `Card processing fee: $${(deposit * 0.06).toFixed(2)} USD`, `Total charged to the customer: $${(deposit * 1.06).toLocaleString('en-US', { minimumFractionDigits: 2 })} USD`, `Remaining balance (cash on the fishing day): $${balance.toLocaleString('en-US')} USD`,
-        'Payment method: Card via Stripe', 'Payment status: VERIFIED', 'Verified at: ', `Transaction reference: ${sess.payment_intent}`, 'Status: CONFIRMED', 'People aboard: 2', 'Special requests / notes: Test booking'].every((x) => ob.body.includes(x)), ob.body);
+      ['First name: Test', 'Last name: Customer', 'Email: customer@example.test', 'Phone: +1 555 010 0000', `Date: ${date}`, 'People aboard: 2', `Duration: ${hours === 6 ? '3/4 day (6 hours)' : 'Full day (8 hours)'}`, 'Message: Test booking', `Booking reference: ${st2.ref}`, `Boat: Boat #${i + 1} (${SIZE[id]} ft)`, `Total charter price: $${total.toLocaleString('en-US')} USD base — card price paid by the customer $${(total + pv).toLocaleString('en-US')} USD`, `Required deposit: $${deposit.toLocaleString('en-US')}.00 USD`, `Deposit verified: $${deposit.toLocaleString('en-US')}.00 USD`,
+        `Payment provision 7.5% included: $${pv}.00 USD (covers card processing; your net deposit $${deposit.toLocaleString('en-US')}.00 USD)`, `Total charged to the customer: $${(deposit + pv).toLocaleString('en-US', { minimumFractionDigits: 2 })} USD`, `Remaining balance (cash on the fishing day): $${balance.toLocaleString('en-US')} USD`,
+        'Payment method: Card via Stripe', 'Payment status: VERIFIED', 'Verified at: ', `Transaction reference: ${sess.payment_intent}`, 'Status: CONFIRMED', 'People aboard: 2', 'Special requests / notes: Test booking'].every((x) => ob.body.includes(x)) && !/processing fee|6 ?%/i.test(ob.body), ob.body);
     t(`${tag}: no vessel name in customer-facing texts (Stripe line item, customer email)`, sess.params['line_items[0][price_data][product_data][name]'].includes(`Boat #${i + 1} (${SIZE[id]} ft)`) && !/Panga|Console|Cuddy|Flybridge|Catamaran|Machine/.test(sess.params['line_items[0][price_data][product_data][name]'] + sess.params['metadata[boat]']));
     const cb = body(st2.ref, 'customer_deposit_receipt')[0];
-    const fee = (deposit * 0.06).toFixed(2), chargeTxt = (deposit * 1.06).toLocaleString('en-US', { minimumFractionDigits: 2 });
+    const chargeTxt = (deposit + pv).toLocaleString('en-US', { minimumFractionDigits: 2 });
     t(`${tag}: customer gets the DEPOSIT RECEIPT (subject, name, ref, Boat #${i + 1}, date, ${hours} hours, total, deposit received, balance, wait-for-neutral "our team" text, 2026-11-09)`,
       cb.subject === '[TEST] Exotic Fish Cabo — Deposit Received' && cb.body.startsWith('Dear Test,') &&
       ['Thank you for your deposit. Your booking has been received and your fishing date has been reserved.', `Booking reference: ${st2.ref}`, `Boat: Boat #${i + 1}`, `Trip date: ${longDate(date)}`, `Trip duration: ${hours} hours`,
-        `Total charter price: $${total.toLocaleString('en-US')} USD`, `Deposit received: $${deposit.toLocaleString('en-US')}.00 USD (card payment of $${chargeTxt} USD including the $${fee} USD processing fee)`, `Remaining balance: $${balance.toLocaleString('en-US')} USD`,
+        `Total charter price: $${(total + pv).toLocaleString('en-US')} USD (card price)`, `Deposit received: $${chargeTxt} USD (paid online by card)`, `Remaining balance: $${balance.toLocaleString('en-US')} USD`,
         'Our team will personally send you a separate official booking confirmation email, including your departure time, meeting point, marina directions, and all necessary information for your fishing trip.',
         'Please wait for this personal confirmation email before making your way to the marina.'].every((x) => cb.body.includes(x)), cb.body);
     t(`${tag}: the automatic receipt is NOT the official confirmation (no marina link, no meeting time, no TORO)`, !cb.body.includes('maps.app.goo.gl') && !/6:30am|TORO|Logistics:/.test(cb.body) && emails(st2.ref).every((e) => e.kind !== 'customer_confirmed'));
@@ -339,7 +344,7 @@ try {
   section = 'Wise';
   [s, j] = await reserve(customer('boat-07', day(41), 8, 'wise'));
   const wq = qs(j.redirect); let wst = await status(j.redirect);
-  t('Wise → AWAITING_PAYMENT_VERIFICATION, 24 h hold, deposit without fee', s === 200 && wst.status === 'AWAITING_PAYMENT_VERIFICATION' && wst.chargeCents === 40000 && wst.feeCents === 0 && Math.abs(Date.parse(wst.holdExpiresAt) - Date.now() - 24 * 3600e3) < 120e3 && wst.wiseUrl === 'https://wise.com/pay/me/loict92');
+  t('Wise → AWAITING_PAYMENT_VERIFICATION, 24 h hold, deposit without fee', s === 200 && wst.status === 'AWAITING_PAYMENT_VERIFICATION' && wst.chargeCents === 40000 && wst.feeCents === 0 && wst.price === wst.total && Math.abs(Date.parse(wst.holdExpiresAt) - Date.now() - 24 * 3600e3) < 120e3 && wst.wiseUrl === 'https://wise.com/pay/me/loict92');
   t('Wise pending → customer instructions + ONE "WISE — PENDING PAYMENT" owner alert, no confirmation/receipt', emails(wq.ref, 'customer_wise_pending').length === 1 && emails(wq.ref, 'owner_wise_pending').length === 1 && emails(wq.ref, 'owner_wise_pending')[0].recipient === 'owner@example.test' && emails(wq.ref, 'owner_confirmed').length === 0 && emails(wq.ref, 'customer_deposit_receipt').length === 0);
   {
     const ob = sql(`SELECT e.subject, e.body FROM email_log e JOIN reservations r ON r.id=e.reservation_id WHERE r.ref='${wq.ref}' AND e.kind='owner_wise_pending'`)[0] || {};
@@ -364,7 +369,7 @@ try {
   [s, j] = await admin('action', { id: wid, action: 'confirm_wise', amount: 400, confirm: 'VERIFIED', wiseRef: 'TR-1' });
   wst = await status(j.ok ? `/x?ref=${wq.ref}&t=${wq.t}` : '/x');
   const wob = sql(`SELECT e.body FROM email_log e JOIN reservations r ON r.id=e.reservation_id WHERE r.ref='${wq.ref}' AND e.kind='owner_confirmed'`)[0]?.body || '';
-  t('Wise owner email: verified amount, no card fee, Wise reference, VERIFIED', ['Deposit verified: $400.00 USD', 'Card processing fee: none', 'Total charged to the customer: $400.00 USD', 'Payment method: Wise', 'Payment status: VERIFIED', 'Transaction reference: TR-1'].every((x) => wob.includes(x)), wob);
+  t('Wise owner email: verified amount, no card fee, Wise reference, VERIFIED', ['Deposit verified: $400.00 USD', 'Payment provision: none (no card processing)', 'Total charged to the customer: $400.00 USD', 'Payment method: Wise', 'Payment status: VERIFIED', 'Transaction reference: TR-1'].every((x) => wob.includes(x)), wob);
   t('owner verifies the Wise payment → CONFIRMED, 1 owner email + 1 customer deposit receipt', s === 200 && wst.status === 'CONFIRMED' && emails(wq.ref, 'owner_confirmed').length === 1 && emails(wq.ref, 'customer_deposit_receipt').length === 1);
   [s] = await admin('action', { id: wid, action: 'confirm_wise', amount: 400, confirm: 'VERIFIED' });
   t('confirming twice → refused, still one owner email', s === 409 && emails(wq.ref, 'owner_confirmed').length === 1);
@@ -433,7 +438,7 @@ try {
   t('public availability for that day still unavailable (no automatic second trip)', (await avail('boat-09', c9.date)) === 'unavailable' && (await reserve(customer('boat-09', c9.date)))[0] === 409);
   let [pst, , phd] = await get(new URL(ov.payUrl).pathname + new URL(ov.payUrl).search);
   const so = sessions.get((phd.get('location') || '').split('/pay/')[1]);
-  t('payment link → Stripe Checkout for deposit + 6%', pst === 303 && so && so.amount_total === 53000);
+  t('payment link → Stripe Checkout for the card deposit = ceil($500 / 0.925) = $541 ($41 provision, net deposit preserved) = 54100 ¢; payment-request email has no fee wording', pst === 303 && so && so.amount_total === 54100 && sql(`SELECT fee_cents, charge_cents, balance_usd FROM reservations WHERE ref='${ov.ref}'`)[0].charge_cents === 54100 && sql(`SELECT balance_usd FROM reservations WHERE ref='${ov.ref}'`)[0].balance_usd === 3000 && (() => { const b = sql(`SELECT e.body FROM email_log e JOIN reservations r ON r.id = e.reservation_id WHERE r.ref = '${ov.ref}' AND e.kind = 'customer_payment_request'`)[0].body; return b.includes('Pay your $541.00 USD deposit by card (Apple Pay & Google Pay accepted)') && !/6 ?%|card fee|processing fee/i.test(b); })());
   [w1, wj] = await webhook('checkout.session.completed', so);
   t('second trip confirmed only after the verified payment, owner + customer emailed once', wj.result === 'confirmed' && (await status(ov.statusUrl)).status === 'CONFIRMED' && emails(ov.ref, 'owner_confirmed').length === 1 && emails(ov.ref, 'customer_deposit_receipt').length === 1);
   t('first trip still confirmed, 2 active trips that day', (await status(c9.url)).status === 'CONFIRMED' && sql(`SELECT COUNT(*) n FROM reservations WHERE boat_id='boat-09' AND date='${c9.date}' AND holds_slot=1 AND status='CONFIRMED'`)[0].n === 2);
@@ -508,9 +513,11 @@ try {
   t('unblock', (await avail('boat-01', day(80))) === 'available');
   [s, j] = await admin('settings', { wise_hold_hours: 9999 });
   t('settings validated', s === 400);
-  [s, j] = await admin('settings', { min_lead_hours: 48 });
-  t('settings saved (minimum notice 48 h)', s === 200 && (await avail('boat-01', day(1))) === 'unavailable');
-  await admin('settings', { min_lead_hours: 24 });
+  [s, j] = await admin('settings', { min_lead_hours: 0 });
+  t('old "minimum notice" setting refused (the 15:00 deadline is fixed, no bypass)', s === 400);
+  [s, j] = await admin('settings', { booking_window_days: 400 });
+  t('settings saved (booking window)', s === 200);
+  await admin('settings', { booking_window_days: 365 });
   [s, j] = await reserve(customer('boat-08', day(84), 6, 'stripe', { message: '=HYPERLINK("http://x")' }));
   const csv = await (await fetch(BASE + '/api/admin/export.csv', { headers: { cookie } })).text();
   t('CSV export with all bookings, formula injection neutralised', csv.includes('ref,boat_number') && csv.includes(`"'=HYPERLINK`) && csv.split('\r\n').length > 20);

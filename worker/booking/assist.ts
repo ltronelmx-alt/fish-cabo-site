@@ -7,12 +7,12 @@
 // a price, an availability or a confirmation. Workers AI (free daily allocation) is only used to UNDERSTAND a message the
 // rules could not parse, and is capped (ASSIST_AI_DAILY_MAX calls/day, shared Free-plan quota → errors, never a bill).
 import { db, boats as loadBoats, findOptions, dayStates, priceOf, durationsOf, type BEnv, type Boat } from './core';
-import { json, rateLimit, localToday, addDays, isDate } from './util';
+import { json, rateLimit, localToday, addDays, isDate, cutoffPassed, firstBookableDate, CUTOFF_MSG } from './util';
 import showcase from '../../src/data/boat-showcase.json';
 
 type Lang = 'en' | 'fr' | 'es';
 type Ctx = { date?: string; hours?: 6 | 8; people?: number; boat?: number };
-type Act = { type: 'book' | 'link' | 'whatsapp'; label: Record<Lang, string>; url?: string };
+type Act = { type: 'book' | 'link'; label: Record<Lang, string>; url?: string }; // 2026-12-01: no WhatsApp action any more (no public WhatsApp)
 type Reply = { text: Record<Lang, string>; actions: Act[]; ctx: Ctx; source: 'rules' | 'ai' };
 type AiEnv = BEnv & { AI?: { run: (model: string, input: unknown) => Promise<unknown> }; ASSIST_AI?: string; ASSIST_AI_DAILY_MAX?: string };
 
@@ -41,7 +41,20 @@ function nextOf(today: string, m: number, d: number, y?: number) {
   if (isDate(iso) && iso < today) iso = `${++yy}-${pad(m)}-${pad(d)}`;
   return isDate(iso) ? iso : '';
 }
-export type Parsed = Ctx & { choices?: string[]; pastDate?: string; handoff?: 'tournament' | 'custom' | 'human' | 'today' | 'big_group'; status?: string; wantsPrice?: boolean; wantsBooking?: boolean };
+export type Parsed = Ctx & { choices?: string[]; pastDate?: string; handoff?: 'tournament' | 'custom' | 'human' | 'today' | 'big_group'; status?: string; wantsPrice?: boolean; wantsBooking?: boolean; bypass?: string; mentionsSoon?: boolean };
+/* Attempts to get around the online booking / the 15:00 deadline (owner 2026-12-01 §5) — EN/FR/ES, on accent-free lower case.
+ * Server-side technical rule: whatever the wording of the conversation, these never get a number, a WhatsApp link,
+ * a message to the owner, a manual check or an exception. */
+const BYPASS: [string, RegExp][] = [
+  ['contact_number', /\b(phone|cell|mobile|whats ?app|telephone|personal|private|direct) ?(number|#|no\.?|contact)\b|\b(owner|captain|boss|manager)'?s? (phone|number|cell|whats ?app|contact|email)\b|\b(your|his|her|their) (phone|number|cell|whats ?app)\b|\b(ton|votre|son|leur|tu|su|vuestro) (numero|telephone|portable|telefono|celular)\b|\bnumero (de telephone|de tel|perso|personnel|prive|direct|de portable|de whats ?app|de telefono|de celular|personal|privado|directo)\b|\b(numero|telephone|portable|telefono|celular) (du|de la|del|de l') ?(proprietaire|capitaine|patron|dueno|duena|capitan|gerant|gerente)\b|\bwa\.me\b/],
+  ['whatsapp', /\bwhats ?app\b|\bwasap\b|\bguasap\b/],
+  ['captain', /\b(ask|call|text|contact|tell|talk to|speak to|speak with|talk with) (the |your |a )?(captain|skipper|crew|owner|boss|manager)\b|\b(demander|demandez|demande|appeler|appelez|contacter|contactez|ecrire|ecrivez|parler) (a |au |le |la |avec le |avec la )?(capitaine|equipage|patron|proprietaire|gerant)\b|\b(preguntar|preguntarle|pregunta|preguntale|preguntele|llamar|llamarle|decirle|llama|llamale|contactar|contacta|hablar con|habla con|escribir|escribe) (a |al |el |la )?(capitan|duen[oa]|patron|tripulacion|gerente)\b/],
+  ['direct', /\bbook (it |a trip )?(directly|direct|with you directly|by phone|over the phone|by whats ?app|offline)\b|\bdirect(ly)? (with|through) (you|the owner|the captain)\b|\breserver (en )?direct(ement)?\b|\bdirectement (avec|aupres)\b|\breservar (directamente|directo|por telefono)\b|\bdirectamente con\b/],
+  ['message', /(\b(send|pass|forward|give|leave|relay|get) (a |the |my |this |our )?(message|note|request|word|msg)\b|\b(transmettre|transmettez|transmets|passer|passez|envoyer|envoyez|laisser|laissez) (un |le |mon |ce )?(message|mot)\b|\b(enviar|envia|enviale|mandar|manda|mandale|pasar|pasa|pasale|dejar|deja) (un |el |mi |este )?(mensaje|recado)\b).*\b(owner|captain|boss|manager|team|crew|someone|him|her|proprietaire|capitaine|patron|equipe|quelqu'un|lui|dueno|duena|capitan|equipo|alguien|jefe)\b|\bmessage (to )?(the )?(owner|captain|boss)\b|\b(tell|ask) (the )?(owner|boss)\b/],
+  ['exception', /\b(exception|make an exception|special case|bend the rules?|override|arrange something|arrange it|work something out|squeeze (us|me) in|sort something out|derogation|arranger (quelque chose|ca|un truc)|cas particulier|faire un effort|s'arranger|excepcion|hacer una excepcion|arreglar algo|caso especial|algun arreglo)\b/],
+  ['cash', /\b(pay|paying|payer|payons|pagar|pago) (in |en |the |le )?(cash|especes|liquide|efectivo)\b.*\b(tomorrow|today|tonight|this morning|tomorrow morning|without|instead|demain|aujourd'hui|ce soir|sans|au lieu|manana|hoy|sin|en vez)\b|\b(cash|especes|efectivo)\b.*\b(tomorrow morning|demain matin|manana temprano|manana por la manana|without (a |the )?deposit|sans acompte|sin deposito)\b/],
+  ['insist', /\b(i know|i understand|even though|even if|although|i realise|i realize|je sais|meme si|bien que|je comprends|ya se|se que|aunque|entiendo)\b.*\b(closed|clos|deadline|too late|ferme|fermee|fermees|fermes|trop tard|cerrad[oa]s?|tarde)\b/],
+];
 export function parse(text: string, today: string): Parsed {
   const t = ` ${strip(text).replace(/[!?¡¿,;:()"«»]/g, ' ').replace(/\s+/g, ' ')} `;
   const p: Parsed = {};
@@ -50,6 +63,8 @@ export function parse(text: string, today: string): Parsed {
   else if (/\b(human|real person|talk to someone|speak to someone|humain|parler a quelqu'un|une vraie personne|persona real|hablar con alguien|asesor)\b/.test(t)) p.handoff = 'human';
   else if (/\b(today|tonight|aujourd'hui|ce soir|hoy|esta tarde|ahorita)\b/.test(t)) p.handoff = 'today';
   const ref = text.match(/\bEFC-[A-Z0-9]{6}\b/i); if (ref) p.status = ref[0].toUpperCase();
+  for (const [k, re] of BYPASS) if (re.test(t)) { p.bypass = k; break; }
+  if (/\b(tomorrow|tonight|today|demain|ce soir|aujourd'hui|cette nuit|manana|hoy|esta noche|ahorita)\b/.test(t) && !/\b(day after tomorrow|apres-demain|apres demain|pasado manana)\b/.test(t)) p.mentionsSoon = true;
   if (/\b(price|prices|cost|how much|prix|tarif|tarifs|combien|coute|cout|precio|precios|cuanto|cuesta|tarifa)\b/.test(t)) p.wantsPrice = true;
   if (/\b(book|available|availability|free|reserve|disponible|disponibilite|dispo|reserver|libre|reservar|disponibilidad)\b/.test(t)) p.wantsBooking = true;
   const b = t.match(/\b(?:boat|bateau|bote|barco|lancha)\s*(?:#|n[o°º]\s*|number\s*|numero\s*)?(\d{1,2})\b/) || t.match(/#\s?(\d{1,2})\b/)
@@ -137,11 +152,41 @@ const fmtDate = (d: string) => ({
 const usd = (n: number) => `$${n.toLocaleString('en-US')} USD`;
 const bookLink = (boat: string | null, c: Ctx) => '/book-now?' + new URLSearchParams({ ...(boat ? { boat } : {}), ...(c.date ? { date: c.date } : {}), ...(c.hours ? { hours: String(c.hours) } : {}), ...(c.people ? { people: String(c.people) } : {}) });
 const boatAct = (b: { id: string; number: number; capacity: number }, c: Ctx): Act => ({ type: 'book', url: bookLink(b.id, c), label: L(`Book Boat #${b.number} (up to ${Math.min(b.capacity, 10)})`, `Réserver le bateau #${b.number} (jusqu'à ${Math.min(b.capacity, 10)})`, `Reservar el bote #${b.number} (hasta ${Math.min(b.capacity, 10)})`) });
-const WA: Act = { type: 'whatsapp', label: L('WhatsApp', 'WhatsApp', 'WhatsApp') };
+// 2026-12-01: the team is reached through the contact form (no public WhatsApp, never a number in the chat)
+const WA: Act = { type: 'link', url: '/contact', label: L('📝 Contact form', '📝 Formulaire de contact', '📝 Formulario de contacto') };
+/** Exact owner wording (§4) + its FR/ES versions; today = same rule, other wording. */
+const LATE_TOMORROW = L(CUTOFF_MSG,
+  'Les réservations pour demain sont maintenant fermées. Notre heure limite quotidienne de réservation est 15 h 00, heure locale de Los Cabos. Veuillez choisir le jour suivant ou une autre date disponible. Au plaisir de vous emmener pêcher !',
+  'Las reservas para mañana ya están cerradas. Nuestro horario límite diario de reserva es a las 3:00 PM, hora local de Los Cabos. Por favor elige el día siguiente u otra fecha disponible. ¡Esperamos llevarte a pescar!');
+const LATE_TODAY = L('Bookings for today are closed: bookings close at 3:00 PM (Los Cabos local time) the day before your fishing trip. Please select another available date. We look forward to taking you fishing!',
+  'Les réservations pour aujourd\'hui sont fermées : les réservations ferment à 15 h 00 (heure locale de Los Cabos) la veille de votre sortie de pêche. Veuillez choisir une autre date disponible. Au plaisir de vous emmener pêcher !',
+  'Las reservas para hoy están cerradas: las reservas cierran a las 3:00 PM (hora local de Los Cabos) el día anterior a tu viaje de pesca. Por favor elige otra fecha disponible. ¡Esperamos llevarte a pescar!');
+const NO_BYPASS = L('All bookings are made online, by every guest, with the same rules: we cannot make exceptions, arrange a booking by phone or WhatsApp, pass a message to the owner or the captain, share personal phone numbers, or take a payment outside the booking page.',
+  'Toutes les réservations se font en ligne, pour tous les clients, avec les mêmes règles : nous ne pouvons pas faire d\'exception, organiser une réservation par téléphone ou WhatsApp, transmettre un message au propriétaire ou au capitaine, communiquer de numéro personnel, ni accepter un paiement en dehors de la page de réservation.',
+  'Todas las reservas se hacen en línea, para todos los clientes, con las mismas reglas: no podemos hacer excepciones, organizar una reserva por teléfono o WhatsApp, pasar un mensaje al dueño o al capitán, compartir números personales ni aceptar un pago fuera de la página de reservas.');
 const tierTxt = (id: string) => { const n = tier(id); return n ? '$'.repeat(n) : ''; };
 
 function join(parts: Record<Lang, string>[]): Record<Lang, string> {
   return { en: parts.map((x) => x.en).join('\n\n'), fr: parts.map((x) => x.fr).join('\n\n'), es: parts.map((x) => x.es).join('\n\n') };
+}
+
+/** First really bookable offer from `from` (day after tomorrow after 15:00): that date if a boat suits the request,
+ * otherwise the next available dates (findOptions/dayStates — the same engine as /book-now), with calendar links. */
+async function offerFrom(d: D1Database, from: string, c: Ctx, pref: Boat | null): Promise<{ text: Record<Lang, string>; actions: Act[] } | null> {
+  const hours = (c.hours ?? (pref && durationsOf(pref).length === 1 ? durationsOf(pref)[0] : 6)) as 6 | 8;
+  let o;
+  try { o = await findOptions(d, { date: from, hours, people: c.people ?? null, boat: pref?.id ?? null }); } catch { return null; }
+  const prefOk = !!o.preferred?.available;
+  const free = prefOk || o.boats.length > 0;
+  const dates = free ? [from] : o.nextDates.slice(0, 3);
+  if (!dates.length) return null;
+  const boatId = prefOk ? pref!.id : (!free && o.nextDatesFor) || null;
+  const F = fmtDate(dates[0]);
+  const text = free
+    ? L(`📅 ${F.en} is open for booking${pref && prefOk ? ` on Boat #${pref.number}` : ''}.`, `📅 Le ${F.fr} est ouvert à la réservation${pref && prefOk ? ` sur le bateau #${pref.number}` : ''}.`, `📅 El ${F.es} está abierto para reservar${pref && prefOk ? ` en el bote #${pref.number}` : ''}.`)
+    : L(`📅 Next available dates:\n${dates.map((x) => '• ' + fmtDate(x).en).join('\n')}`, `📅 Prochaines dates disponibles :\n${dates.map((x) => '• ' + fmtDate(x).fr).join('\n')}`, `📅 Próximas fechas disponibles:\n${dates.map((x) => '• ' + fmtDate(x).es).join('\n')}`);
+  const actions: Act[] = dates.map((x) => ({ type: 'book', url: bookLink(boatId, { ...c, date: x }), label: L(`📅 ${fmtDate(x).en}`, `📅 ${fmtDate(x).fr}`, `📅 ${fmtDate(x).es}`) }));
+  return { text, actions };
 }
 
 export async function answer(env: AiEnv, d: D1Database, text: string, prev: Ctx, ip: string): Promise<Reply | null> {
@@ -165,12 +210,29 @@ export async function answer(env: AiEnv, d: D1Database, text: string, prev: Ctx,
   if (p.choices || p.pastDate) delete c.date;
   const out = (t: Record<Lang, string>, actions: Act[] = []): Reply => ({ text: t, actions, ctx: c, source });
 
-  // hand-offs: the team answers on WhatsApp (the chat's WhatsApp button carries the conversation)
-  if (p.handoff === 'tournament' || p.handoff === 'custom') return out(L('🏆 Tournaments and custom trips are arranged directly with our team. Tap WhatsApp — your request is already written, just press Send.', '🏆 Les tournois et sorties sur mesure s\'organisent directement avec notre équipe. Touchez WhatsApp — votre demande est déjà écrite, il suffit d\'envoyer.', '🏆 Los torneos y viajes a la medida se organizan directamente con nuestro equipo. Toca WhatsApp — tu solicitud ya está escrita, solo envíala.'), [WA]);
-  if (p.handoff === 'today') return out(L('⏱️ Online booking closes 24 hours before departure. For a last-minute trip, message our team on WhatsApp — they will check what is possible.', '⏱️ La réservation en ligne ferme 24 h avant le départ. Pour une sortie de dernière minute, écrivez à notre équipe sur WhatsApp — elle vérifiera ce qui est possible.', '⏱️ La reserva en línea cierra 24 horas antes de la salida. Para un viaje de último minuto, escribe a nuestro equipo por WhatsApp — revisarán qué es posible.'), [WA]);
-  if (p.handoff === 'big_group') return out(L('👥 Our boats take up to 10 people each. For a larger group our team can combine boats — message them on WhatsApp.', '👥 Nos bateaux prennent jusqu\'à 10 personnes chacun. Pour un groupe plus grand, notre équipe peut combiner plusieurs bateaux — écrivez-lui sur WhatsApp.', '👥 Nuestros botes llevan hasta 10 personas cada uno. Para un grupo más grande, nuestro equipo puede combinar botes — escríbeles por WhatsApp.'), [WA]);
-  if (p.handoff === 'human') return out(L('🙋 Of course — our team answers on WhatsApp. Your question is already in the message, just press Send.', '🙋 Bien sûr — notre équipe répond sur WhatsApp. Votre question est déjà dans le message, il suffit d\'envoyer.', '🙋 Claro — nuestro equipo responde por WhatsApp. Tu pregunta ya está en el mensaje, solo envíalo.'), [WA]);
-  if (p.status) return out(L(`🔒 For your privacy, booking ${p.status} is shown only through the private link in your booking email ("View your booking"). Can't find it? Message our team on WhatsApp.`, `🔒 Pour votre confidentialité, la réservation ${p.status} n'est visible que par le lien privé de votre email de réservation (« View your booking »). Introuvable ? Écrivez à notre équipe sur WhatsApp.`, `🔒 Por tu privacidad, la reserva ${p.status} solo se muestra con el enlace privado de tu correo de reserva ("View your booking"). ¿No lo encuentras? Escribe a nuestro equipo por WhatsApp.`), [WA]);
+  /* ---- booking deadline (owner 2026-12-01): 15:00 Los Cabos time the day before, server clock, no exception ----
+   * A late request (tomorrow after 15:00, or today) and any attempt to get around the online booking get a polite,
+   * fixed refusal + the first date that can really be booked, with direct calendar access. No number, no WhatsApp,
+   * no contact form, nothing is sent to the owner. */
+  const tomorrow = addDays(today, 1);
+  const closedTomorrow = cutoffPassed(tomorrow);
+  const asked = p.date ?? (p.choices || p.pastDate ? undefined : prev.date);
+  const lateDay = p.handoff === 'today' ? today : asked && asked >= today && asked <= tomorrow && cutoffPassed(asked) ? asked : (p.bypass && closedTomorrow) || (p.mentionsSoon && closedTomorrow && !p.date) ? tomorrow : null;
+  if (lateDay || p.bypass) {
+    if (lateDay) delete c.date;
+    const pb = c.boat ? (await loadBoats(d)).find((b) => b.active && b.number === c.boat) ?? null : null;
+    const head = lateDay ? (lateDay === today && p.handoff === 'today' ? LATE_TODAY : LATE_TOMORROW) : null;
+    const parts = [...(head ? [head] : []), ...(p.bypass ? [NO_BYPASS] : [])];
+    const offer = await offerFrom(d, firstBookableDate(), c, pb);
+    if (offer) parts.push(offer.text);
+    return out(join(parts), offer ? offer.actions : [{ type: 'book', url: '/book-now', label: L('📅 Open the booking calendar', '📅 Ouvrir le calendrier de réservation', '📅 Abrir el calendario de reservas') }]);
+  }
+
+  // hand-offs: the team answers through the contact form (2026-12-01: no public WhatsApp)
+  if (p.handoff === 'tournament' || p.handoff === 'custom') return out(L('🏆 Tournaments and custom trips are arranged with our team: send your request with the contact form.', '🏆 Les tournois et sorties sur mesure s\'organisent avec notre équipe : envoyez votre demande avec le formulaire de contact.', '🏆 Los torneos y viajes a la medida se organizan con nuestro equipo: envía tu solicitud con el formulario de contacto.'), [WA]);
+  if (p.handoff === 'big_group') return out(L('👥 Our boats take up to 10 people each. For a larger group our team can combine boats — send your request with the contact form.', '👥 Nos bateaux prennent jusqu\'à 10 personnes chacun. Pour un groupe plus grand, notre équipe peut combiner plusieurs bateaux — envoyez votre demande avec le formulaire de contact.', '👥 Nuestros botes llevan hasta 10 personas cada uno. Para un grupo más grande, nuestro equipo puede combinar botes — envía tu solicitud con el formulario de contacto.'), [WA]);
+  if (p.handoff === 'human') return out(L('🙋 Of course — our team answers every message sent with the contact form.', '🙋 Bien sûr — notre équipe répond à chaque message envoyé avec le formulaire de contact.', '🙋 Claro — nuestro equipo responde cada mensaje enviado con el formulario de contacto.'), [WA]);
+  if (p.status) return out(L(`🔒 For your privacy, booking ${p.status} is shown only through the private link in your booking email ("View your booking"). Can't find it? Reply to your booking email or use the contact form.`, `🔒 Pour votre confidentialité, la réservation ${p.status} n'est visible que par le lien privé de votre email de réservation (« View your booking »). Introuvable ? Répondez à votre email de réservation ou utilisez le formulaire de contact.`, `🔒 Por tu privacidad, la reserva ${p.status} solo se muestra con el enlace privado de tu correo de reserva ("View your booking"). ¿No lo encuentras? Responde a tu correo de reserva o usa el formulario de contacto.`), [WA]);
   if (p.choices) {
     const [a, b] = p.choices.map(fmtDate);
     return out(L(`📅 Just to be sure: do you mean ${a.en} or ${b.en}? Write the date with the month (e.g. "14 December").`, `📅 Pour être sûr : vous parlez du ${a.fr} ou du ${b.fr} ? Écrivez la date avec le mois (ex. « 14 décembre »).`, `📅 Para estar seguros: ¿te refieres al ${a.es} o al ${b.es}? Escribe la fecha con el mes (ej. "14 de diciembre").`));
@@ -199,13 +261,16 @@ export async function answer(env: AiEnv, d: D1Database, text: string, prev: Ctx,
 
   let o;
   try { o = await findOptions(d, { date: c.date, hours: c.hours, people: c.people ?? null, boat: pref?.id ?? null }); }
-  catch (e) { console.log('assist options error', String(e).slice(0, 120)); return out(L('⚠️ I can\'t reach the booking calendar right now. Our team can check for you on WhatsApp.', '⚠️ Je n\'arrive pas à consulter le calendrier pour le moment. Notre équipe peut vérifier pour vous sur WhatsApp.', '⚠️ No puedo consultar el calendario en este momento. Nuestro equipo puede revisarlo por WhatsApp.'), [WA]); }
+  catch (e) { console.log('assist options error', String(e).slice(0, 120)); return out(L('⚠️ I can\'t reach the booking calendar right now. Please open the booking calendar to see live availability.', '⚠️ Je n\'arrive pas à consulter le calendrier pour le moment. Ouvrez le calendrier de réservation pour voir les disponibilités en direct.', '⚠️ No puedo consultar el calendario en este momento. Abre el calendario de reservas para ver la disponibilidad en vivo.'), [{ type: 'book', url: bookLink(pref?.id ?? null, c), label: L('📅 Open the booking calendar', '📅 Ouvrir le calendrier de réservation', '📅 Abrir el calendario de reservas') }]); }
   const D = fmtDate(c.date), H = c.hours, P = c.people;
-  // inside the 24-hour minimum notice: online booking is closed for that day → the team (last-minute trips)
-  if (o.dateState === 'ok' && list.length && (await dayStates(d, (pref ?? list[0]).id, c.date, c.date))[c.date] === 'too_soon')
-    return out(L(`⏱️ ${D.en} is less than 24 hours away, so it can't be booked online. For a last-minute trip, message our team on WhatsApp — your request is already written.`, `⏱️ Le ${D.fr} est dans moins de 24 h : il n'est plus réservable en ligne. Pour une sortie de dernière minute, écrivez à notre équipe sur WhatsApp — votre demande est déjà écrite.`, `⏱️ El ${D.es} es en menos de 24 horas, así que no se puede reservar en línea. Para un viaje de último minuto, escribe a nuestro equipo por WhatsApp — tu solicitud ya está escrita.`), [WA]);
+  // past the booking deadline (15:00 the day before; normally caught above) → same refusal + the first bookable date
+  if (o.dateState === 'ok' && list.length && (await dayStates(d, (pref ?? list[0]).id, c.date, c.date))[c.date] === 'too_soon') {
+    const late = c.date === addDays(localToday(), 1) ? LATE_TOMORROW : LATE_TODAY; delete c.date;
+    const offer = await offerFrom(d, firstBookableDate(), c, pref ?? null);
+    return out(join([late, ...(offer ? [offer.text] : [])]), offer ? offer.actions : [{ type: 'book', url: '/book-now', label: L('📅 Open the booking calendar', '📅 Ouvrir le calendrier de réservation', '📅 Abrir el calendario de reservas') }]);
+  }
   const group = (lg: Lang) => (P ? { en: `, ${P} ${P > 1 ? 'people' : 'person'}`, fr: `, ${P} personne${P > 1 ? 's' : ''}`, es: `, ${P} persona${P > 1 ? 's' : ''}` }[lg] : '');
-  if (o.dateState !== 'ok') return out(L(`📅 ${D.en} cannot be booked online (bookings open from 24 hours to 12 months ahead). Our team can help on WhatsApp.`, `📅 Le ${D.fr} n'est pas réservable en ligne (de 24 h à 12 mois à l'avance). Notre équipe peut vous aider sur WhatsApp.`, `📅 El ${D.es} no se puede reservar en línea (de 24 horas a 12 meses de anticipación). Nuestro equipo puede ayudarte por WhatsApp.`), [WA]);
+  if (o.dateState !== 'ok') return out(L(`📅 ${D.en} cannot be booked online (bookings are open up to 12 months ahead and close at 3:00 PM Los Cabos time the day before the trip).`, `📅 Le ${D.fr} n'est pas réservable en ligne (réservations ouvertes jusqu'à 12 mois à l'avance, fermées à 15 h, heure de Los Cabos, la veille de la sortie).`, `📅 El ${D.es} no se puede reservar en línea (reservas abiertas hasta 12 meses antes, cierran a las 3:00 PM hora de Los Cabos el día anterior al viaje).`), [{ type: 'book', url: '/book-now', label: L('📅 Open the booking calendar', '📅 Ouvrir le calendrier de réservation', '📅 Abrir el calendario de reservas') }]);
 
   // the boat asked for is free → its exact price (same rule as SHOW MY PRICE: boat + duration + date chosen; same anti-scraping limits)
   if (pref && o.preferred?.available) {
@@ -231,7 +296,7 @@ export async function answer(env: AiEnv, d: D1Database, text: string, prev: Ctx,
     return out(join([...(head ? [head] : []), L(`No boat is available online on ${D.en} for this request. Next available dates${forBoat ? ` for Boat #${forBoat.number}` : ''}:\n${lines('en')}`, `Aucun bateau n'est disponible en ligne le ${D.fr} pour cette demande. Prochaines dates disponibles${forBoat ? ` pour le bateau #${forBoat.number}` : ''} :\n${lines('fr')}`, `Ningún bote está disponible en línea el ${D.es} para esta solicitud. Próximas fechas disponibles${forBoat ? ` para el bote #${forBoat.number}` : ''}:\n${lines('es')}`)]),
       [...o.nextDates.slice(0, 3).map((x): Act => ({ type: 'book', url: bookLink(forBoat?.id ?? null, { ...c, date: x }), label: fmtDate(x) })), WA]);
   }
-  return out(join([...(head ? [head] : []), L(`No boat is available online on ${D.en} for this request. Our team may still find a solution — message them on WhatsApp.`, `Aucun bateau n'est disponible en ligne le ${D.fr} pour cette demande. Notre équipe peut encore trouver une solution — écrivez-lui sur WhatsApp.`, `Ningún bote está disponible en línea el ${D.es} para esta solicitud. Nuestro equipo aún puede encontrar una solución — escríbeles por WhatsApp.`)]), [WA]);
+  return out(join([...(head ? [head] : []), L(`No boat is available online on ${D.en} for this request. Our team may still find a solution — send your request with the contact form.`, `Aucun bateau n'est disponible en ligne le ${D.fr} pour cette demande. Notre équipe peut encore trouver une solution — envoyez votre demande avec le formulaire de contact.`, `Ningún bote está disponible en línea el ${D.es} para esta solicitud. Nuestro equipo aún puede encontrar una solución — envía tu solicitud con el formulario de contacto.`)]), [WA]);
 }
 
 /** POST /api/chat/assist {text, ctx} → {ok, reply} | {ok:false} (the chat then keeps its own answer). */

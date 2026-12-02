@@ -1,0 +1,95 @@
+---
+// NEW PAGE (audit 2026-12-01, SEO-002): "How much does a fishing charter cost in San José del Cabo?"
+// Every statement comes from facts already published on the site or validated by the owner (AUDIT-FIX-BRIEF):
+// public lead prices From $350 (6 h) / From $600 (8 h), the public $–$$$$ price guide (src/data/boat-showcase.json),
+// capacities (src/data/boats.json), inclusions, deposit/balance/payment methods (/book-now) and the weather rule (Terms §10).
+// No exact per-boat price: the exact price is only shown on /book-now after SHOW MY PRICE.
+// Rendered with the same components as every other content page (OriginalPage), so it looks native.
+import Base from '../layouts/Base.astro';
+import OriginalPage from '../components/OriginalPage.astro';
+import showcase from '../data/boat-showcase.json';
+import catalogue from '../data/boats.json';
+import { media } from '../lib/media';
+import { bookHref } from '../lib/launch';
+
+const URL_ = 'https://fish-cabo.com/fishing-charter-cost-san-jose-del-cabo';
+const TITLE = 'Fishing Charter Cost in San José del Cabo | Prices Explained';
+const DESC = 'How much does a fishing charter cost in San José del Cabo? Private boats from $350 (6 h) and $600 (8 h), what changes the price, deposit and weather policy.';
+const HERO = { path: '0ab97240-a3e8-454a-96d3-6871b25ab610/44ft+premium+flybridge+yacht+to+fish+san+jose+del+cabo.webp', alt: '44ft premium flybridge fishing boat on calm water at sunset, San José del Cabo' };
+const ogM = media(HERO.path);
+const ogImg = ogM ? `https://fish-cabo.com${ogM.at(1500)}` : '';
+const book = bookHref('/book-now');
+const scale = showcase.priceScale as Record<string, string>;
+const tiers = (showcase as any).priceTiers as Record<string, string>;
+const cap = Object.fromEntries(catalogue.boats.map((b) => [b.id, b.capacity]));
+const rows = showcase.boats.slice().sort((a, b) => a.priceTier - b.priceTier || a.capacity - b.capacity)
+  .map((b) => `<tr><td><a href="${b.url}">${b.title}</a></td><td>1–${cap[b.id] ?? b.capacity}</td><td>${'$'.repeat(b.priceTier)} · ${tiers[String(b.priceTier)]}</td></tr>`).join('');
+
+const faq: [string, string][] = [
+  ['Is the price of a fishing charter per person or per boat?', 'Per boat. Every Exotic Fish Cabo charter is private: the boat is reserved for your group, up to its maximum number of guests.'],
+  ['How much is a 6-hour fishing charter in San José del Cabo?', 'Selected 6-hour private charters start from $350 USD per boat for 1–2 guests. Larger boats cost more; your exact price is shown online after SHOW MY PRICE.'],
+  ['How much is an 8-hour fishing charter?', 'Selected 8-hour private charters start from $600 USD per boat. The final price depends on the boat, the number of guests, availability and trip details.'],
+  ['Why is there no price list for every boat?', 'Because the exact price depends on the boat, the trip length, the date and your group. The booking page calculates it for your choice in one click, before you give any personal details.'],
+  ['Is the fishing license included?', 'No. Fishing licenses, live bait, food, other beverages, transportation and fish cleaning are not part of the standard charter; our team confirms them with you before the trip. Bottled water and soft drinks are included.'],
+  ['Do you offer discounts?', 'No. Our charter rates are fixed, and we do not offer discounts or price negotiation.'],
+  ['Can I pay the balance by card?', 'The deposit is paid online (card, Apple Pay or Google Pay through Stripe, or Wise). The balance is paid in cash on the fishing day at the marina, where there is no ATM.'],
+  ['What happens if the weather is bad?', 'Payments are not refunded, but if a trip cannot take place because of bad weather or a port closure it is rescheduled; if rescheduling is not possible, a voucher is issued for a future trip.'],
+  ['I am staying in Cabo San Lucas — does the price include transport?', 'No. All our trips depart from Puerto Los Cabos Marina in San José del Cabo; transportation to the marina is not included. Guests staying in Cabo San Lucas are welcome to book.'],
+];
+
+const body = `
+<p><strong>Short answer:</strong> private fishing charters with Exotic Fish Cabo start <strong>from $350 USD per boat</strong> for a 6-hour trip (selected boats, 1–2 guests) and <strong>from $600 USD per boat</strong> for an 8-hour trip. The price is per private boat, not per person. Your exact price for a given boat, date and trip length is shown on our <a href="${book}">booking page</a> when you tap SHOW MY PRICE — before you give any personal details.</p>
+<p>All trips depart from Puerto Los Cabos Marina in San José del Cabo at 6:30 AM. This page explains what changes the price, what is included, how the deposit works and what happens if the weather turns.</p>
+<p><a href="${book}">SHOW MY PRICE</a></p>
+<h2>What drives the price of a fishing charter?</h2>
+<p>Four things decide the price you see online. Final prices depend on the boat, passenger count, availability and trip details.</p>
+<h3>1. The boat: size and comfort</h3><p>Our 10 private boats go from a 23ft panga for 1–2 guests to a 44ft flybridge for up to 10 guests. Larger boats add space, a sheltered cabin, an onboard toilet or a flybridge, and sit higher on our price guide.</p>
+<h3>2. Trip length: 6 hours or 8 hours</h3><p>6-hour trips (from $350) make the most of a shorter day; 8-hour trips (from $600) give more time to explore offshore banks and deeper grounds when conditions allow. Compare both on our <a href="/fishing-charters">private fishing charters</a> page.</p>
+<h3>3. Group size</h3><p>Each boat has a maximum number of guests. The lead prices apply to selected boats for 1–2 guests; a bigger group needs a bigger boat. Use the table below to see which boats fit your group.</p>
+<h3>4. Date and availability</h3><p>The booking page shows live availability for each boat and date. Bookings close at 3:00 PM (Los Cabos local time) the day before your fishing trip. The season changes which species are most likely — see the <a href="/fishing-calendar">Cabo fishing calendar</a> — but no species or catch is ever guaranteed.</p>
+<h2>Price levels of our 10 boats ($ to $$$$)</h2>
+<p>Instead of a price list, each boat carries a public price level, based on its 6-hour starting price: <strong>$</strong> ${scale['1']}, <strong>$$</strong> ${scale['2']}, <strong>$$$</strong> ${scale['3']}, <strong>$$$$</strong> ${scale['4']}. The exact price is always the one shown online for your trip.</p>
+<table><thead><tr><th>Boat</th><th>Guests</th><th>Price level</th></tr></thead><tbody>${rows}</tbody></table>
+<p>See photos and details of every boat on our <a href="/fishing-boats">fishing boats page</a>.</p>
+<h2>What is included — and what is not</h2>
+<p>Every private charter includes an experienced local captain and crew, fishing rods, reels and basic tackle, plus bottled water and soft drinks.</p>
+<p>Not included in the standard charter: fishing licenses, live bait, food, other beverages, transportation to the marina and fish cleaning. Our team confirms them with you before the trip. Read <a href="/what-to-bring-fishing-cabo">what to bring on a fishing charter</a>.</p>
+<h2>Deposit, balance and payment methods</h2>
+<ul><li><p><strong>Deposit online:</strong> a deposit secures your date. It is shown before you pay.</p></li><li><p><strong>Card, Apple Pay or Google Pay</strong> through Stripe, at the card price shown on Book Now (nothing is added at checkout).</p></li><li><p><strong>Wise bank transfer</strong> at the lower Wise price (no card processing); your date is held while the transfer is verified.</p></li><li><p><strong>Balance in cash</strong> on the fishing day at the marina — there is no ATM at the marina.</p></li></ul>
+<h2>Weather and cancellation policy</h2>
+<p>Payments are not refunded. If a trip cannot take place because of bad weather or a port closure, it is rescheduled; if rescheduling is not possible, a voucher is issued for a future trip. The captain may also change course or return early for safety reasons. Full details are in our <a href="/terms-conditions">terms and conditions</a>.</p>
+<h2>Fishing charter cost — frequently asked questions</h2>
+${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('')}
+<h2>See your exact price</h2>
+<p>Pick a boat, choose 6 or 8 hours and your date, then tap SHOW MY PRICE. No personal details are needed until you have seen your price. Families can also read our <a href="/family-fishing-charters-san-jose-del-cabo">family fishing charters</a> guide, and more answers are in our <a href="/cabo-fishing-faq">Cabo fishing FAQ</a>.</p>
+<p><a href="${book}">SHOW MY PRICE</a></p>
+<p><em>Last reviewed: <time datetime="2026-12-01">December 1, 2026</time>.</em></p>`;
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'FAQPage', '@id': `${URL_}#faq`, mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://fish-cabo.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Fishing Charters', item: 'https://fish-cabo.com/fishing-charters' },
+      { '@type': 'ListItem', position: 3, name: 'Fishing charter cost', item: URL_ },
+    ] },
+  ],
+};
+const head = [
+  `<title>${esc(TITLE)}</title>`, `<meta name="description" content="${esc(DESC)}"/>`, `<link rel="canonical" href="${URL_}"/>`,
+  `<meta property="og:site_name" content="Exotic Fish Cabo"/>`, `<meta property="og:title" content="${esc(TITLE)}"/>`, `<meta property="og:description" content="${esc(DESC)}"/>`,
+  `<meta property="og:type" content="website"/>`, `<meta property="og:url" content="${URL_}"/>`, `<meta property="og:locale" content="en_US"/>`,
+  ...(ogImg ? [`<meta property="og:image" content="${ogImg}"/>`, `<meta property="og:image:alt" content="${esc(HERO.alt)}"/>`, `<meta name="twitter:image" content="${ogImg}"/>`] : []),
+  `<meta name="twitter:card" content="summary_large_image"/>`, `<meta name="twitter:title" content="${esc(TITLE)}"/>`, `<meta name="twitter:description" content="${esc(DESC)}"/>`,
+  `<script type="application/ld+json">${JSON.stringify(ld)}</script>`,
+];
+const page = { lang: 'en-US', head, bodyLd: [], sections: [
+  { theme: 'black', bg: HERO, blocks: [{ kind: 'text' as const, html: '<h1>How Much Does a Fishing Charter Cost in San José del Cabo?</h1>', ga: [1, 2, 10, 26], dom: 0 }] },
+  { theme: 'light', bg: null, blocks: [{ kind: 'text' as const, html: body.trim().replace(/\n/g, ''), ga: [0, 0, 0, 0], dom: 0 }] },
+] };
+---
+<Base original={page}>
+  <OriginalPage page={page as any} slug="fishing-charter-cost-san-jose-del-cabo" />
+</Base>

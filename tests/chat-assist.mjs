@@ -26,8 +26,7 @@ sql(`INSERT OR IGNORE INTO blocked_dates (boat_id, date, reason, created_at) VAL
   await p.click('#btn-en'); await p.waitForTimeout(300);
   const t = await p.locator('#efc-messages .efc-bot').last().innerText();
   rec('language switch re-renders the live answer in English (same bubble)', /Boat #4 .* is available on Sunday, December 20, 2026/.test(t), t.slice(0, 160));
-  const wa = await p.locator('#efc-messages a.efc-wa').last().getAttribute('href');
-  rec('WhatsApp button carries the understood request (date, 8 hours, 4 guests)', /2026-12-20/.test(decodeURIComponent(wa)) && /8/.test(decodeURIComponent(wa)) && /4/.test(decodeURIComponent(wa)), decodeURIComponent(wa));
+  rec('no WhatsApp link and no number in the chat (2026-12-01: team = contact form)', (await p.locator('#efc-messages a[href*="wa.me"], #efc-messages a[href*="whatsapp"]').count()) === 0 && !/6241223506|624 122/.test(await p.locator('#efc-messages').innerText()));
   await p.context().close(); }
 
 { const p = await page('en-US');
@@ -36,7 +35,7 @@ sql(`INSERT OR IGNORE INTO blocked_dates (boat_id, date, reason, created_at) VAL
   const r2 = await ask(p, 'what about the 05/12?');
   rec('ambiguous numeric date → clarification question with both dates', /December 5, 2026 or .*May 12, 2027/.test(r2.text), r2.text);
   const r3 = await ask(p, 'We want to fish in the Bisbee tournament');
-  rec('tournament → hand-off to the team (WhatsApp)', /arranged directly with our team/.test(r3.text) && r3.links.some((h) => /wa\.me\/526241223506/.test(h)), r3.text);
+  rec('tournament → hand-off to the team (contact form, no WhatsApp)', /arranged with our team/.test(r3.text) && r3.links.includes('/contact') && !r3.links.some((h) => /wa\.me/.test(h)), r3.text);
   const r4 = await ask(p, 'What fish can we catch?');
   rec('general FAQ keeps the chat\'s own answer (unchanged)', /Main Targets/.test(r4.text), r4.text.slice(0, 80));
   const r5 = await ask(p, 'Hi, how much does a fishing trip cost?');
@@ -45,7 +44,9 @@ sql(`INSERT OR IGNORE INTO blocked_dates (boat_id, date, reason, created_at) VAL
 
 { const p = await page('es-MX');
   const r = await ask(p, 'somos 3, mañana, seis horas');
-  rec('ES: tomorrow (< 24 h) → last-minute hand-off, nothing booked online', /menos de 24 horas/.test(r.text) && r.links.some((h) => /wa\.me/.test(h)), r.text);
+  // booking deadline 15:00 Los Cabos the day before (2026-12-01), real server clock: after 15:00 → closed + next date; before → normal answer
+  const lateNow = Number(new Date(Date.now() - 7 * 3600e3).toISOString().slice(11, 13)) >= 15;
+  rec(`ES: tomorrow (${lateNow ? 'after' : 'before'} 15:00) → ${lateNow ? 'closed, exact message, next date with calendar link' : 'normal availability answer'}; never WhatsApp`, (lateNow ? /Las reservas para mañana ya están cerradas/.test(r.text) && r.links.some((h) => /^\/book-now\?/.test(h)) : /disponible|Disponibles|Próximas fechas/.test(r.text)) && !r.links.some((h) => /wa\.me|^\/contact/.test(h)), r.text);
   const r2 = await ask(p, '¿Cuál es el estado de mi reserva EFC-ABC123?');
   rec('booking status → no data in the chat, private link / team', /enlace privado/.test(r2.text), r2.text);
   await p.context().close(); }

@@ -3,6 +3,7 @@
 // scripts/seo_fixes.py so the verbatim verifier accepts exactly these changes and nothing else.
 import manifest from '../data/media-manifest.json';
 import ogMirror from '../data/og-mirror.json';
+import { entityScript } from './geo-ld';
 
 const SITE = 'https://fish-cabo.com';
 const SQS_CDN = /(?:https?:)?\/\/images\.squarespace-cdn\.com\/content\/v1\/6911316472567617bebc28b5\/([^"?\s)]+)(?:\?[^"\s)]*)?/g;
@@ -43,6 +44,15 @@ export function fixHead(tags: string[], opts: { canonical?: string; fallback?: {
     // F2 — legacy second LocalBusiness block ("Fish Cabo", www host, other coordinates, unverifiable rating) conflicts with the main @id entity
     .filter((t) => !(/application\/ld\+json/.test(t) && /"name"\s*:\s*"Fish Cabo"/.test(t) && !/"@id"/.test(t)))
     .map((t) => {
+      // F14 (GEO-004 / SEO-009, audit 2026-12-01) — ONE entity: the original LocalBusiness (#business) and WebSite blocks are
+      // replaced by the shared literal entity (src/data/entity.json via src/lib/geo-ld.ts); imported Articles point to it.
+      if (/application\/ld\+json/.test(t) && /"@id"\s*:\s*"https:\/\/fish-cabo\.com\/#business"/.test(t) && /"LocalBusiness"/.test(t) && !/"@graph"/.test(t)) return entityScript('business');
+      if (/application\/ld\+json/.test(t) && /"@type"\s*:\s*"WebSite"/.test(t) && !/"@graph"/.test(t)) return entityScript('website');
+      if (/application\/ld\+json/.test(t) && /"@type"\s*:\s*"Article"/.test(t)) {
+        t = t.replace(/"author"\s*:\s*"EXOTIC FISH-CABO"/, '"author":{"@id":"https://fish-cabo.com/#business"}')
+             .replace(/"publisher"\s*:\s*\{"name":"EXOTIC FISH CABO"[^{}]*\{[^{}]*\}[^{}]*\}/, '"publisher":{"@id":"https://fish-cabo.com/#business"}');
+      }
+      if (/property="og:site_name"/.test(t)) t = t.replace(/content="EXOTIC FISH CABO"/, 'content="Exotic Fish Cabo"');
       // F1 — literal "<br/>" left inside the SEO title by the Squarespace editor
       if (/^<title>/.test(t) || /property="og:title"|name="twitter:title"|itemprop="name"/.test(t)) t = t.replace(/\s*(?:&lt;|<)br\s*\/?(?:&gt;|>)/gi, '');
       // F3 — canonical of the paginated archive must point to its own (Squarespace) URL, not to page one

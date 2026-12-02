@@ -4,6 +4,7 @@
 import Base from '../layouts/Base.astro';
 import OriginalPage from '../components/OriginalPage.astro';
 import type { Page } from '../lib/original';
+import { faqPageLd } from '../lib/geo-ld';
 
 export function getStaticPaths() {
   const files = import.meta.glob<{ default: Page }>('../data/original/**/*.json', { eager: true });
@@ -14,8 +15,11 @@ export function getStaticPaths() {
     .map(([slug, page]) => ({ params: { slug }, props: { page, slug } }));
 }
 const { page, slug } = Astro.props;
+// GEO-012 / SEO-009 (audit 2026-12-01): FAQPage built at build time from the VISIBLE FAQ text (never drifts from the page)
+const faqLd = slug === 'cabo-fishing-faq' ? JSON.stringify({ '@context': 'https://schema.org', ...faqPageLd(page.sections.flatMap((s) => s.blocks.map((b) => b.html || '')).join(''), '/cabo-fishing-faq') }) : '';
 const heroFirst = !!page.sections[0] && (!!page.sections[0].bg || page.sections[0].blocks.some((b) => b.kind === 'img')) && page.sections[0].blocks.some((b) => /<h1[\s>]/.test(b.html || ''));
 ---
 <Base original={page} solidHeader={!heroFirst}>
+  {faqLd && <script slot="head" type="application/ld+json" set:html={faqLd} />}
   <OriginalPage page={page} slug={slug} />
 </Base>

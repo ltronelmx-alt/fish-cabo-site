@@ -1,7 +1,7 @@
 // Automated QA for the staging build (run against `wrangler dev`).
 // Usage: node tests/qa.mjs [baseUrl]   (requires Playwright)
 import { createRequire } from 'module';
-import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const BASE = process.argv[2] || 'http://127.0.0.1:8787';
@@ -41,9 +41,12 @@ for (const h of ['content-security-policy', 'x-content-type-options', 'referrer-
 rec('Staging protection', 'X-Robots-Tag noindex on pages', /noindex/.test(hdr.get('x-robots-tag') || ''));
 rec('Staging protection', 'robots.txt blocks all crawlers', /Disallow: \//.test(await (await fetch(BASE + '/robots.txt')).text()));
 const sm = await (await fetch(BASE + '/sitemap.xml')).text();
+const imgOk = (x) => [...x.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map((m) => m[1]).every((u) => { const m = u.match(/^https:\/\/fish-cabo\.com(\/[^?#]+)/); return !!m && existsSync('dist' + decodeURIComponent(m[1])); });
 { const locs = (x) => [...x.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]); const imgs = (x) => (x.match(/<image:loc>/g) || []).length;
   const orig = readFileSync('src/data/original-sitemap.xml', 'utf8').replace('<loc>https://fish-cabo.com/cabo-fishing</loc>', '<loc>https://fish-cabo.com/</loc>');
-  rec('SEO', 'sitemap.xml: same page URLs as the original (F7: homepage instead of /cabo-fishing), same number of images (minus owner-removed images), images self-hosted (F9)', JSON.stringify(locs(sm).slice(0, locs(orig).length)) === JSON.stringify(locs(orig)) && imgs(sm) === imgs(orig) - JSON.parse(readFileSync("src/data/removed-images.json","utf8")).paths.length && !/squarespace/.test(sm)); }
+  rec('SEO', 'sitemap.xml: same page URLs as the original (F7: homepage instead of /cabo-fishing), same number of images (minus owner-removed images), images self-hosted (F9)', JSON.stringify(locs(sm).slice(0, locs(orig).length)) === JSON.stringify(locs(orig)) && imgs(sm) >= imgs(orig) - JSON.parse(readFileSync("src/data/removed-images.json","utf8")).paths.length && !/squarespace/.test(sm) && imgOk(sm)); }
+// 2026-12-01 (audit SEO round 2): image entries were added for pages that had none, so the image count may only GROW; every
+// image entry must be self-hosted on fish-cabo.com and exist in the build (stricter than the former count-only check).
 const apiEv = await fetch(BASE + '/api/event', { method: 'POST', body: JSON.stringify({ event: 'qa_test', page: '/' }) }); rec('Worker', '/api/event accepts click beacons', apiEv.status === 204, apiEv.status);
 const apiBad = await fetch(BASE + '/api/contact', { method: 'POST', body: new URLSearchParams({ email: 'x' }) }); const jb = await apiBad.json();
 rec('Contact form', 'server rejects incomplete submission', apiBad.status === 400 && !jb.ok, JSON.stringify(jb));
@@ -87,14 +90,14 @@ for (const [vw, label] of [[375, 'mobile'], [768, 'tablet'], [1440, 'desktop']])
   if (label !== 'tablet') for (const [lang, q, expect] of [['en', 'How much does it cost?', /\$|USD|price/i], ['es', '¿Cuánto cuesta?', /\$|USD|precio/i], ['fr', 'Quel est le prix ?', /\$|USD|prix/i]]) {
     await p.goto(BASE + '/contact', { waitUntil: 'networkidle' });
     await p.evaluate(() => localStorage.clear());
-    // phones: no floating bubble (owner 2026-11-11), the bottom bar's WhatsApp button opens the assistant
+    // phones: no floating bubble (owner 2026-11-11), the bottom bar's CHAT WITH US button (former WhatsApp) opens the assistant
     await p.click(vw >= 861 ? '#efc-chat-bubble' : '.efd-mbar [data-efc-chat-open]'); await p.waitForTimeout(300);
     await p.click(`#btn-${lang}`); await p.waitForTimeout(200);
     await p.fill('#efc-input', q); await p.keyboard.press('Enter'); await p.waitForTimeout(1800);
     const last = await p.evaluate(() => [...document.querySelectorAll('#efc-messages .efc-bot')].pop()?.textContent || '');
     rec('Chatbot', `${lang.toUpperCase()} answers a price question (${label})`, expect.test(last), last.replace(/\s+/g, ' ').slice(0, 120));
     const wa = await p.evaluate(() => [...document.querySelectorAll('#efc-messages a')].map((a) => a.getAttribute('href')).find((h) => h?.includes('wa.me')) || '');
-    if (lang === 'en' && label === 'desktop') rec('Chatbot', 'WhatsApp handoff link → +526241223506', !wa || /wa\.me\/526241223506/.test(wa), wa || '(no WhatsApp action in this answer)');
+    if (lang === 'en' && label === 'desktop') rec('Chatbot', 'no WhatsApp link in the chat (2026-12-01: former WhatsApp hand-off = contact form)', !wa, wa);
   }
   // Contact form client validation
   await p.goto(BASE + '/contact', { waitUntil: 'domcontentloaded' });

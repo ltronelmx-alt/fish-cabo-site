@@ -7,7 +7,23 @@ export async function getStaticPaths() {
   return [...new Set(all.map((e) => e.data.category).filter(Boolean))].map((name) => ({ params: { name }, props: { name, items: all.filter((e) => e.data.category === name) } }));
 }
 const { name, items } = Astro.props;
-const page = { lang: 'en-US', head: [`<title>${name} — Cabo Fishing Reports | Exotic Fish Cabo</title>`, `<meta name="description" content="Fishing Reports in the category “${name}” from Exotic Fish Cabo, private fishing charters departing from Puerto Los Cabos Marina, San José del Cabo."/>`, `<link rel="canonical" href="https://fish-cabo.com/fishing-reports/category/${encodeURIComponent(name)}"/>`], bodyLd: [],
-  sections: [{ theme: 'light', bg: null, blocks: [{ kind: 'text', html: `<h1>${name}</h1>`, ga: [0, 0, 0, 0] }] }, { theme: 'white', bg: null, blocks: [{ kind: 'html', html: items.map(itemHtml).join(''), ga: [0, 0, 0, 0] }] }] };
+// SEO-006 (audit 2026-12-01): the 2 categories are the only complete list of each series (individual Fishing Reports /
+// weekly San José del Cabo Fishing Logs) — kept indexable and added to the sitemap, with a title ≤ 60 characters,
+// a description ≤ 160 characters and a short factual intro (text written from the site's own facts).
+const INTRO: Record<string, { title: string; desc: string; intro: string }> = {
+  'San Jose del Cabo Fishing Log': {
+    title: 'San José del Cabo Fishing Logs | Weekly Fishing Reports',
+    desc: 'Every weekly San José del Cabo Fishing Log: species, fishing grounds and conditions around Gordo Banks and the Sea of Cortez, week by week.',
+    intro: 'Our weekly fishing logs summarize regional fishing conditions around San José del Cabo: species, fishing grounds such as Gordo Banks, and sea conditions, week by week. Use them with our <a href="/fishing-calendar">Cabo fishing calendar</a> to plan your trip.',
+  },
+  'Fishing Report': {
+    title: 'Fishing Reports from Our Charters | San José del Cabo',
+    desc: 'Fishing stories and catches from private charters departing Puerto Los Cabos Marina in San José del Cabo: tuna, dorado, wahoo, marlin and roosterfish.',
+    intro: 'Stories and photos from private fishing charters departing Puerto Los Cabos Marina in San José del Cabo. Want to fish these waters? Compare our <a href="/fishing-boats">fishing boats</a> or <a href="/book-now">check dates and price online</a>.',
+  },
+};
+const meta = INTRO[name];
+const page = { lang: 'en-US', head: [`<title>${meta?.title ?? `${name} — Cabo Fishing Reports | Exotic Fish Cabo`}</title>`, `<meta name="description" content="${meta?.desc ?? `Fishing Reports in the category “${name}” from Exotic Fish Cabo, private fishing charters departing from Puerto Los Cabos Marina, San José del Cabo.`}"/>`, `<link rel="canonical" href="https://fish-cabo.com/fishing-reports/category/${encodeURIComponent(name)}"/>`], bodyLd: [],
+  sections: [{ theme: 'light', bg: null, blocks: [{ kind: 'text', html: `<h1>${name}</h1>` + (meta ? `<p>${meta.intro}</p>` : ''), ga: [0, 0, 0, 0] }] }, { theme: 'white', bg: null, blocks: [{ kind: 'html', html: items.map(itemHtml).join(''), ga: [0, 0, 0, 0] }] }] };
 ---
 <Base original={page as any} solidHeader><OriginalPage page={page as any} slug="fishing-reports" /></Base>

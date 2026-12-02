@@ -21,6 +21,24 @@ const period = (title) => { // weekly log period, e.g. "August 31–September 6,
   return m ? m[1].replace(/ ?- ?/, '-') : '';
 };
 
+// Competitors, charter fleets and booking marketplaces/aggregators (matched on the compacted text: lowercase, no spaces or
+// punctuation, so "Fishing Booker", "fishing-booker" and "fishingbooker.com" are all caught). Geographic names stay allowed.
+const COMPETITORS = new RegExp([
+  'gordobankspanga', 'daliken', 'fiestasportfishing', 'fiestafleet', 'topanglers', 'fishingbooker', 'captainexperiences',
+  'getmyboat', 'viator', 'pisces(?:sportfishing|fleet|group|yachts)', 'picante(?:sportfishing|fleet|charters)', 'redrum(?:sportfishing|fleet)',
+  'tracyannsportfishing', 'solmarfleet', 'jigstopfleet',
+  'cabofishingcharters\\.com', 'boatsetter', 'clickandboat', 'samboat', 'airbnbexperiences', 'getyourguide',
+].join('|'), 'i');
+const ALLOWED_LINKS = [
+  /^https?:\/\/(?:www\.)?fish-cabo\.com(?:[\/?#]|$)/i, /^https?:\/\/schema\.org/i,
+  /^https?:\/\/(?:static1\.squarespace\.com|images\.squarespace-cdn\.com)\//i, // legacy image URLs (self-hosted at build time)
+  /^https?:\/\/maps\.app\.goo\.gl\//i, /^https?:\/\/(?:www\.)?google\.com\/maps/i, /^https?:\/\/g\.page\//i, /^https?:\/\/wa\.me\//i,
+  // our own official profiles only (exact accounts)
+  /^https?:\/\/(?:www\.)?facebook\.com\/pechemexique\/?$/i, /^https?:\/\/(?:www\.)?instagram\.com\/exoticfishcabo\/?$/i,
+  /^https?:\/\/(?:www\.)?threads\.(?:com|net)\/@exoticfishcabo\/?$/i, /^https?:\/\/(?:www\.)?x\.com\/pechemexique\/?$/i,
+  /^https?:\/\/(?:www\.)?youtube\.com\/@Exoticpechemexiquechannel\/?$/i,
+  /^https?:\/\/(?:www\.)?tripadvisor\.com\/[^?#]*d9569970[^?#]*$/i, /^https?:\/\/(?:www\.)?yelp\.com\/biz\/exotic-fish-cabo[^?#]*$/i,
+];
 const errors = [];
 const seen = { title: new Map(), period: new Map(), catDate: new Map() };
 const files = readdirSync(DIR).filter((f) => f.endsWith('.md'));
@@ -33,6 +51,14 @@ for (const f of files) {
   const compact = decoded.normalize('NFKD').toLowerCase().replace(/[^a-z0-9.]/g, '');
   if (/gordobanks?pangas?|gordobanks?(?:pangas?)?\.(?:com|mx|net|org)/i.test(compact)) {
     errors.push(slug + ': FORBIDDEN COMPETITOR NAME OR DOMAIN — PUBLICATION BLOCKED');
+  }
+  // 2026-12-01 (owner order, audit 360°): the ban covers every competitor and every marketplace/aggregator, not only one.
+  const hit = compact.match(COMPETITORS);
+  if (hit) errors.push(`${slug}: FORBIDDEN COMPETITOR / MARKETPLACE "${hit[0]}" — PUBLICATION BLOCKED`);
+  // Outbound links: only our own site and our own official profiles may be linked from a Fishing Log.
+  for (const m of decoded.matchAll(/https?:\/\/[^\s"'<>)\]\\]+/gi)) {
+    const u = m[0].replace(/[.,;:!?]+$/, '');
+    if (!ALLOWED_LINKS.some((re) => re.test(u))) errors.push(`${slug}: external link not allowed in a Fishing Log: ${u} — PUBLICATION BLOCKED`);
   }
   const title = fm(src, 'title'), date = fm(src, 'date').slice(0, 10), category = fm(src, 'category') || 'Fishing Report';
   if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { errors.push(`${slug}: missing title or date`); continue; }

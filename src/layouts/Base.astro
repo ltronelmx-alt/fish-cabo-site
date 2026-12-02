@@ -7,6 +7,8 @@ import Chat from '../components/Chat.astro';
 import { SITE } from '../data/site';
 import { media } from '../lib/media';
 import { fixHead, heroFallback } from '../lib/seo-fixes';
+import fontsLateRaw from '../styles/fonts-late.css?raw';
+const fontsLate = fontsLateRaw.replace(/\/\*[\s\S]*?\*\//g, '').trim();
 
 interface Props {
   // SEO: either the ORIGINAL Squarespace head tags (verbatim) or a minimal title/description (404 only).
@@ -15,8 +17,9 @@ interface Props {
   description?: string;
   solidHeader?: boolean; // page without a photo hero: header is solid from the start
   canonical?: string; // override (paginated archive only)
+  heroFonts?: boolean; // homepage: preload only the font its first screen uses (Barlow Condensed 700 italic)
 }
-const { original, title, description, solidHeader = false, canonical } = Astro.props;
+const { original, title, description, solidHeader = false, canonical, heroFonts = false } = Astro.props;
 const head = original ? fixHead(original.head, { canonical, fallback: heroFallback(original) }) : [];
 const bodyLd = original ? fixHead(original.bodyLd) : [];
 // Safety: every build is "staging" (noindex) unless SITE_ENV=production is set explicitly.
@@ -31,9 +34,16 @@ const beacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
     {original ? <Fragment set:html={head.join('\n')} /> : <><title>{title}</title><meta name="description" content={description} /></>}
     {!isProd && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="preload" href="/fonts/syne-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/syne-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    {/* Performance 2026-12-01 (PERF-001): the homepage preloads only the 3 faces its first screen shows (Barlow Condensed
+        600/700/800 italic); Syne / Syne Mono / Montserrat / Poppins are used lower down and load when needed. */}
+    {!heroFonts && <link rel="preload" href="/fonts/syne-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />}
+    {!heroFonts && <link rel="preload" href="/fonts/syne-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />}
     <link rel="preload" href="/fonts/efd/barlow-condensed-latin-700-italic.woff2" as="font" type="font/woff2" crossorigin />
+    {heroFonts && <link rel="preload" href="/fonts/efd/barlow-condensed-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin />}
+    {heroFonts && <link rel="preload" href="/fonts/efd/barlow-condensed-latin-600-italic.woff2" as="font" type="font/woff2" crossorigin />}
+    {heroFonts
+      ? <noscript id="efc-late-fonts"><style is:inline set:html={fontsLate}></style></noscript>
+      : <style is:inline set:html={fontsLate}></style>}
     <meta name="theme-color" content="#000000" />
     <slot name="head" />
   </head>

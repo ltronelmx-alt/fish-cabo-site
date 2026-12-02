@@ -1,5 +1,5 @@
 // Pre-launch audit B2/B6: environment detection and admin links (pure functions). Usage: npx tsx tests/env-unit.ts
-import { isProductionEnv, isStagingEnv, adminUrl, isProductionHost, bookingOpen, cardEnabled } from '../worker/booking/envmode';
+import { isProductionEnv, isStagingEnv, adminUrl, isProductionHost, bookingOpen, cardEnabled, testNowFor } from '../worker/booking/envmode';
 
 const results: boolean[] = [];
 const t = (name: string, ok: boolean) => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); };
@@ -33,6 +33,15 @@ t('staging / local → always open (switch ignored)', bookingOpen({ SITE_ENV: 's
 t('production + CARD_PAYMENTS_ENABLED false → cards off by configuration', cardEnabled({ SITE_ENV: 'production' }, false) === false);
 t('production + CARD_PAYMENTS_ENABLED true → allowed (the key and BOOKING_LIVE still decide)', cardEnabled({ SITE_ENV: 'production' }, true) === true);
 t('staging → allowed (the Stripe test key decides)', cardEnabled({ SITE_ENV: 'staging' }, false) === true);
+
+// Booking deadline test clock (2026-12-01): never on production, whatever the request or the variables say
+const R = (url: string, h?: string) => ({ url, headers: { get: (k: string) => (k === 'x-efc-test-now' ? h ?? null : null) } });
+const T0 = '2027-01-10T22:00:00Z', T0ms = Date.parse(T0);
+t('test clock: production Worker on 127.0.0.1 ignores the header and TEST_NOW', testNowFor(R('http://127.0.0.1:8787/api/booking/boats', T0), { SITE_ENV: 'production', TEST_CLOCK: '1', TEST_NOW: T0 }) === null);
+t('test clock: fish-cabo.com ignores it even with SITE_ENV=staging', testNowFor(R('https://fish-cabo.com/api/booking/boats', T0), { SITE_ENV: 'staging', TEST_CLOCK: '1', TEST_NOW: T0 }) === null);
+t('test clock: staging workers.dev ignores the header (local only), TEST_CLOCK unset → real clock', testNowFor(R('https://x.y.workers.dev/api/booking/boats', T0), { SITE_ENV: 'staging' }) === null);
+t('test clock: local + TEST_CLOCK=1 → header honoured', testNowFor(R('http://127.0.0.1:8797/api/booking/boats', T0), { SITE_ENV: 'staging', TEST_CLOCK: '1' }) === T0ms);
+t('test clock: local without TEST_CLOCK → header ignored', testNowFor(R('http://127.0.0.1:8797/api/booking/boats', T0), { SITE_ENV: 'staging' }) === null);
 
 console.log(`\n${results.filter(Boolean).length}/${results.length} passed`);
 process.exit(results.every(Boolean) ? 0 : 1);

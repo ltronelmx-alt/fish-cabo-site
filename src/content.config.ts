@@ -14,7 +14,7 @@ const reports = defineCollection({
     date: z.coerce.date(),
     category: z.string().default('Fishing Report'),
     tags: z.array(z.string()).default([]),
-    author: z.string().default('EXOTIC FISH-CABO'),
+    author: z.string().default('Exotic Fish Cabo'),
     image: z.object({ src: z.string(), alt: z.string().default('') }).nullable().optional(),
     thumbnail: z.object({ src: z.string(), alt: z.string().default('') }).nullable().optional(),
     thumbnailSource: z.string().optional(),
@@ -27,6 +27,9 @@ const reports = defineCollection({
     format: z.enum(['html', 'markdown']).default('markdown'),
     draft: z.boolean().default(false),
     originalHead: z.array(z.string()).optional(),
+    // GEO-006 (audit 2026-12-01, round 2): owner's own trip notes for a weekly log (plain text, paragraphs separated by a blank line).
+    // Rendered under "On our boats this week"; left empty when there were no trips, so nothing is ever invented.
+    ourTrips: z.string().optional(),
   }),
 });
 export const collections = { reports };

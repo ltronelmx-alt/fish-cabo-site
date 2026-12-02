@@ -51,6 +51,13 @@ export async function rateLimit(db: D1Database, key: string, max: number, window
   return (row?.n ?? 1) <= max;
 }
 
+/* ---------- booking clock (owner 2026-12-01: bookings close at 15:00 Los Cabos time the day before) ----------
+ * Server time only (never the visitor's device). Tests may move the clock with setTestNow(), which worker/index.ts
+ * calls per request ONLY when SITE_ENV !== 'production' and only on a local host (see testNowFor in index.ts). */
+let testNow: number | null = null;
+export const setTestNow = (ms: number | null) => { testNow = ms != null && Number.isFinite(ms) ? ms : null; };
+export const clockNow = () => testNow ?? Date.now();
+
 /** Business timezone (owner, 2026-11-06): America/Mazatlan — used for every fishing date and daily availability.
  * Computed with the IANA database (Intl), never a hard-coded offset, so a future rule change is picked up automatically. */
 export const TZ = 'America/Mazatlan';
@@ -61,7 +68,7 @@ export function tzOffsetMin(ts: number) {
   const asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
   return Math.round((asUtc - Math.floor(ts / 1000) * 1000) / 60000);
 }
-export function localToday(ts = Date.now()): string {
+export function localToday(ts = clockNow()): string {
   return new Date(ts + tzOffsetMin(ts) * 60000).toISOString().slice(0, 10);
 }
 /** UTC timestamp (ms) of `date` at `hour`:00 local (America/Mazatlan) time */
@@ -78,3 +85,16 @@ export function addDays(date: string, n: number) {
 /** "Saturday, November 7, 2026, 7:00 AM (Los Cabos time)" */
 export const localDateTime = (iso: string) =>
   new Date(iso).toLocaleString('en-US', { timeZone: TZ, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' (Los Cabos time)';
+
+/** Daily booking deadline (owner 2026-12-01, no exception, no manual last-minute booking): a fishing date can be
+ * booked until 15:00:00 America/Mazatlan the day before (departure 6:30 → 15 h 30 min minimum notice). */
+export const CUTOFF_HOUR_LOCAL = 15;
+/** UTC ms of the deadline for `date` (15:00 local the day before). */
+export const cutoffTs = (date: string) => localTs(addDays(date, -1), CUTOFF_HOUR_LOCAL);
+/** true when `date` can no longer be booked (deadline reached: 15:00:00 is already closed). */
+export const cutoffPassed = (date: string, now = clockNow()) => now >= cutoffTs(date);
+/** First fishing date still bookable now (tomorrow before 15:00, the day after tomorrow from 15:00). */
+export const firstBookableDate = (now = clockNow()) => { const t = localToday(now); return cutoffPassed(addDays(t, 1), now) ? addDays(t, 2) : addDays(t, 1); };
+/** Exact customer wording (owner 2026-12-01, §4). */
+export const CUTOFF_MSG = 'Bookings for tomorrow are now closed. Our daily booking deadline is 3:00 PM, Los Cabos local time. Please select the following day or another available date. We look forward to taking you fishing!';
+export const CUTOFF_RULE = 'Bookings close at 3:00 PM (Los Cabos local time) the day before your fishing trip.';

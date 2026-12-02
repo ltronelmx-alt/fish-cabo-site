@@ -1,5 +1,5 @@
 // FAQ "What types of fishing trips can we book?" (owner 2026-11-10): standard 6/8-hour charters on /book-now (Boat #1: 6 h only);
-// tournaments / custom private charters / extended trips → contact form or WhatsApp first. Usage: node tests/faq-types.mjs [base]
+// tournaments / custom private charters / extended trips → contact form or chat assistant first (2026-12-01: no WhatsApp link). Usage: node tests/faq-types.mjs [base]
 import { readFileSync, existsSync } from 'node:fs';
 const BASE = process.argv[2] || 'http://127.0.0.1:8787';
 const results = []; const t = (n, ok, i = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${!ok && i ? ' — ' + i : ''}`); };
@@ -12,7 +12,7 @@ t('Boat #1 exception stated (6-hour trips only), other boats 6 h + 8 h', /Boat #
 const boats = await (await fetch(BASE + '/api/booking/boats')).json();
 t('…matches the booking system (boat-01 = [6], boats 02–10 = [6,8])', JSON.stringify(boats.boats.find((b) => b.id === 'boat-01').durations) === '[6]' && boats.boats.filter((b) => b.id !== 'boat-01').every((b) => JSON.stringify(b.durations) === '[6,8]'));
 t('tournaments, custom private charters, extended trips, special arrangements → contact first; then the official booking and deposit process', /For tournament fishing, custom private fishing charters, extended trips, or special arrangements, please contact us/.test(txt) && /These trips are not available as standard options on our online booking form\. Please contact us first to discuss your requirements and pricing\. Once the details are agreed upon, we will guide you through our official booking and deposit process\./.test(txt) && !/not priced or booked/.test(txt));
-t('links: /contact and the official WhatsApp link (wa.me/526241223506), no mailto/email', /<a href="\/contact">contact form<\/a>/.test(a) && /<a href="https:\/\/wa\.me\/526241223506" target="_blank" rel="noopener">WhatsApp<\/a>/.test(a) && !/mailto:/i.test(page));
+t('links: /contact form + chat assistant (opens the site chat), no WhatsApp link, no mailto/email', /<a href="\/contact">contact form<\/a>/.test(a) && /<a href="\/contact" data-efc-chat-open>chat assistant<\/a>/.test(a) && !/wa\.me/.test(page) && !/mailto:/i.test(page));
 t('keywords kept: 6-hour (3/4-day), 8-hour (full-day), private, fishing charters, inshore/offshore, Fishing Boats link', /6-hour \(3\/4-day\)/.test(txt) && /8-hour \(full-day\)/.test(txt) && /private/.test(txt) && /fishing charters/.test(txt) && /inshore fishing or offshore sportfishing/.test(txt) && /href="https:\/\/fish-cabo\.com\/fishing-boats">Fishing Boats/.test(a));
 const NEW = process.env.NEWDIST || '/tmp/prodnew';
 if (existsSync('/tmp/base/dist/cabo-fishing-faq.html') && existsSync(NEW + '/cabo-fishing-faq.html')) {

@@ -75,3 +75,10 @@ draft: false
 ## 6. Limits
 - The build command in the Cloudflare dashboard could not be viewed (no dashboard session). Production mode is proven by the live `deploy-info.json` and enforced by the guard above.
 - If Resend is down, the workflow fails and GitHub shows a failed run. The article itself is still published.
+
+## Publication lock — hardened 2026-12-01 (owner order, audit 360°)
+`scripts/check-reports.mjs` now stops the build (nothing is deployed, the live site stays as it is) when ANY published log:
+- names a competitor, charter fleet or booking marketplace/aggregator (list in the script, matched even with spaces, hyphens, HTML entities or URL encoding);
+- contains an external link other than fish-cabo.com, the marina map, Google Maps/review links, wa.me and our own official profiles (Facebook pechemexique, Instagram/Threads exoticfishcabo, X pechemexique, YouTube @Exoticpechemexiquechannel, our Tripadvisor and Yelp listings);
+- (new articles) names a captain or gives a weight not rounded to 5 lb.
+Geographic fishing-zone names (Gordo Banks, Iman Bank, La Fortuna, San Luis, Vinorama, El 25…) and event names stay allowed. Proof: `node tests/report-lock.mjs`.

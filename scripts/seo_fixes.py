@@ -6,6 +6,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MAN = json.load(open(os.path.join(HERE, '..', 'src', 'data', 'media-manifest.json')))
 ALTS = {k: v for k, v in json.load(open(os.path.join(HERE, '..', 'src', 'data', 'alt-fixes.json'))).items() if not k.startswith('_')}
 OG = json.load(open(os.path.join(HERE, '..', 'src', 'data', 'og-mirror.json')))
+ENTITY = json.load(open(os.path.join(HERE, '..', 'src', 'data', 'entity.json'), encoding='utf-8'))  # F14
+_ent = lambda k: '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', **ENTITY[k]}, ensure_ascii=False, separators=(',', ':')) + '</script>'
 SITE = 'https://fish-cabo.com'
 CDN = re.compile(r'(?:https?:)?//images\.squarespace-cdn\.com/content/v1/6911316472567617bebc28b5/([^"?\s)]+)(?:\?[^"\s)]*)?')
 
@@ -42,6 +44,13 @@ def hero_fallback(slug):
 def fix_head_tag(t, fb=None, used=None):
     if re.search(r'application/ld\+json', t) and re.search(r'"name"\s*:\s*"Fish Cabo"', t) and '"@id"' not in t:
         return None  # F2
+    if re.search(r'application/ld\+json', t) and '"@graph"' not in t:  # F14 (GEO-004 / SEO-009): one entity
+        if '"https://fish-cabo.com/#business"' in t and '"LocalBusiness"' in t: return _ent('business')
+        if re.search(r'"@type"\s*:\s*"WebSite"', t): return _ent('website')
+        if re.search(r'"@type"\s*:\s*"Article"', t):
+            t = re.sub(r'"author"\s*:\s*"EXOTIC FISH-CABO"', '"author":{"@id":"https://fish-cabo.com/#business"}', t, count=1)
+            t = re.sub(r'"publisher"\s*:\s*\{"name":"EXOTIC FISH CABO"[^{}]*\{[^{}]*\}[^{}]*\}', '"publisher":{"@id":"https://fish-cabo.com/#business"}', t, count=1)
+    if re.search(r'property="og:site_name"', t): t = t.replace('content="EXOTIC FISH CABO"', 'content="Exotic Fish Cabo"')  # F14
     if t.startswith('<title') or re.search(r'property="og:title"|name="twitter:title"|itemprop="name"', t):
         t = re.sub(r'\s*(?:&lt;|<)br\s*/?(?:&gt;|>)', '', t, flags=re.I)  # F1
     if re.search(r'og:image|twitter:image|itemprop="image"|thumbnailUrl|application/ld\+json', t):

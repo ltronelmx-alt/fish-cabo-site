@@ -6,10 +6,6 @@
 @font-face { font-family: "Barlow Condensed"; src: url("/fonts/efd/barlow-condensed-latin-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
 @font-face { font-family: "Barlow Condensed"; src: url("/fonts/efd/barlow-condensed-latin-800-italic.woff2") format("woff2"); font-weight: 800; font-style: italic; font-display: swap; }
 @font-face { font-family: "Barlow Condensed"; src: url("/fonts/efd/barlow-condensed-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "Montserrat"; src: url("/fonts/efd/montserrat-latin-900-italic.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
-@font-face { font-family: "Montserrat"; src: url("/fonts/efd/montserrat-latin-800-italic.woff2") format("woff2"); font-weight: 800; font-style: italic; font-display: swap; }
-@font-face { font-family: "Poppins"; src: url("/fonts/efd/poppins-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Poppins"; src: url("/fonts/efd/poppins-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
 
 .efd, .efd-mbar, .efd-hdr, .efd-mmenu {
   --efd-ink: #05070b; --efd-orange: #fb7704; --efd-orange-hot: #ff8a00; --efd-yellow: #ffcd38;

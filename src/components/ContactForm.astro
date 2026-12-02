@@ -60,9 +60,33 @@ const id = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
     if (boat && q.get('request') === 'second-trip' && !(f.elements.namedItem('message') as HTMLTextAreaElement).value)
       set('message', `Availability request: ${norm(boat)}${date ? ' on ' + date : ''}${dur ? ', ' + dur : ''}. The online booking shows this date as already booked (or price on request) — is a trip possible?`);
   }
+  // a11y 2026-12-01 (UX-005): one clear message under each field that needs attention (aria-invalid + aria-describedby);
+  // same validation rules as before (the browser's required / type checks), nothing else changes.
+  type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+  const NEED: Record<string, string> = { fname: 'Please enter your first name.', lname: 'Please enter your last name.', email: 'Please enter your email address.', phone: 'Please enter your phone number.', date: 'Please choose your fishing date.', message: 'Please write your message.' };
+  const nameOf = (el: Field) => { const l = el.closest('label'); const t = l?.querySelector('.cf-lbl')?.textContent ?? [...(l?.childNodes || [])].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(''); return (t || el.name).replace(/\*/g, '').trim(); };
+  const why = (el: Field) => el.validity.typeMismatch && el.type === 'email' ? 'Please enter a valid email address, for example name@example.com.'
+    : el.validity.badInput ? `Please enter a valid ${nameOf(el).toLowerCase()}.`
+    : el instanceof HTMLSelectElement ? `Please choose an option for “${nameOf(el)}”.` : (NEED[el.name] || `Please fill in “${nameOf(el)}”.`);
+  const clearErr = (el: Field) => { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); document.getElementById('err-' + el.name)?.remove(); };
+  const markErr = (el: Field) => {
+    clearErr(el);
+    const t = document.createElement('span'); t.className = 'cf-err'; t.id = 'err-' + el.name; t.setAttribute('aria-hidden', 'true'); t.textContent = why(el);
+    el.after(t); el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', t.id);
+  };
+  const fieldsOf = () => f ? ([...f.elements].filter((x) => (x as Field).willValidate && (x as Field).name !== 'website') as Field[]) : [];
+  f?.addEventListener('input', (e) => { const el = e.target as Field; if (el.getAttribute('aria-invalid') === 'true' && el.checkValidity()) clearErr(el); });
+  f?.addEventListener('change', (e) => { const el = e.target as Field; if (el.getAttribute('aria-invalid') === 'true' && el.checkValidity()) clearErr(el); });
   f?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!f.checkValidity()) { f.reportValidity(); if (msg) msg.textContent = 'Please complete all required fields.'; return; }
+    if (!f.checkValidity()) {
+      const bad = fieldsOf().filter((el) => { if (el.checkValidity()) { clearErr(el); return false; } markErr(el); return true; });
+      bad[0]?.focus();
+      const names = bad.map(nameOf).join(', '), s = bad.length > 1 ? 's' : '';
+      if (msg) msg.textContent = bad.some((el) => el.validity.valueMissing) ? `Please complete the required field${s} highlighted below: ${names}.` : `Please check the highlighted field${s}: ${names}.`;
+      return;
+    }
+    fieldsOf().forEach(clearErr);
     const btn = f.querySelector('button[type=submit]') as HTMLButtonElement; btn.disabled = true;
     if (msg) msg.textContent = 'Sending…';
     try {
@@ -74,8 +98,8 @@ const id = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
         navigator.sendBeacon?.('/api/event', new Blob([JSON.stringify({ event: 'contact_sent', page: location.pathname })], { type: 'application/json' }));
         // CCK popup only after confirmed real delivery; preserve existing submit/Turnstile behavior.
         if (!data.test) document.dispatchEvent(new CustomEvent('efc:contact-success'));
-      } else if (msg) msg.textContent = (data.error || 'Sorry, the message could not be sent. Please try again or contact us on WhatsApp.') + (data.codes ? ` [${data.codes.join(', ') || 'no code'} · token ${data.tokenLength}]` : '');
-    } catch { if (msg) msg.textContent = 'Network error. Please try again or contact us on WhatsApp.'; }
+      } else if (msg) msg.textContent = (data.error || 'Sorry, the message could not be sent. Please try again or use the chat on this page.') + (data.codes ? ` [${data.codes.join(', ') || 'no code'} · token ${data.tokenLength}]` : '');
+    } catch { if (msg) msg.textContent = 'Network error. Please try again.'; }
     btn.disabled = false;
   });
 </script>
@@ -93,5 +117,7 @@ const id = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
   .cform .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .cform button { justify-self: start; min-width: 180px; }
   .cf-msg { margin: 0; font-weight: 700; color: var(--ink); }
+  .cform :global(.cf-err) { display: block; margin-top: 2px; font-size: 14px; font-weight: 600; line-height: 1.35; color: #b42318; }
+  .cform [aria-invalid='true'] { border-color: #b42318; }
   @media (max-width: 560px) { .cf-row.two { grid-template-columns: 1fr; } }
 </style>

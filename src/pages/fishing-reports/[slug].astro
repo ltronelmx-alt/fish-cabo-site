@@ -1,4 +1,5 @@
 ---
+import { businessLd } from '../../lib/geo-ld';
 // A Fishing Report / weekly Fishing Log. Imported articles: ORIGINAL head + ORIGINAL HTML body.
 // New CMS articles (Markdown): head built from the SEO fields; same layout.
 import Base from '../../layouts/Base.astro';
@@ -8,7 +9,18 @@ import { pictures, media } from '../../lib/media';
 import { demoteBodyH1 } from '../../lib/seo-fixes';
 // F5 — keep the article title as the only H1: any further <h1> in the imported body becomes <h2 class="as-h1">
 const demoteBodyH1Keep = (html: string) => { let first = true; return html.replace(/<h1(\s[^>]*)?>[\s\S]*?<\/h1>/g, (m) => (first ? ((first = false), m) : demoteBodyH1(m))); };
+// SEO-003 (audit 2026-12-01): imported bodies jump h1→h4 or h2→h4. The heading TEXT never changes; only its level is
+// lowered to the next level allowed (h1→h2, h2→h3…), so the outline has no skipped level.
+const noSkip = (html: string) => { let prev = 0; return html.replace(/<(\/?)h([1-6])(\s[^>]*)?>/g, (m, close, n, attrs = '') => {
+  const lv = Number(n); if (close) return m; const ok = prev && lv > prev + 1 ? prev + 1 : lv; prev = ok;
+  return ok === lv ? m : `<h${ok}${attrs} data-was="h${lv}">`; }).replace(/<h(\d)([^>]*) data-was="h(\d)">([\s\S]*?)<\/h\3>/g, '<h$1$2>$4</h$1>'); };
+// SEO-008 (audit 2026-12-01): Squarespace left og:latitude/og:longitude of New York (40.72, -74.00) in the imported heads.
+// They now carry the departure point: Puerto Los Cabos Marina, San José del Cabo (23.060275, -109.670677).
+// GEO-004 (round 2): the 36 imported heads still carry <meta itemprop="publisher" content="EXOTIC FISH CABO"> → the official name.
+const fixPub = (t: string) => (/itemprop="publisher"/.test(t) ? t.replace('content="EXOTIC FISH CABO"', `content="${SITE.name}"`) : t);
+const fixGeo = (t: string) => /property="og:latitude"/.test(t) ? t.replace(/content="[^"]*"/, 'content="23.060275"') : /property="og:longitude"/.test(t) ? t.replace(/content="[^"]*"/, 'content="-109.670677"') : t;
 import { SITE } from '../../data/site';
+import { bookHref } from '../../lib/launch';
 export async function getStaticPaths() {
   const all = await published();
   return all.map((e, i) => ({ params: { slug: e.id }, props: { entry: e, newer: all[i - 1], older: all[i + 1] } }));
@@ -38,6 +50,7 @@ const q = (x: string) => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const ld = {
   '@context': 'https://schema.org',
   '@graph': [
+    businessLd(), // SEO-009 (audit 2026-12-01): the referenced #business entity is now defined on the page
     {
       '@type': 'BlogPosting', '@id': `${url}#article`, headline: d.title, description: d.description,
       ...(ogImg ? { image: { '@type': 'ImageObject', url: ogImg, width: ogW, height: ogH, ...(d.caption ? { caption: d.caption } : {}) } } : {}),
@@ -55,9 +68,21 @@ const ld = {
     },
   ],
 };
-const head = d.originalHead ?? [
+// SEO-013 round 2 (audit 2026-12-01): an imported head keeps its own title/description, except when it is out of range
+// (title > 60, description outside 70–160) and the front-matter carries a reviewed in-range value (seoTitle / description).
+const unq = (x: string) => x.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+const oTitle = unq((d.originalHead ?? []).join('').match(/<title>([^<]*)<\/title>/)?.[1] ?? '');
+const oDesc = unq((d.originalHead ?? []).join('').match(/<meta[^>]*name="description"[^>]*content="([^"]*)"|<meta[^>]*content="([^"]*)"[^>]*name="description"/)?.slice(1).find(Boolean) ?? '');
+const useT = d.seoTitle && oTitle.length > 60 && d.seoTitle.length <= 60 && d.seoTitle.length >= 30;
+const useD = d.description && (oDesc.length > 160 || (oDesc.length > 0 && oDesc.length < 70)) && d.description.length >= 70 && d.description.length <= 160;
+const fixLen = (t: string) => {
+  if (useT && (/^<title>/.test(t) || /property="og:title"|name="twitter:title"/.test(t))) t = /^<title>/.test(t) ? `<title>${q(d.seoTitle!)}</title>` : t.replace(/content="[^"]*"/, `content="${q(d.seoTitle!)}"`);
+  if (useD && /name="description"|property="og:description"|name="twitter:description"/.test(t)) t = t.replace(/content="[^"]*"/, `content="${q(d.description)}"`);
+  return t;
+};
+const head = d.originalHead?.map((t) => fixPub(fixGeo(t))).map(fixLen) ?? [
   `<title>${q(seoT)}</title>`, `<meta name="description" content="${q(d.description)}"/>`, `<link rel="canonical" href="${url}"/>`,
-  `<meta property="og:site_name" content="EXOTIC FISH CABO"/>`, `<meta property="og:title" content="${q(seoT)}"/>`, `<meta property="og:description" content="${q(d.description)}"/>`,
+  `<meta property="og:site_name" content="${SITE.name}"/>`, `<meta property="og:title" content="${q(seoT)}"/>`, `<meta property="og:description" content="${q(d.description)}"/>`,
   `<meta property="og:type" content="article"/>`, `<meta property="og:url" content="${url}"/>`, `<meta property="og:locale" content="en_US"/>`,
   ...(ogImg ? [`<meta property="og:image" content="${ogImg}"/>`, `<meta property="og:image:width" content="${ogW}"/>`, `<meta property="og:image:height" content="${ogH}"/>`, ...(d.image?.alt ? [`<meta property="og:image:alt" content="${q(d.image.alt)}"/>`] : [])] : []),
   `<meta property="article:published_time" content="${d.date.toISOString().slice(0, 10)}"/>`, `<meta property="article:section" content="Fishing Reports"/>`,
@@ -65,13 +90,17 @@ const head = d.originalHead ?? [
   ...(ogImg ? [`<meta name="twitter:image" content="${ogImg}"/>`] : []),
   `<script type="application/ld+json">${JSON.stringify(ld)}</script>`,
 ];
+// GEO-006 (round 2): weekly logs say what they are built from. Regional conditions and our own trips are kept apart:
+// the scope line is shown on every weekly Fishing Log; "On our boats this week" only when the owner wrote trip notes.
+const isLog = !isHtml && d.category === 'San Jose del Cabo Fishing Log';
+const tripsHtml = (d.ourTrips ?? '').trim().split(/\n\s*\n/).filter(Boolean).map((x) => `<p>${x.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>`).join('');
 const mdy = d.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 ---
 <Base original={{ lang: 'en-US', head, bodyLd: [] }} solidHeader>
   <section class="section bg-white o-first">
     <div class="container o-flow">
       {isHtml
-        ? <div class="rich o-html article" set:html={pictures(leadImg(demoteBodyH1Keep(entry.body || '')), '(min-width: 1040px) 960px, 92vw')} />
+        ? <div class="rich o-html article" set:html={pictures(leadImg(noSkip(demoteBodyH1Keep(entry.body || ''))), '(min-width: 1040px) 960px, 92vw')} />
         : <div class="rich o-html article"><article>
             <h1>{d.title}</h1>
             {d.category && <a href={catUrl(d.category)}>{d.category}</a>}
@@ -79,15 +108,26 @@ const mdy = d.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', 
             {d.image && (d.caption || d.imageTitle
               ? <figure class="art-figure"><Fragment set:html={pictures(`<img alt="${q(d.image.alt)}" data-path="${d.image.src}"/>`, '(min-width: 1040px) 960px, 92vw').replace('<img alt=', d.imageTitle ? `<img title="${q(d.imageTitle)}" alt=` : '<img alt=')} />{d.caption && <figcaption>{d.caption}</figcaption>}</figure>
               : <Fragment set:html={pictures(`<img alt="${d.image.alt}" data-path="${d.image.src}"/>`, '(min-width: 1040px) 960px, 92vw')} />)}
+            {isLog && <p class="log-scope"><strong>Regional conditions this week.</strong> This log is written from regional fishing conditions around San José del Cabo{tripsHtml ? ' and from our own trips (see "On our boats this week")' : ''}.</p>}
             <Content />
+            {tripsHtml && <h2>On our boats this week</h2>}
+            {tripsHtml && <Fragment set:html={tripsHtml} />}
             {d.tags.map((t) => <a href={tagUrl(t)} rel="tag">{t}</a>)}
           </article>
           {newer && <section><a href={`/fishing-reports/${newer.id}`}>Next <h2>{newer.data.title}</h2></a></section>}
         </div>}
+      <div class="o-book log-book" data-booking>
+        <p class="o-book-t"><strong>Ready to fish San José del Cabo?</strong> Pick a boat, choose your date and see your exact price online — before giving any personal details. Private charters only, departing Puerto Los Cabos Marina at 6:30 AM.</p>
+        <div class="btn-row"><a class="btn btn-primary" href={bookHref('/book-now')} data-track="log_book_now">CHECK DATES &amp; PRICE</a><a class="btn" href="/fishing-boats" data-track="log_boats">COMPARE OUR BOATS</a></div>
+      </div>
     </div>
   </section>
 </Base>
 <style is:global>
+  /* CRO-008 booking block at the end of each report (same look as the boat-page booking box) */
+  .log-book { display: grid; gap: 12px; justify-items: start; max-width: 960px; margin-inline: 0; padding: clamp(18px, 2vw, 26px); border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: var(--radius-sm); background: var(--white); }
+  .log-book .o-book-t { margin: 0; font-family: var(--font-ui); font-size: 16px; }
+  .log-book .btn-row { margin: 0; }
   .article > article > h2.as-h1 { font-size: clamp(26px, 2vw + 14px, 48px); max-width: 30ch; }
   .article > article > h1 { font-size: clamp(34px, 3vw + 14px, 72px); max-width: 26ch; }
   .article > article > a[href*='/category/'] { display: inline-block; margin: 8px 12px 18px 0; padding: 6px 14px; border-radius: 999px; background: var(--orange); color: var(--ink); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; }
