@@ -325,7 +325,7 @@ h1.as-h2 { font-size: var(--fs-h2); line-height: 1.02; letter-spacing: -0.03em; 
 .cta-links .cta-group > p.cta { display: flex !important; }
 /* audit 2026-12-01: the booking CTA that now closes some content pages is its own call to action, not part of the page's
    navigation buttons below it — keep a clear gap so it is not read (or measured) as one uneven button group. */
-.o-sec .rich p.cta:last-child { margin-bottom: 48px; }
+.o-sec .rich p.cta:last-child, .o-sec .rich p.cta:has(+ p:empty:last-child) { margin-bottom: 48px; }
 /* phones: full-width buttons, one per line */
 @media (max-width: 640px) {
   .btn-row, .cta-group, .cta-links .cta-group { grid-auto-flow: row; width: 100%; }
