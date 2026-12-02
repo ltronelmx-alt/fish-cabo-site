@@ -1,0 +1,23 @@
+# Manual IndexNow submission (Bing, Yandex, Seznam, Naver…) for URLs of fish-cabo.com — no secret needed (the key is public by design).
+# New Fishing Reports / Fishing Logs are submitted automatically by publish-notify.yml; use this only to (re)submit specific URLs.
+name: IndexNow submit
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'Space-separated https://fish-cabo.com/... URLs to submit'
+        required: true
+permissions:
+  contents: read
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Submit to IndexNow
+        env:
+          URLS: ${{ inputs.urls }}
+        run: |
+          set -uo pipefail
+          node scripts/indexnow.mjs $URLS

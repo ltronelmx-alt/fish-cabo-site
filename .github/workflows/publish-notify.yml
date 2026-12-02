@@ -5,6 +5,9 @@
 #  - success email  → only after: deployed commit confirmed + article page 200 with its title + in sitemap + in listing,
 #                     re-checked again by the Worker inside the running deployment.
 #  - failure alert  → "NOT published" email (never a success email) if the deployment does not appear in time.
+#  - IndexNow       → after a VERIFIED real publication (never in TEST mode), the new article URLs + /fishing-reports are
+#                     sent to IndexNow (Bing, Yandex, Seznam, Naver…) with scripts/indexnow.mjs. Runs last, so it can never
+#                     change the emails above; a refusal fails this step and is visible in the Actions log.
 # Authentication: GitHub OIDC token (no secret to configure).
 name: Publish notification
 on:
@@ -113,3 +116,16 @@ jobs:
           body=$(jq -n --arg s "$SLUGS" --arg why "$REASON" --arg r "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --argjson t "${TEST:-false}" \
             '{status:"failed", slugs:($s|split(" ")), reason:$why, runUrl:$r, test:$t}')
           curl -sS -X POST https://fish-cabo.com/api/publish-notify -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' -d "$body"
+      - name: Notify IndexNow / Bing (verified real publications only)
+        if: success() && steps.find.outputs.slugs != '' && steps.find.outputs.test != 'true'
+        env:
+          SLUGS: ${{ steps.find.outputs.slugs }}
+        run: |
+          set -uo pipefail
+          urls="https://fish-cabo.com/fishing-reports"
+          for s in $SLUGS; do urls="$urls https://fish-cabo.com/fishing-reports/$s"; done
+          for i in 1 2 3; do
+            node scripts/indexnow.mjs $urls && exit 0
+            echo "IndexNow attempt $i failed, retrying in 30 s"; sleep 30
+          done
+          exit 1
