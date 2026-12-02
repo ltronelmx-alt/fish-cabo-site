@@ -1,0 +1,60 @@
+{
+  "_comment": "Local Recommendations (/los-cabos-local-recommendations). Positions 1-3 are permanently reserved for the owner's three businesses, in this order. Add future local businesses from position 4 with the same fields: the page renders them with the same layout and alternates white/black backgrounds automatically. Images go in media-src/local-recs/ (run node scripts/images.mjs). Never add Cabo Fishing Direct or PREV-EXT.",
+  "items": [
+    {
+      "name": "Beauty Booker Cabo",
+      "url": "https://beautybookercabo.com",
+      "category": "Beauty & Spa",
+      "knowsAbout": ["Massage", "Spa treatments", "Manicure", "Hair styling", "Makeup", "In-villa beauty services"],
+      "logo": "local-recs/beauty-booker-cabo-logo.webp",
+      "logoAlt": "Beauty Booker Cabo logo",
+      "shot": "local-recs/beauty-booker-cabo-homepage.webp",
+      "shotAlt": "Beauty Booker Cabo homepage: book hair, makeup, nails, massage and spa appointments in Cabo San Lucas and San José del Cabo",
+      "headline": "Happy Wife, Happy Fishing!",
+      "lead": "You catch the fish. She gets pampered. Everybody wins!",
+      "body": [
+        "While you're chasing yellowfin tuna, marlin, dorado or wahoo, your wife or girlfriend can enjoy a relaxing massage, spa treatment, manicure or professional hair and makeup — including services directly at her hotel, villa or vacation rental.",
+        "You get your perfect fishing day. She gets her perfect pampering day. And suddenly, booking another fishing trip becomes a whole lot easier!",
+        "Happy wife, happy life… more fishing!"
+      ],
+      "cta": "Discover Beauty Booker Cabo"
+    },
+    {
+      "name": "Cabo Casita Keeper",
+      "url": "https://cabocasitakeeper.com",
+      "category": "Vacation Rentals & Concierge",
+      "knowsAbout": ["Vacation rentals", "Villas", "Condos", "Concierge services", "Property management"],
+      "logo": "local-recs/cabo-casita-keeper-logo.webp",
+      "logoAlt": "Cabo Casita Keeper logo",
+      "shot": "local-recs/cabo-casita-keeper-homepage.webp",
+      "shotAlt": "Cabo Casita Keeper homepage: vacation rentals and property care in San José del Cabo and Cabo San Lucas",
+      "headline": "Great Fishing Deserves a Great Place to Stay",
+      "lead": "Because sleeping on the boat isn't part of the fishing package!",
+      "body": [
+        "After an exciting day fishing on the Sea of Cortez, return to a beautiful vacation home, enjoy a cold drink by the pool and share stories about the fish you caught — and the enormous one that got away.",
+        "Discover beautiful villas, comfortable condos and personalized concierge services in Los Cabos.",
+        "Stay somewhere special. Fish somewhere incredible. Make Cabo feel like home."
+      ],
+      "cta": "Discover Cabo Casita Keeper"
+    },
+    {
+      "name": "Wedding Booker Cabo",
+      "url": "https://weddingbookercabo.com",
+      "category": "Destination Weddings",
+      "knowsAbout": ["Destination weddings", "Wedding venues", "Wedding planners", "Wedding experts"],
+      "logo": "local-recs/wedding-booker-cabo-logo.webp",
+      "logoAlt": "Wedding Booker Cabo logo",
+      "shot": "local-recs/wedding-booker-cabo-homepage.webp",
+      "shotAlt": "Wedding Booker Cabo homepage: wedding venues and local wedding experts in Los Cabos",
+      "headline": "Get Hooked for Life in Los Cabos!",
+      "lead": "You've already found the perfect catch. Now find the perfect wedding venue!",
+      "body": [
+        "Discover spectacular wedding venues, breathtaking ocean views and talented local wedding experts.",
+        "When you've found the perfect catch, don't let it get away!",
+        "And there's always time to squeeze in a fishing trip before the big day.",
+        "One unforgettable wedding. One incredible destination. A lifetime of adventures."
+      ],
+      "cta": "Discover Wedding Booker Cabo"
+    }
+  ]
+}

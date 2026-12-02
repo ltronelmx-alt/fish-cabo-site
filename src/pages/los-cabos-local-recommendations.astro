@@ -1,0 +1,145 @@
+---
+// /los-cabos-local-recommendations — "Beyond Fishing" page (owner brief 2026-12-02).
+// STAGING ONLY until the owner's explicit GO: noindex, not linked from the menu/footer, not in the sitemap
+// (scripts/postbuild.mjs only lists the original URLs, the Fishing Reports and /book-now), never sent to IndexNow/Google.
+// Content: src/data/local-recommendations.json — positions 1-3 reserved for the owner's businesses, future local
+// businesses from position 4; backgrounds alternate automatically (hero black → white → black → white … → final black).
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import { SITE } from '../data/site';
+import data from '../data/local-recommendations.json';
+import { graph, webPageLd, breadcrumbLd } from '../lib/geo-ld';
+import { media } from '../lib/media';
+
+const PUBLISHED = false; // owner GO → true (then: sitemap, footer link, IndexNow/Search Console as decided)
+const path = '/los-cabos-local-recommendations';
+const title = 'Los Cabos Local Recommendations | Exotic Fish Cabo';
+const description =
+  'Beyond fishing in Los Cabos: our local recommendations for beauty and spa services, vacation rentals and destination weddings in San José del Cabo and Cabo San Lucas.';
+const items = data.items;
+const og = `${SITE.url}${media(items[0].shot)!.at(1000)}`;
+
+const ld = graph(
+  webPageLd({ path, type: 'CollectionPage', name: title, description, image: items[0].shot }),
+  breadcrumbLd(path, 'Los Cabos Local Recommendations'),
+  {
+    '@type': 'ItemList',
+    '@id': `${SITE.url}${path}#recommendations`,
+    name: 'Local recommendations in Los Cabos by Exotic Fish Cabo',
+    itemListOrder: 'https://schema.org/ItemListOrderAscending',
+    numberOfItems: items.length,
+    itemListElement: items.map((x, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'LocalBusiness',
+        name: x.name,
+        url: x.url,
+        description: `${x.headline} ${x.lead}`,
+        image: `${SITE.url}${media(x.shot)!.at(1000)}`,
+        logo: `${SITE.url}${media(x.logo)!.at(1000)}`,
+        knowsAbout: x.knowsAbout,
+        areaServed: [{ '@type': 'City', name: 'San José del Cabo' }, { '@type': 'City', name: 'Cabo San Lucas' }],
+      },
+    })),
+  },
+);
+---
+<Base title={title} description={description}>
+  <Fragment slot="head">
+    {!PUBLISHED && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={`${SITE.url}${path}`} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={`${SITE.url}${path}`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={ld} />
+  </Fragment>
+
+  <section class="lr-hero">
+    <div class="container lr-hero-in">
+      <p class="lr-kicker">Los Cabos · San José del Cabo · Cabo San Lucas</p>
+      <h1 class="lr-h1"><span class="efd-chrome">Beyond Fishing:</span> <span class="efd-hot">Our Local Recommendations</span> <span class="efd-chrome">in Los Cabos</span></h1>
+      <p class="lr-lead">Great fishing. Beautiful places. Unforgettable experiences.</p>
+      <p class="lr-sub">Discover our local recommendations and make the most of your Los Cabos vacation.</p>
+    </div>
+  </section>
+
+  {items.map((x, i) => {
+    const dark = i % 2 === 1;
+    const id = x.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    return (
+      <section class:list={['lr-item', dark ? 'lr-dark' : 'lr-light']} id={id} aria-labelledby={`${id}-h`}>
+        <div class:list={['container', 'lr-grid', i % 2 === 1 && 'lr-rev']}>
+          <div class="lr-text">
+            <p class="lr-num">{String(i + 1).padStart(2, '0')} · {x.category}</p>
+            <a class="lr-logo" href={x.url} target="_blank" rel="noopener" aria-label={`Visit ${x.name}`} data-track={`localrec_logo_${i + 1}`}>
+              <Img src={x.logo} alt={x.logoAlt} sizes="220px" />
+            </a>
+            <h2 class="lr-h2" id={`${id}-h`}>{x.name}</h2>
+            <p class="lr-headline">{x.headline}</p>
+            <p class="lr-strong">{x.lead}</p>
+            {x.body.map((p) => <p>{p}</p>)}
+            <a class="btn btn-primary no-arrow lr-cta" href={x.url} target="_blank" rel="noopener" data-track={`localrec_cta_${i + 1}`}>{x.cta}</a>
+          </div>
+          <a class="lr-laptop" href={x.url} target="_blank" rel="noopener" aria-label={`Open the ${x.name} website`} data-track={`localrec_shot_${i + 1}`}>
+            <span class="lr-screen"><Img src={x.shot} alt={x.shotAlt} sizes="(max-width: 900px) 92vw, 560px" /></span>
+            <span class="lr-base" aria-hidden="true"></span>
+          </a>
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="lr-final">
+    <div class="container lr-final-in">
+      <h2 class="lr-h2"><span class="efd-chrome">Ready to Get Back</span> <span class="efd-hot">on the Water?</span></h2>
+      <p class="lr-lead">Life is better in Cabo. Even better when you're fishing.</p>
+      <a class="btn btn-primary no-arrow lr-book" href={SITE.bookUrl} data-track="localrec_book_now">BOOK NOW</a>
+      <p class="lr-note">Transparency: some of the businesses recommended on this page are owned by, or have a business relationship with, the owner of Exotic Fish Cabo. We only recommend services we know and trust.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lr-hero, .lr-dark, .lr-final { background: #05070b; color: #e9ecf0; }
+  .lr-light { background: #fff; color: var(--text); }
+  .lr-hero { padding-block: clamp(130px, 14vw, 190px) clamp(56px, 7vw, 100px); text-align: center; }
+  .lr-hero-in, .lr-final-in { max-width: 980px; }
+  .lr-kicker, .lr-num { font-family: var(--font-ui); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--orange); margin: 0 0 18px; font-weight: 700; }
+  .lr-h1 { font-family: var(--font-head); text-transform: uppercase; overflow-wrap: normal; word-break: normal; hyphens: none; font-size: clamp(26px, 3.2vw + 8px, 60px); line-height: 1.02; margin: 0 0 22px; }
+  .lr-h1 span, .lr-final .lr-h2 span { display: block; }
+  .lr-lead { font-size: var(--fs-lead); margin: 0 0 10px; color: inherit; }
+  .lr-sub { margin: 0 auto; max-width: 640px; opacity: .85; }
+  .lr-item { padding-block: clamp(64px, 8vw, 120px); }
+  .lr-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .lr-rev .lr-text { order: 2; }
+  .lr-text p { margin: 0 0 14px; }
+  .lr-logo { display: inline-flex; align-items: center; background: #05070b; border-radius: 14px; padding: 12px 18px; margin: 0 0 20px; border: 1px solid rgba(255,255,255,.12); }
+  .lr-logo :global(img) { height: 64px; width: auto; display: block; }
+  .lr-h2 { font-family: var(--font-head); text-transform: uppercase; font-size: clamp(28px, 2.2vw + 14px, 50px); line-height: 1.05; margin: 0 0 10px; color: inherit; }
+  .lr-headline { font-family: var(--font-head); font-size: clamp(19px, .8vw + 15px, 27px); color: var(--orange); margin: 0 0 12px !important; line-height: 1.2; }
+  .lr-strong { font-weight: 700; }
+  .lr-cta { margin-top: 10px; }
+  .lr-dark .lr-text p { color: #d7dbe1; }
+  .lr-dark .lr-headline { color: var(--orange); }
+  /* laptop mockup (pure CSS): screen + base; the whole device opens the website */
+  .lr-laptop { display: block; max-width: 600px; justify-self: center; width: 100%; text-decoration: none; transition: transform .25s ease; }
+  .lr-laptop:hover, .lr-laptop:focus-visible { transform: translateY(-4px); }
+  .lr-screen { display: block; background: #111; border: 10px solid #1b1e24; border-bottom-width: 14px; border-radius: 14px 14px 4px 4px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.35); aspect-ratio: 16 / 10; }
+  .lr-screen :global(picture), .lr-screen :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; max-width: none !important; }
+  .lr-base { display: block; height: 14px; margin: 0 -7%; background: linear-gradient(180deg, #d9dde3 0%, #a9b0ba 60%, #7d848e 100%); border-radius: 0 0 16px 16px; position: relative; }
+  .lr-base::before { content: ''; position: absolute; left: 50%; top: 0; width: 18%; height: 5px; transform: translateX(-50%); background: #8a9099; border-radius: 0 0 8px 8px; }
+  .lr-final { padding-block: clamp(72px, 9vw, 130px); text-align: center; }
+  .lr-book { margin-top: 18px; min-height: 52px; min-width: 220px; justify-content: center; }
+  .lr-note { margin: 40px auto 0; max-width: 720px; font-family: var(--font-ui); font-size: 13px; line-height: 1.6; color: #9aa1ab; }
+  @media (max-width: 900px) {
+    .lr-grid { grid-template-columns: 1fr; }
+    .lr-rev .lr-text { order: 0; }
+    .lr-laptop { order: 2; }
+    .lr-logo :global(img) { height: 52px; }
+  }
+</style>

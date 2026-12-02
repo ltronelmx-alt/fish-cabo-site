@@ -1270,5 +1270,60 @@
    1000,
    1500
   ]
+ },
+ "local-recs/beauty-booker-cabo-homepage": {
+  "width": 800,
+  "height": 505,
+  "widths": [
+   300,
+   500,
+   750,
+   800
+  ]
+ },
+ "local-recs/beauty-booker-cabo-logo": {
+  "width": 644,
+  "height": 237,
+  "widths": [
+   300,
+   500,
+   644
+  ]
+ },
+ "local-recs/cabo-casita-keeper-homepage": {
+  "width": 800,
+  "height": 505,
+  "widths": [
+   300,
+   500,
+   750,
+   800
+  ]
+ },
+ "local-recs/cabo-casita-keeper-logo": {
+  "width": 235,
+  "height": 104,
+  "widths": [
+   235
+  ]
+ },
+ "local-recs/wedding-booker-cabo-homepage": {
+  "width": 507,
+  "height": 320,
+  "widths": [
+   300,
+   500,
+   507
+  ]
+ },
+ "local-recs/wedding-booker-cabo-logo": {
+  "width": 960,
+  "height": 320,
+  "widths": [
+   300,
+   500,
+   750,
+   960
+  ]
  }
 }
