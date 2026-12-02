@@ -115,7 +115,7 @@ async function cardProvisionMigration(db: D1Database) {
   const was = Object.fromEntries(cur.results.map((r) => [r.k, r.v]));
   await db.batch([
     db.prepare(`INSERT INTO audit_log (at, actor, action, reservation_id, details) VALUES (?, 'system', 'pricing_rule_card_provision', NULL, ?)`)
-      .bind(now, JSON.stringify({ rule: 'card price = total + ceil(card_provision_pct % x deposit); charged online = deposit + provision; balance unchanged; Wise = total', card_provision_pct: was.card_provision_pct ?? null, former_stripe_fee_pct_unused: was.stripe_fee_pct ?? null })),
+      .bind(now, JSON.stringify({ rule: 'card deposit charged online = ceil(net deposit / (1 - card_provision_pct %)); card price = balance + card deposit; balance unchanged; Wise = total', card_provision_pct: was.card_provision_pct ?? null, former_stripe_fee_pct_unused: was.stripe_fee_pct ?? null })),
     db.prepare(`INSERT OR IGNORE INTO meta (k, v) VALUES (?, ?)`).bind(KEY, now),
   ]);
 }
