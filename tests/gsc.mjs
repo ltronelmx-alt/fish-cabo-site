@@ -112,7 +112,7 @@ t('new article still not indexed after 14 days → ONE problem email', /email \(
 ageChecks(30); r = await run();
 t('… and never twice', !/email \(/.test(r.out));
 r = await run({ GSC_SERVICE_ACCOUNT_JSON: '' });
-t('missing secret → clear error, counted as a failure (no crash)', /GSC_SERVICE_ACCOUNT_JSON is not set/.test(r.out) && r.st.failRuns === 1);
+t('missing secret → clear error, counted as a failure (no crash)', /no Google credentials/.test(r.out) && r.st.failRuns === 1);
 
 t('outside test mode the mock URLs are ignored (real Google/fish-cabo endpoints only)', !/127\.0\.0\.1:8797/.test(readFileSync('scripts/gsc.mjs', 'utf8').match(/const pick[^\n]+/)[0]) && /TEST && local/.test(readFileSync('scripts/gsc.mjs', 'utf8')));
 srv.close();

@@ -4,9 +4,10 @@
 #  - the state (articles seen, indexation status, pending emails) is kept between runs in the Actions cache;
 #  - email to contact@fish-cabo.com only for a NEW confirmed indexation or a PERSISTENT problem (via /api/gsc-notify,
 #    authenticated with GitHub's OIDC identity token: no extra secret).
-# Credentials: repository secret GSC_SERVICE_ACCOUNT_JSON (Google service account key), entered by the owner only.
-# It is exposed to the single step that needs it, never printed, never written to disk, and never available to
-# pull requests or forks (this workflow has no pull_request trigger).
+# Credentials: NONE stored. Google Workload Identity Federation: this workflow's GitHub OIDC identity (repository
+# ltronelmx-alt/fish-cabo-site, branch main, this exact workflow file — enforced by Google's provider condition) is
+# exchanged for a 1-hour access token of a dedicated service account that has only "Full" access to the Search Console
+# property. The identifiers below are public by design (they are not secrets). No pull_request trigger: forks never run it.
 # This workflow does NOT touch the Bing / IndexNow automation (publish-notify.yml).
 name: Google Search Console
 on:
@@ -22,6 +23,9 @@ on:
         description: 'Mark emails of this run as [TEST]'
         type: boolean
         default: false
+env:
+  GCP_WIF_PROVIDER: projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/fish-cabo-site
+  GCP_SERVICE_ACCOUNT: SERVICE_ACCOUNT_EMAIL
 permissions:
   contents: read
   id-token: write
@@ -41,9 +45,19 @@ jobs:
           path: .gsc-state
           key: gsc-state-${{ github.run_id }}
           restore-keys: gsc-state-
+      - name: Google sign-in (Workload Identity Federation, no key)
+        id: google
+        continue-on-error: true
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.GCP_WIF_PROVIDER }}
+          service_account: ${{ env.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/webmasters
+          create_credentials_file: false
       - name: Sitemap submission + indexation follow-up
         env:
-          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          GSC_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
           GSC_TEST_EMAIL: ${{ inputs.test_email || 'false' }}
         run: node scripts/gsc.mjs .gsc-state/state.json
       - name: Save state
