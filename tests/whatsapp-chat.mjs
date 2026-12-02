@@ -32,7 +32,9 @@ t('/book-now: old sentence + its wa.me link removed, new deadline sentence shown
 t('/book-now: no last-minute contact invitation in the Wise notice', !/last-minute fishing trip\? Please contact us/.test(bn));
 const faq = html(join(DIST, 'cabo-fishing-faq.html'));
 t('FAQ: former WhatsApp link → chat assistant (opens the chat)', faq.includes('<a href="/contact" data-efc-chat-open>chat assistant</a>'));
-const old24 = pages.filter((f) => /at least 24 hours|Book at least 24|24 hours ahead|less than 24 hours/.test(html(f).replace(/<script[\s\S]*?<\/script>/g, '')));
+// LA POLICE round 3: the AI-engine index (llms.txt) and every other public text file must follow the rule too.
+const txtFiles = readdirSync(DIST).filter((f) => f.endsWith('.txt')).map((f) => join(DIST, f));
+const old24 = [...pages, ...txtFiles].filter((f) => /at least 24 hours|Book at least 24|24 hours ahead|less than 24 hours/.test(html(f).replace(/<script[\s\S]*?<\/script>/g, '')));
 t('no page states the old 24-hour booking notice any more (the Wise 24 h hold is a different rule and stays)', old24.length === 0, old24.join(','));
 const chatSrc = readFileSync(join(DIST, 'js', 'efc-chat.js'), 'utf8');
 t('chat script: no WhatsApp link, no number; design files untouched by this change (chat.css not edited)', !WA.test(chatSrc) && !/WHATSAPP_NUMBER/.test(chatSrc));

@@ -171,7 +171,7 @@ What is left before the first paint is the hero photo (126 KB, served byte for b
 - **File:** `src/pages/book-now.astro`.
 - **Proof:** axe calendar: 7 → 0.
 
-### A11Y-003 — chat contrast — **FIXED**
+### A11Y-003 — chat contrast — **NOT APPLIED (owner decision 2026-12-01: keep the chatbot green #25D366; the coordinator reverted the button colour change in 6cb6b54)**
 
 - **Colour changes:**
   - Quick-reply text and the active language: `#128C7E` → `#0F7D70` (5.0:1).

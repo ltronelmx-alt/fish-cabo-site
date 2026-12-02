@@ -2070,9 +2070,27 @@
   },
   {
    "page": "cabo-san-lucas-fishing-charters",
-   "find": "Cabo San Lucas Fishing Charters | Depart from San José del Cabo",
-   "replace": "Cabo San Lucas Fishing Charters | From San José del Cabo",
-   "note": "2026-12-01 SEO round 2 (agent 01 integration 1): title 63 → 56 characters (title, og:title, twitter:title)"
+   "find": "<title>Cabo San Lucas Fishing Charters | Depart from San José del Cabo</title>",
+   "replace": "<title>Cabo San Lucas Fishing Charters | From San José del Cabo</title>",
+   "note": "2026-12-01 SEO round 2 (agent 01 integration 1): title 63 → 56 characters (title, og:title, twitter:title) | LA POLICE V2: narrowed to the head tags — the H1 stays unchanged"
+  },
+  {
+   "page": "cabo-san-lucas-fishing-charters",
+   "find": "<meta content=\"Cabo San Lucas Fishing Charters | Depart from San José del Cabo\" property=\"og:title\"/>",
+   "replace": "<meta content=\"Cabo San Lucas Fishing Charters | From San José del Cabo\" property=\"og:title\"/>",
+   "note": "2026-12-01 SEO round 2 (agent 01 integration 1): title 63 → 56 characters (title, og:title, twitter:title) | LA POLICE V2: narrowed to the head tags — the H1 stays unchanged"
+  },
+  {
+   "page": "cabo-san-lucas-fishing-charters",
+   "find": "<meta content=\"Cabo San Lucas Fishing Charters | Depart from San José del Cabo\" itemprop=\"name\"/>",
+   "replace": "<meta content=\"Cabo San Lucas Fishing Charters | From San José del Cabo\" itemprop=\"name\"/>",
+   "note": "2026-12-01 SEO round 2 (agent 01 integration 1): title 63 → 56 characters (title, og:title, twitter:title) | LA POLICE V2: narrowed to the head tags — the H1 stays unchanged"
+  },
+  {
+   "page": "cabo-san-lucas-fishing-charters",
+   "find": "<meta content=\"Cabo San Lucas Fishing Charters | Depart from San José del Cabo\" name=\"twitter:title\"/>",
+   "replace": "<meta content=\"Cabo San Lucas Fishing Charters | From San José del Cabo\" name=\"twitter:title\"/>",
+   "note": "2026-12-01 SEO round 2 (agent 01 integration 1): title 63 → 56 characters (title, og:title, twitter:title) | LA POLICE V2: narrowed to the head tags — the H1 stays unchanged"
   },
   {
    "page": "cabo-fishing-faq",
