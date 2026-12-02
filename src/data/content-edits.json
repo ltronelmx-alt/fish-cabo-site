@@ -1,5 +1,5 @@
 {
- "_doc": "Owner-approved text corrections (2026-11-04). Applied once to src/data/original/*.json by scripts/apply_content_edits.py and applied to the Squarespace export by scripts/verify-original.py, so the verbatim check accepts exactly these edits and nothing else. 2026-11-08 (owner, master prompt §3.1 + answer of 2026-11-08): per-boat prices removed from the 10 boat pages — visible text, <title>, og/twitter titles and meta descriptions. Customers get their price on /book-now (SHOW MY PRICE). 2026-11-08 homepage SEO audit (master prompt §10): owner-approved reputation wording added as the first H3 of 'Why Choose Exotic Fish Cabo?'; one About sentence that repeated 'Why Choose' removed. (No export_find: the Squarespace export is not in this environment — see docs/BOOKING-AND-SEO-REPORT.md.) 2026-11-11 (owner): home 'Private Fishing Charter Options' button goes to /fishing-charters (label 'Fishing Charters'); each species card of 'What Fish Can You Catch in Cabo?' links to its species page; 'Family-Friendly Fishing Charters in Los Cabos' links to the family charters page; section 5 of /tuna-fishing-cabo removed.",
+ "_doc": "Owner-approved text corrections (2026-11-04). Applied once to src/data/original/*.json by scripts/apply_content_edits.py and applied to the Squarespace export by scripts/verify-original.py, so the verbatim check accepts exactly these edits and nothing else. 2026-11-08 (owner, master prompt §3.1 + answer of 2026-11-08): per-boat prices removed from the 10 boat pages — visible text, <title>, og/twitter titles and meta descriptions. Customers get their price on /book-now (SHOW MY PRICE). 2026-11-08 homepage SEO audit (master prompt §10): owner-approved reputation wording added as the first H3 of 'Why Choose Exotic Fish Cabo?'; one About sentence that repeated 'Why Choose' removed. (No export_find: the Squarespace export is not in this environment — see docs/BOOKING-AND-SEO-REPORT.md.) 2026-11-11 (owner): home 'Private Fishing Charter Options' button goes to /fishing-charters (label 'Fishing Charters'); each species card of 'What Fish Can You Catch in Cabo?' links to its species page; 'Family-Friendly Fishing Charters in Los Cabos' links to the family charters page; section 5 of /tuna-fishing-cabo removed. 2026-12-02 (SEO parity pass vs the competitor): rewrote placeholder titles (privacy, terms, wahoo) and promotional/vague meta descriptions (home, privacy, terms, 6 boat pages) using facts already on the site; added 11 contextual internal links inside existing paragraphs toward weakly linked pages.",
  "edits": [
   {
    "page": "contact",
@@ -2283,6 +2283,121 @@
    "_note": "Owner 2026-12-01 (PROMPT-15H): public WhatsApp invitation → site chat / contact form.",
    "find": "contact us via WhatsApp/form.",
    "replace": "contact us via our chat or contact form."
+  },
+  {
+   "page": "privacy-policy",
+   "find": "Privacy Policy | Learn More &amp; Protect Your Data",
+   "replace": "Privacy Policy | Exotic Fish Cabo"
+  },
+  {
+   "page": "terms-conditions",
+   "find": "Terms &amp; Conditions | Learn, Agree, Dive Today",
+   "replace": "Terms &amp; Conditions | Exotic Fish Cabo Fishing Charters"
+  },
+  {
+   "page": "wahoo-fishing-cabo",
+   "find": "Wahoo Fishing Cabo | Private Offshore Fishing Charters",
+   "replace": "Wahoo Fishing Cabo | Private Charters San José del Cabo"
+  },
+  {
+   "page": "home",
+   "find": "Book premier fishing charters in San José del Cabo with Exotic Fish Cabo. Private boats, expert captains. Marlin, tuna, dorado. From $350.",
+   "replace": "Private fishing charters in San José del Cabo from Puerto Los Cabos Marina: 10 boats, 23–44 ft, 6 or 8 hours. Marlin, tuna, dorado. From $350."
+  },
+  {
+   "page": "privacy-policy",
+   "find": "Read our Privacy Policy to understand data practices, liabilities, and legal rights. Learn about how we protect your information and the scope of our services.",
+   "replace": "How Exotic Fish Cabo collects, uses and protects the personal data you share when you contact us or book a private fishing charter in San José del Cabo."
+  },
+  {
+   "page": "terms-conditions",
+   "find": "Explore comprehensive terms and conditions for rentals and liability waivers at Exotic Fish Cabo, ensuring informed participation in marine activities.",
+   "replace": "Deposit, cancellation, weather and liability terms for private fishing charters with Exotic Fish Cabo from Puerto Los Cabos Marina, San José del Cabo."
+  },
+  {
+   "page": "fishing-boats/44ft-premium-flybridge",
+   "find": "Indulge in luxury aboard our 44ft Premium Flybridge in San Jose del Cabo. Tournament gear, panoramic flybridge, expert crew. Ultimate sportfishing experience!",
+   "replace": "Private 44ft Premium Flybridge charter in San José del Cabo: tournament gear and a panoramic flybridge, from Puerto Los Cabos Marina. See your price online."
+  },
+  {
+   "page": "fishing-boats/35ft-premium-cuddy-cabin",
+   "find": "Experience epic battles aboard our 35ft Premium Cuddy Cabin in San Jose del Cabo. Fully tournament rigged, advanced electronics, expert crew. Book today!",
+   "replace": "Private 35ft Premium Cuddy Cabin fishing charter in San José del Cabo for 1–8 guests: fully tournament rigged, advanced electronics. See your price online."
+  },
+  {
+   "page": "fishing-boats/38ft-flybridge",
+   "find": "Charter our 38ft Flybridge in San Jose del Cabo. Spacious cabin, onboard toilet, perfect for groups up to 8. Ideal for deep-sea adventures. Book now!",
+   "replace": "Private 38ft Flybridge fishing charter in San José del Cabo for 1–8 guests: spacious cabin, onboard toilet, made for deep sea days. See your price online."
+  },
+  {
+   "page": "fishing-boats/30ft-cuddy-cabin",
+   "find": "Charter our 30ft Cuddy Cabin in San Jose del Cabo. Perfect for groups up to 6. Comfortable cabin, onboard toilet, great for families. Book your adventure!",
+   "replace": "Private 30ft Cuddy Cabin fishing charter in San José del Cabo for 1–6 guests: comfortable cabin, onboard toilet, a good fit for families. See your price online."
+  },
+  {
+   "page": "fishing-boats/29-ft-catamaran-center-console",
+   "find": "Fish aboard our 29ft Catamaran Center Console in San Jose del Cabo. Twin hull stability, twin 225hp engines, fits 6 anglers. Tournament-ready. Book now!",
+   "replace": "Private 29ft Catamaran Center Console charter in San José del Cabo for 1–6 guests: twin hull, twin 225hp engines, tournament-ready. See your price online."
+  },
+  {
+   "page": "fishing-boats/23ft-panga",
+   "find": "Discover our private 23ft panga fishing charter for 1–2 guests in San Jose del Cabo. Depart from Puerto Los Cabos Marina.",
+   "replace": "Private 23ft panga fishing charter in San José del Cabo for 1–2 guests, departing Puerto Los Cabos Marina at 6:30 AM. Check dates and see your price online."
+  },
+  {
+   "page": "cabo-fishing-faq",
+   "find": "offers private fishing charters for tournament participation",
+   "replace": "offers private fishing charters for <a href=\"/cabo-fishing-tournaments\">tournament participation</a>"
+  },
+  {
+   "page": "fishing-calendar",
+   "find": "the heart of the tournament season",
+   "replace": "the heart of the <a href=\"/cabo-fishing-tournaments\">tournament season</a>"
+  },
+  {
+   "page": "deep-sea-fishing-charters",
+   "find": "The legendary Bisbee's Black and Blue Tournament",
+   "replace": "The legendary <a href=\"/cabo-fishing-tournaments\">Bisbee's Black and Blue Tournament</a>"
+  },
+  {
+   "page": "fishing-guide-for-newbies",
+   "find": "- What to bring: sunscreen",
+   "replace": "- <a href=\"/what-to-bring-fishing-cabo\">What to bring</a>: sunscreen"
+  },
+  {
+   "page": "fishing-guide-for-newbies",
+   "find": "Learn about popular species including",
+   "replace": "Learn about <a href=\"/fish-species\">popular species</a> including"
+  },
+  {
+   "page": "fishing-guide-for-newbies",
+   "find": "departing from <strong>Puerto Los Cabos Marina in San José del Cabo</strong>, this guide",
+   "replace": "departing from <strong><a href=\"/puerto-los-cabos-fishing\">Puerto Los Cabos Marina in San José del Cabo</a></strong>, this guide"
+  },
+  {
+   "page": "cabo-fishing-faq",
+   "find": "Whether you're planning your first fishing trip",
+   "replace": "Whether you're planning your <a href=\"/fishing-guide-for-newbies\">first fishing trip</a>"
+  },
+  {
+   "page": "fishing-reports",
+   "find": "or planning your first fishing trip",
+   "replace": "or planning your <a href=\"/fishing-guide-for-newbies\">first fishing trip</a>"
+  },
+  {
+   "page": "gordo-banks-fishing",
+   "find": "Located just 10 miles from our launch point at <strong>Puerto Los Cabos Marina in La Playita</strong>",
+   "replace": "Located just 10 miles from our launch point at <strong><a href=\"/puerto-los-cabos-fishing\">Puerto Los Cabos Marina in La Playita</a></strong>"
+  },
+  {
+   "page": "gordo-banks-fishing",
+   "find": "explain what's included, what to bring, and",
+   "replace": "explain what's included, <a href=\"/what-to-bring-fishing-cabo\">what to bring</a>, and"
+  },
+  {
+   "page": "cabo-san-lucas-fishing-charters",
+   "find": "in San José del Cabo, not from Cabo San Lucas Marina.",
+   "replace": "in San José del Cabo, <a href=\"/san-jose-del-cabo-vs-cabo-san-lucas-fishing\">not from Cabo San Lucas Marina</a>."
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"
