@@ -1,0 +1,105 @@
+---
+// INSHORE VS OFFSHORE (new guide page, GEO 2026-12-02, docs/daliken-2026-12-02/geo.md).
+// Original text built ONLY from facts already published on this site: species and seasons (/fishing-calendar, /fish-species),
+// inshore coast for roosterfish (/roosterfish-fishing-cabo), offshore banks (fishing-ground pages), private 6 h / 8 h charters,
+// 10 boats 23–44 ft (src/data/boats.json), Puerto Los Cabos Marina, 6:30 AM, every charter private.
+// No distance figures (owner 2026-12-01), no prices other than the public "from" prices, no captain/boat/founder names, no guarantees.
+import Base from '../layouts/Base.astro';
+import OriginalPage from '../components/OriginalPage.astro';
+import type { Page } from '../lib/original';
+import { SITE } from '../data/site';
+import { graph, webPageLd, breadcrumbLd, faqPageLd } from '../lib/geo-ld';
+import { media } from '../lib/media';
+
+const path = '/inshore-vs-offshore-fishing-san-jose-del-cabo';
+const title = 'Inshore vs Offshore Fishing in San José del Cabo';
+const description =
+  'Inshore or offshore? Compare the species, fishing grounds, techniques and seasons of each style of private fishing charter from San José del Cabo.';
+const HERO = '1762996377999-C240Y55P8O4LB9FQX186/fishing+san+jose+del+cabo+giants+rooster+fish.webp';
+const og = `${SITE.url}${media(HERO)!.at(1500)}`;
+const updated = '2026-12-02';
+
+const body = `<h2>Inshore or Offshore: Which Fishing Trip Is Right for You?</h2>
+<p><strong>In short: inshore fishing stays along the coast and over rocky structure, for roosterfish, jack crevalle, sierra, snapper and grouper. Offshore fishing runs to the banks and open water of the Sea of Cortez, for marlin, yellowfin tuna, dorado (mahi-mahi) and wahoo. Both are possible from Puerto Los Cabos Marina in San José del Cabo, and the focus of each trip depends on the season, ocean conditions and your goals.</strong></p>
+<p>Every Exotic Fish Cabo charter is private: the boat is reserved for your group only. Trips last about 6 hours (3/4-day) or 8 hours (full-day), depending on the boat, including travel time to and from the fishing grounds, and normally depart at 6:30 AM.</p>
+<h3>Inshore vs Offshore at a Glance</h3>
+<ul>
+<li><p><strong>Where:</strong> inshore = along the coast of San José del Cabo and over nearby rocky structure; offshore = the banks and deep water of the Sea of Cortez.</p></li>
+<li><p><strong>Main species inshore:</strong> roosterfish (catch-and-release on our charters), jack crevalle, sierra, snapper, grouper (cabrilla).</p></li>
+<li><p><strong>Main species offshore:</strong> striped, blue and black marlin, yellowfin tuna, dorado (mahi-mahi), wahoo.</p></li>
+<li><p><strong>Typical techniques inshore:</strong> live bait, casting lures, slow trolling, bottom fishing and jigging over structure.</p></li>
+<li><p><strong>Typical techniques offshore:</strong> trolling lures, live bait, chunking and vertical jigging for tuna.</p></li>
+<li><p><strong>Tackle:</strong> generally lighter inshore; heavier offshore, especially for marlin and large tuna.</p></li>
+<li><p><strong>Departure:</strong> both from Puerto Los Cabos Marina, San José del Cabo.</p></li>
+</ul>
+<h3>Inshore Fishing</h3>
+<h4>What is inshore fishing in San José del Cabo?</h4>
+<p>Inshore fishing means fishing close to the coast, along beaches, points and rocky structure, rather than far out in open water. Around San José del Cabo, roosterfish are found along the coast (for example around Palmilla, Punta Gorda and Costa Azul), and rocky bottom areas such as San Luis hold snapper, grouper and other bottom fish.</p>
+<h4>Which fish can you catch inshore?</h4>
+<p>Typical inshore targets are roosterfish, jack crevalle, sierra, snapper and grouper (cabrilla). Roosterfish can be found all year, most often from May through July, and are always released on our charters. Snapper and grouper are typical from January to March on our <a href="/fishing-calendar">Fishing Calendar</a>.</p>
+<h4>Who is inshore fishing good for?</h4>
+<p>Inshore fishing suits anglers who enjoy light tackle, casting and the chance of a roosterfish. It also suits families and beginners who prefer to stay closer to the coast; read our <a href="/family-fishing-charters-san-jose-del-cabo">Family Fishing Charters</a> page.</p>
+<h3>Offshore Fishing</h3>
+<h4>What is offshore fishing in San José del Cabo?</h4>
+<p>Offshore fishing, often called deep sea fishing, targets pelagic fish on the offshore banks and in the open water of the Sea of Cortez. Banks fished from San José del Cabo include <a href="/gordo-banks-fishing">Gordo Banks</a>, <a href="/iman-bank-fishing-san-jose-del-cabo">Iman Bank</a>, <a href="/la-fortuna-fishing-san-jose-del-cabo">La Fortuna</a>, <a href="/el-25-fishing-san-jose-del-cabo">El 25</a> and <a href="/vinorama-fishing-san-jose-del-cabo">Vinorama</a>. Read our <a href="/deep-sea-fishing-cabo">Deep Sea Fishing in Cabo</a> guide.</p>
+<h4>Which fish can you catch offshore?</h4>
+<p>Typical offshore targets are striped marlin, blue and black marlin, yellowfin tuna, dorado (mahi-mahi) and wahoo. Seasonal patterns from our Fishing Calendar: striped marlin and yellowfin tuna from January to March; marlin, dorado and wahoo from April to June; blue and black marlin, yellowfin tuna and dorado from July to September; yellowfin tuna, marlin, wahoo and dorado from October to December. These are typical patterns, not guaranteed catches.</p>
+<h4>Who is offshore fishing good for?</h4>
+<p>Offshore fishing suits anglers who want a chance at big game fish such as marlin and tuna, and who are comfortable spending more of the day in open water. First-time anglers are welcome too: the crew prepares the tackle and explains each step.</p>
+<h3>How to Choose</h3>
+<h4>Should I book 6 hours or 8 hours?</h4>
+<p>A 3/4-day trip lasts about 6 hours and a full-day trip about 8 hours, both including travel time to and from the fishing grounds. A longer trip leaves more time to reach and fish the grounds the crew chooses on the day. 6-hour charters start from $350 and 8-hour charters from $600; your exact price is shown on our <a href="/book-now">Book Now</a> page. One of our boats offers 6-hour trips only.</p>
+<h4>Which boat should I choose?</h4>
+<p>Our 10 private boats range from a 23 ft panga to a 44 ft flybridge, for up to 10 guests depending on the boat. Smaller boats suit couples and small groups; larger boats offer more space for bigger groups. Compare size and capacity on our <a href="/fishing-boats">Fishing Boats</a> page, and tell us whether you lean inshore or offshore when you book.</p>
+<h4>Can I choose inshore or offshore when I book?</h4>
+<p>Yes, tell us your target species and preferred style. Your captain then selects the fishing areas on the day according to the weather, sea conditions, seasonal fish activity and your goals. If conditions do not allow your preferred plan, the crew adapts it.</p>
+<h4>Are your charters private or shared?</h4>
+<p>All our charters are private. Your selected boat is reserved for your group only; we do not offer shared fishing trips with unrelated passengers.</p>
+<h4>What happens if the sea is too rough?</h4>
+<p>If a trip cannot take place because of bad weather or a port closure, it is rescheduled. If rescheduling is not possible, a voucher is issued for a future trip. See our <a href="/terms-conditions">Terms &amp; Conditions</a>.</p>
+<h3>Plan Your Trip</h3>
+<p>Read how local crews fish in our <a href="/cabo-fishing-techniques">Cabo Fishing Techniques</a> guide, check <a href="/fishing-license-catch-limits-cabo">fishing licenses and catch limits</a>, pack with our <a href="/what-to-bring-fishing-cabo">What to Bring</a> list and find more answers in the <a href="/cabo-fishing-faq">Fishing FAQ</a>. Bookings close at 3:00 PM (Los Cabos local time) the day before your trip; the balance is paid in cash at the marina (no ATM at the marina).</p>
+<p><em>Last updated: <time datetime="${updated}">December 2, 2026</time>.</em></p>`;
+
+const page: Page = {
+  lang: 'en-US',
+  head: [],
+  bodyLd: [],
+  sections: [
+    { theme: 'dark', bg: { path: HERO, alt: 'Roosterfish caught inshore near San José del Cabo' }, blocks: [{ kind: 'text', html: '<h1>Inshore vs Offshore Fishing in San José del Cabo</h1>', ga: [] }] },
+    {
+      theme: 'white',
+      bg: null,
+      blocks: [
+        { kind: 'text', html: body, ga: [] },
+        { kind: 'button', href: '/book-now', text: 'Book Now', ga: [] },
+        { kind: 'button', href: '/fishing-boats', text: 'Explore Our Fishing Boats', ga: [] },
+      ],
+    },
+  ],
+};
+if (SITE.bookUrl !== '/book-now') page.sections[1].blocks[1].href = SITE.bookUrl; // booking closed → same fallback as the rest of the site
+
+const ld = graph(
+  webPageLd({ path, name: title, description, image: HERO, extra: { dateModified: updated } }),
+  breadcrumbLd(path, 'Inshore vs Offshore Fishing'),
+  faqPageLd(body, path, { questionsOnly: true }),
+);
+---
+<Base title={title} description={description}>
+  <Fragment slot="head">
+    <link rel="canonical" href={`${SITE.url}${path}`} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={`${SITE.url}${path}`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og} />
+    <script type="application/ld+json" set:html={ld} />
+  </Fragment>
+  <OriginalPage page={page} slug="inshore-vs-offshore-fishing-san-jose-del-cabo" />
+</Base>

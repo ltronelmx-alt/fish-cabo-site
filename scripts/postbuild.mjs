@@ -197,7 +197,7 @@ const pageImages = (html) => {
 let imgAdded = 0;
 // (b) Indexable pages the Squarespace sitemap left out (legal pages), so every indexable URL is listed.
 let sitemapR2 = sitemap;
-for (const p of ['/privacy-policy', '/terms-conditions'])
+for (const p of ['/privacy-policy', '/terms-conditions', '/cabo-fishing-techniques', '/fishing-license-catch-limits-cabo', '/inshore-vs-offshore-fishing-san-jose-del-cabo'])
   if (existsSync(join(DIST, p.slice(1) + '.html')) && !sitemapR2.includes(`<loc>${SITE}${p}</loc>`)) {
     const lm = lastmodOf(p, '');
     sitemapR2 = sitemapR2.replace('</urlset>', `<url><loc>${SITE}${p}</loc>${lm ? `<lastmod>${lm}</lastmod>` : ''}</url></urlset>`);
