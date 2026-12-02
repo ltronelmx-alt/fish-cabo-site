@@ -4,7 +4,8 @@
 //
 //   node scripts/gsc.mjs <state.json>
 //
-// Credentials: env GSC_SERVICE_ACCOUNT_JSON (GitHub secret, never printed, never written to disk).
+// Credentials: env GSC_ACCESS_TOKEN = short-lived token from Workload Identity Federation (no key at all). Fallback only:
+// GSC_SERVICE_ACCOUNT_JSON (GitHub secret, never printed, never written to disk).
 // Persistent state (URLs seen, sitemap submissions, indexation status, pending emails) lives in <state.json>,
 // kept between runs by the workflow (GitHub Actions cache). If the state is ever lost, the next run rebuilds a
 // baseline silently (no email flood) and goes on.
@@ -52,8 +53,11 @@ const baseline = !Object.keys(state.articles).length;
 const save = () => { mkdirSync(dirname(STATE_FILE), { recursive: true }); writeFileSync(STATE_FILE, JSON.stringify(state, null, 1)); };
 
 async function googleToken() {
+  // Preferred (production): short-lived access token obtained by the workflow through Workload Identity Federation —
+  // GitHub's OIDC identity is exchanged with Google, so NO key exists anywhere (nothing secret in the public repo).
+  if (process.env.GSC_ACCESS_TOKEN) { say('google: signed in through Workload Identity Federation (no stored key)'); return process.env.GSC_ACCESS_TOKEN; }
   const raw = process.env.GSC_SERVICE_ACCOUNT_JSON;
-  if (!raw) throw new Error('GitHub secret GSC_SERVICE_ACCOUNT_JSON is not set');
+  if (!raw) throw new Error('no Google credentials (Workload Identity Federation step failed or GSC_SERVICE_ACCOUNT_JSON not set)');
   let sa; try { sa = JSON.parse(raw); } catch { throw new Error('GSC_SERVICE_ACCOUNT_JSON is not valid JSON'); }
   if (!sa.client_email || !sa.private_key) throw new Error('GSC_SERVICE_ACCOUNT_JSON has no client_email/private_key');
   const t = Math.floor(Date.now() / 1000);
