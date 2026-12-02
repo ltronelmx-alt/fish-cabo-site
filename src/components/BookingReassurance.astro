@@ -8,20 +8,29 @@
 //   <BookingReassurance variant="compact" />   two lines — step 4, right after #quote (only visible once the price is shown)
 import { SITE } from '../data/site';
 import { BOOKING_CARD } from '../lib/launch';
+import reviews from '../data/reviews.json';
 
 interface Props { variant?: 'full' | 'compact' }
 const { variant = 'full' } = Astro.props;
 const terms = '/terms-conditions';
+// parity work 2026-12-02 (closer): links to the full verified review pages already used by Reviews.astro — no rating or review count shown.
+const gUrl = reviews.google?.allReviewsUrl;
+const taUrl = reviews.tripadvisor?.allReviewsUrl;
 ---
 {variant === 'compact' ? (
   <div class="rs rs-compact" role="note" aria-label="Weather policy and payment">
     <p><b>Weather protection:</b> if bad weather or a port closure stops your trip, we reschedule it — or, if that is not possible, you receive a voucher for a future trip. <a href={terms} target="_blank" rel="noopener" data-track="reassure_terms">Terms</a></p>
-    <p><b>Private boat with captain and crew</b> · rods, reels and tackle, bottled water and soft drinks included · balance in cash on the fishing day (no ATM at the marina).</p>
+    <p><b>Private boat with captain and crew</b> · rods, reels and tackle, bottled water and soft drinks included · balance in cash on the fishing day (no ATM at the marina) · fishing license and live bait not included, paid in cash at the marina.</p>
   </div>
 ) : (
   <section class="rs" aria-labelledby="rs-h">
     <p class="rs-h" id="rs-h">Before you pay — good to know</p>
     <div class="rs-grid">
+      <div class="rs-item rs-wide">
+        <p class="rs-t">Who you are booking with</p>
+        <p>Exotic Fish Cabo has run private fishing charters from San José del Cabo since 2014: 10 private boats from 23 to 44 ft, each with an experienced local captain and crew. Roosterfish are released (catch-and-release).</p>
+        {(gUrl || taUrl) && <p class="rs-s">Read our guest reviews on {gUrl && <a href={gUrl} target="_blank" rel="noopener nofollow" data-track="reassure_reviews_google">Google</a>}{gUrl && taUrl && ' and '}{taUrl && <a href={taUrl} target="_blank" rel="noopener nofollow" data-track="reassure_reviews_tripadvisor">Tripadvisor</a>}.</p>}
+      </div>
       <div class="rs-item">
         <p class="rs-t">Weather protection</p>
         <p>If your trip cannot go out because of bad weather or a port closure, we reschedule it. If rescheduling is not possible, you receive a voucher for a future trip.</p>
@@ -34,7 +43,7 @@ const terms = '/terms-conditions';
           <li>Fishing rods, reels and basic tackle</li>
           <li>Bottled water and soft drinks</li>
         </ul>
-        <p class="rs-s"><b>Not included:</b> fishing license, live bait, food, other beverages and transportation to the marina.</p>
+        <p class="rs-s"><b>Not included:</b> fishing license, live bait, food, other beverages and transportation to the marina. The fishing license and live bait are paid in cash at the marina.</p>
       </div>
       <div class="rs-item">
         <p class="rs-t">Paying your deposit</p>
@@ -47,7 +56,7 @@ const terms = '/terms-conditions';
       <div class="rs-item">
         <p class="rs-t">On the day</p>
         <p>Meet us at <b>6:30 AM</b> at <b>Puerto Los Cabos Marina</b>, San José del Cabo. A member of our team welcomes you at the marina.</p>
-        <p class="rs-s">Your personal confirmation email includes the meeting point and marina directions. <a href={SITE.directionsUrl} target="_blank" rel="noopener" data-track="reassure_directions">Map to the marina</a></p>
+        <p class="rs-s">Bookings close at 3:00 PM (Los Cabos local time) the day before your trip. Your personal confirmation email includes the meeting point and marina directions. <a href={SITE.directionsUrl} target="_blank" rel="noopener" data-track="reassure_directions">Map to the marina</a></p>
       </div>
     </div>
   </section>
@@ -61,6 +70,7 @@ const terms = '/terms-conditions';
   .rs-h { font-weight: 700; font-size: 15px; color: var(--ink); margin: 0 0 10px !important; }
   .rs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .rs-item { padding: 14px 16px; background: var(--sand); border-radius: var(--radius-sm); display: grid; gap: 6px; align-content: start; }
+  .rs-wide { grid-column: 1 / -1; }
   .rs-t { font-weight: 700; color: var(--ink); }
   .rs-t::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); margin-right: 8px; vertical-align: 1px; }
   .rs ul { margin: 0; padding-left: 1.1em; display: grid; gap: 3px; }

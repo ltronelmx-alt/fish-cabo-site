@@ -1,0 +1,116 @@
+---
+// CABO FISHING TECHNIQUES (new guide page, GEO 2026-12-02).
+// Original text built ONLY from facts already published on this site: per-species techniques and tackle classes (/fish-species),
+// live-bait facts (/cabo-fishing-faq), how captains choose fishing areas (FAQ, About), roosterfish catch-and-release, departures.
+// Techniques are described as used generally by local crews. No captain/boat/founder names, no invented figures, no guarantees.
+// Same structure as /about-exotic-fish-cabo: answer-first summary, question headings, FAQPage mirroring the visible text, last-updated date.
+import Base from '../layouts/Base.astro';
+import OriginalPage from '../components/OriginalPage.astro';
+import type { Page } from '../lib/original';
+import { SITE } from '../data/site';
+import { graph, webPageLd, breadcrumbLd, faqPageLd } from '../lib/geo-ld';
+import { media } from '../lib/media';
+
+const path = '/cabo-fishing-techniques';
+const title = 'Cabo Fishing Techniques: How Local Crews Fish';
+const description =
+  'Trolling, live bait, jigging, bottom fishing and more: the fishing techniques local crews use around San José del Cabo, and which species each one targets.';
+const HERO = '1762994991264-D2BNOZJMHWYN2OIPCUCX/fishing+gordo+banks+on+a+panga+for+marlin.webp';
+const og = `${SITE.url}${media(HERO)!.at(1500)}`;
+const updated = '2026-12-02';
+
+const body = `<h2>Fishing Techniques Used Around San José del Cabo</h2>
+<p><strong>In short: local crews around San José del Cabo mainly fish by trolling artificial lures, presenting live bait, vertical jigging and bottom fishing, with chunking, casting and fly fishing used when conditions allow. The technique is chosen on the day, according to the target species, the season, sea conditions and what the fish are doing.</strong></p>
+<p>This guide explains each technique in plain words, which fish it is usually used for, and what it means for you on a private charter with Exotic Fish Cabo. All our trips depart from Puerto Los Cabos Marina in San José del Cabo, normally at 6:30 AM. No technique guarantees a catch: fishing results always depend on the ocean.</p>
+<h3>Techniques at a Glance</h3>
+<ul>
+<li><p><strong>Trolling:</strong> lures or baits pulled behind the moving boat. Used for marlin, yellowfin tuna, dorado (mahi-mahi), wahoo, sailfish, sierra and bonito.</p></li>
+<li><p><strong>Live bait:</strong> a live baitfish presented to fish that have been spotted or are holding on a bank. Used for marlin, tuna, dorado, sailfish, roosterfish, grouper, snapper and amberjack.</p></li>
+<li><p><strong>Vertical jigging:</strong> a metal jig dropped down and worked back up. Used for yellowfin tuna, amberjack, yellowtail, grouper and snapper.</p></li>
+<li><p><strong>Bottom fishing:</strong> bait fished near rocky bottom and structure. Used for grouper (cabrilla), snapper and other bottom-dwelling fish.</p></li>
+<li><p><strong>Chunking:</strong> pieces of bait used to keep a school of tuna close to the boat once it has been found.</p></li>
+<li><p><strong>Casting and sight casting:</strong> lures thrown with spinning tackle to fish seen near the surface. Used for dorado, jack crevalle, sierra, bonito and roosterfish.</p></li>
+<li><p><strong>Fly fishing:</strong> available on our private charters; bring your own fly fishing equipment.</p></li>
+</ul>
+<h3>Offshore Techniques</h3>
+<h4>What is trolling and when is it used?</h4>
+<p>Trolling means pulling artificial lures or baits behind the boat at a steady speed while the crew watches the spread and the water. It covers a lot of ocean, so it is the usual way to search for fast pelagic fish. Striped, blue and black marlin are usually trolled with artificial lures, larger lures being used for blue and black marlin. Dorado are often trolled with colorful lures. Wahoo are usually targeted by high-speed trolling with diving plugs or lures. Smaller lures are trolled for sierra, bonito and skipjack.</p>
+<h4>How is live bait used?</h4>
+<p>Live bait is presented to fish that the crew has spotted near the surface, or to fish holding on a bank or structure. Mackerel is a common live bait for striped marlin and sailfish; bonito and skipjack are used for blue and black marlin; sardines and mackerel for dorado; live mullet near structure for snook. Sailfish are often slow-trolled with live bait. When natural bait is used for billfish, appropriately sized circle hooks are recommended to support safer catch and release.</p>
+<h4>What are chunking and vertical jigging?</h4>
+<p>Both are mainly used once a school of yellowfin tuna has been located. Chunking means feeding pieces of bait into the water to keep the school near the boat and presenting a bait among them. Vertical jigging means dropping a metal jig under the boat and working it back up quickly. Heavy metal jigs are also used for amberjack, yellowtail and grouper over deeper structure.</p>
+<h4>What tackle do local crews use?</h4>
+<p>Tackle is matched to the species. As described on our <a href="/fish-species">Fish Species</a> guide, a typical striped marlin setup is in the 30–50 lb class, blue and black marlin are fished with 50–80 lb class tackle or heavier, wahoo with 30–50 lb class tackle and wire leaders against their sharp teeth, and dorado, bonito and skipjack with light to medium 20–30 lb class tackle. Rods, reels and basic tackle are included on every private charter.</p>
+<h3>Inshore and Bottom Techniques</h3>
+<h4>How is bottom fishing done?</h4>
+<p>Bottom fishing means presenting bait close to rocky bottom and underwater structure, where grouper (cabrilla), snapper and other bottom-dwelling fish feed. Strong tackle, high-torque reels and braided line are used so that a hooked fish can be pulled away from the rocks before the line is damaged. Vertical jigging is often used over the same structure.</p>
+<h4>How do crews fish for roosterfish?</h4>
+<p>Roosterfish are an inshore species found along the coast of San José del Cabo. They are usually fished with live bait, and slow trolling, casting lures and fly fishing can also be effective. On our private charters, roosterfish are always catch-and-release. Learn more on our <a href="/roosterfish-fishing-cabo">Roosterfish Fishing</a> page.</p>
+<h4>When is casting or sight casting used?</h4>
+<p>When fish are seen feeding near the surface, the crew may hand you a spinning rod to cast a lure to them. Dorado can be sight cast when they are spotted near the surface. Jack crevalle respond to topwater poppers, casting lures and metal jigs retrieved quickly, and sierra to small, shiny lures such as metal spoons.</p>
+<h4>Can I fly fish on a charter?</h4>
+<p>Yes. Fly fishing is available on our private charters. Please bring your own fly fishing equipment, and tell us your target species when you book.</p>
+<h3>How Crews Find Fish</h3>
+<h4>How do captains decide where to fish?</h4>
+<p>Your captain chooses the fishing areas according to the weather, sea conditions, seasonal fish activity and your goals. Fish availability changes with water temperature, currents, baitfish and seasonal migrations, so the plan for the day is made on the day, not fixed in advance.</p>
+<h4>What signs do crews look for on the water?</h4>
+<ul>
+<li><p><strong>Birds and baitfish:</strong> feeding birds and concentrations of baitfish often show where predators are working.</p></li>
+<li><p><strong>Feeding dolphins:</strong> yellowfin tuna often travel with dolphins that are actively feeding.</p></li>
+<li><p><strong>Floating debris and drifting vegetation:</strong> dorado frequently gather around them, especially where currents concentrate baitfish.</p></li>
+<li><p><strong>Banks and structure:</strong> offshore banks, underwater structures and rocky bottom hold tuna, wahoo and bottom fish.</p></li>
+</ul>
+<p>The banks fished from San José del Cabo are described on our fishing-ground pages: <a href="/gordo-banks-fishing">Gordo Banks</a>, <a href="/iman-bank-fishing-san-jose-del-cabo">Iman Bank</a>, <a href="/la-fortuna-fishing-san-jose-del-cabo">La Fortuna</a>, <a href="/el-25-fishing-san-jose-del-cabo">El 25</a>, <a href="/vinorama-fishing-san-jose-del-cabo">Vinorama</a> and <a href="/san-luis-fishing-san-jose-del-cabo">San Luis</a>.</p>
+<h3>Bait and Your Charter</h3>
+<h4>Is live bait included?</h4>
+<p>No. Live bait is not included in the charter price and is paid in cash at the marina. Our crew normally obtains live bait from local suppliers on the day of your trip, subject to availability. If you expect to need more live bait than usual, tell us before departure. There is no ATM at the marina, so bring cash.</p>
+<h4>Which technique is best for beginners?</h4>
+<p>Trolling and live-bait fishing are the easiest for first-time anglers: the crew prepares the tackle, and you take the rod when a fish bites. The crew explains each step and assists with the equipment. Read our <a href="/fishing-guide-for-newbies">Fishing Guide for Beginners</a> and our <a href="/family-fishing-charters-san-jose-del-cabo">Family Fishing Charters</a> page.</p>
+<h4>Can I ask for a specific technique or species?</h4>
+<p>Yes. Tell us your target species and preferred technique when you book. The crew will follow your goals as far as weather, sea conditions and seasonal fish activity allow. Check the typical seasons on our <a href="/fishing-calendar">Fishing Calendar</a>.</p>
+<h3>Plan Your Trip</h3>
+<p>Choose your boat and date on our <a href="/book-now">Book Now</a> page (bookings close at 3:00 PM, Los Cabos local time, the day before your trip), compare the <a href="/fishing-boats">Fishing Boats</a>, read the <a href="/cabo-fishing-faq">Fishing FAQ</a> and check <a href="/what-to-bring-fishing-cabo">What to Bring</a>. Species guides: <a href="/marlin-fishing-cabo">Marlin</a>, <a href="/tuna-fishing-cabo">Yellowfin Tuna</a>, <a href="/dorado-fishing-cabo">Dorado</a>, <a href="/wahoo-fishing-cabo">Wahoo</a>, <a href="/roosterfish-fishing-cabo">Roosterfish</a>.</p>
+<p><em>Last updated: <time datetime="${updated}">December 2, 2026</time>.</em></p>`;
+
+const page: Page = {
+  lang: 'en-US',
+  head: [],
+  bodyLd: [],
+  sections: [
+    { theme: 'dark', bg: { path: HERO, alt: 'Angler fighting a marlin on a panga off San José del Cabo' }, blocks: [{ kind: 'text', html: '<h1>Cabo Fishing Techniques</h1>', ga: [] }] },
+    {
+      theme: 'white',
+      bg: null,
+      blocks: [
+        { kind: 'text', html: body, ga: [] },
+        { kind: 'button', href: '/book-now', text: 'Book Now', ga: [] },
+        { kind: 'button', href: '/fish-species', text: 'Explore Cabo Fish Species', ga: [] },
+      ],
+    },
+  ],
+};
+if (SITE.bookUrl !== '/book-now') page.sections[1].blocks[1].href = SITE.bookUrl; // booking closed → same fallback as the rest of the site
+
+const ld = graph(
+  webPageLd({ path, name: title, description, image: HERO, extra: { dateModified: updated } }),
+  breadcrumbLd(path, 'Cabo Fishing Techniques'),
+  faqPageLd(body, path, { questionsOnly: true }),
+);
+---
+<Base title={title} description={description}>
+  <Fragment slot="head">
+    <link rel="canonical" href={`${SITE.url}${path}`} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={`${SITE.url}${path}`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og} />
+    <script type="application/ld+json" set:html={ld} />
+  </Fragment>
+  <OriginalPage page={page} slug="cabo-fishing-techniques" />
+</Base>
