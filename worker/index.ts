@@ -39,6 +39,7 @@ export interface Env {
   OWNER_ALERT_PROVIDER?: string;
   OWNER_ALERT_URL?: string;
   OWNER_ALERT_TOKEN?: string;
+  OWNER_ALERT_NTFY_TOKEN?: string; // secret: ntfy.sh account access token (per-account limit instead of the shared Cloudflare IP)
   OWNER_ALERT_NTFY_TOPIC?: string; // secret: long random ntfy topic (owner's phone subscribes to it)
 }
 import REDIRECTS from '../src/data/redirects.json';

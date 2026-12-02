@@ -20,7 +20,7 @@ import type { Res } from './emails';
 import { usd, usdCents, longDate, nowIso, localToday, addDays } from './util';
 import { URGENT_TOMORROW } from './emails';
 
-export type AlertEnv = { OWNER_ALERT_PROVIDER?: string; OWNER_ALERT_URL?: string; OWNER_ALERT_TOKEN?: string; OWNER_ALERT_NTFY_TOPIC?: string; SITE_ENV?: string; SITE_URL?: string; CONTACT_TO?: string };
+export type AlertEnv = { OWNER_ALERT_PROVIDER?: string; OWNER_ALERT_URL?: string; OWNER_ALERT_TOKEN?: string; OWNER_ALERT_NTFY_TOPIC?: string; OWNER_ALERT_NTFY_TOKEN?: string; SITE_ENV?: string; SITE_URL?: string; CONTACT_TO?: string };
 export const OWNER_ALERT_KIND = 'owner_whatsapp';
 export const OWNER_ALERT_MAX_ATTEMPTS = 5;
 
@@ -30,7 +30,7 @@ export const ntfyTopic = (env: AlertEnv) => String(env.OWNER_ALERT_NTFY_TOPIC ||
 /** Why the phone notification is (in)active — names and lengths only, never the topic itself. */
 export const ownerAlertDiag = (env: AlertEnv) => {
   const raw = String(env.OWNER_ALERT_NTFY_TOPIC || ''), t = ntfyTopic(env);
-  return { provider: (env.OWNER_ALERT_PROVIDER || '').trim() || '(not set)', topicSecret: raw ? 'present' : 'MISSING', topicLength: t.length, topicValid: /^[A-Za-z0-9_-]{24,64}$/.test(t) };
+  return { provider: (env.OWNER_ALERT_PROVIDER || '').trim() || '(not set)', topicSecret: raw ? 'present' : 'MISSING', topicLength: t.length, topicValid: /^[A-Za-z0-9_-]{24,64}$/.test(t), accessToken: env.OWNER_ALERT_NTFY_TOKEN ? 'present' : 'MISSING' };
 };
 export function ownerAlertMode(env: AlertEnv): 'off' | 'webhook' | 'mock' | 'ntfy' {
   const p = (env.OWNER_ALERT_PROVIDER || '').trim();
@@ -59,13 +59,18 @@ export function ownerAlertText(r: Res): string {
 }
 
 /** ntfy push (Title/Tags headers must be ASCII; the body is UTF-8). Tomorrow → priority 5 (urgent), else 4 (high). */
-export async function ntfyPush(env: AlertEnv, p: { title: string; body: string; urgent: boolean; test?: boolean }): Promise<{ ok: boolean; status: number }> {
+// 2026-12-02: anonymous publishing to ntfy.sh is rate-limited PER IP, and Cloudflare Workers share egress IPs with many
+// other sites → HTTP 429. With a (free) ntfy.sh account access token the limit is per account, not per IP:
+// secret OWNER_ALERT_NTFY_TOKEN (tk_…) is sent as "Authorization: Bearer". A 429 is retried once after Retry-After (≤ 5 s).
+export async function ntfyPush(env: AlertEnv, p: { title: string; body: string; urgent: boolean; test?: boolean }): Promise<{ ok: boolean; status: number; retryAfter?: string; error?: string; auth?: boolean }> {
   const u = env.OWNER_ALERT_URL || '';
   // custom base: https only; a local mock (http://127.0.0.1:port) is accepted for tests and never in production
   const base = (/^https:\/\//.test(u) || (env.SITE_ENV !== 'production' && /^http:\/\/127\.0\.0\.1:\d+\/?$/.test(u))) ? u.replace(/\/+$/, '') : 'https://ntfy.sh';
-  const res = await fetch(`${base}/${ntfyTopic(env)}`, {
+  const token = String(env.OWNER_ALERT_NTFY_TOKEN || '').replace(/\s+/g, '');
+  const send = () => fetch(`${base}/${ntfyTopic(env)}`, {
     method: 'POST',
     headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       Title: p.title.replace(/[^\x20-\x7E]/g, '-'),
       Priority: p.urgent ? '5' : '4',
       Tags: p.urgent ? 'rotating_light,fishing_pole_and_fish' : 'fishing_pole_and_fish',
@@ -73,7 +78,15 @@ export async function ntfyPush(env: AlertEnv, p: { title: string; body: string; 
     },
     body: p.body,
   }).catch(() => null);
-  return { ok: !!res?.ok, status: res?.status ?? 0 };
+  let res = await send();
+  if (res?.status === 429) {
+    const wait = Math.min(5, Math.max(1, Number(res.headers.get('retry-after')) || 2));
+    await new Promise((r) => setTimeout(r, wait * 1000));
+    res = await send();
+  }
+  const out: { ok: boolean; status: number; retryAfter?: string; error?: string; auth?: boolean } = { ok: !!res?.ok, status: res?.status ?? 0, auth: !!token };
+  if (res && !res.ok) { out.retryAfter = res.headers.get('retry-after') || undefined; out.error = (await res.text().catch(() => '')).slice(0, 200); }
+  return out;
 }
 
 async function deliver(env: AlertEnv, text: string, r: Res): Promise<{ ok: boolean; status: number }> {
