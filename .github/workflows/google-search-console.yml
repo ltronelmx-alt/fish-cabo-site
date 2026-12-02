@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       test_email:
-        description: 'Mark emails of this run as [TEST]'
+        description: 'TEST: send one [TEST] email (proof of the email path)'
         type: boolean
         default: false
 env:

@@ -161,6 +161,11 @@ try { await main(); } catch (e) {
     state.pendingMail.push({ kind: 'problem', detail: `Google Search Console API failed ${state.failRuns} runs in a row: ${state.lastError}`, items: [] });
   }
 }
+// Manual proof of the email path (workflow_dispatch "test_email"): one [TEST] email about an article Google has indexed.
+if (testMail) {
+  const [url, a] = Object.entries(state.articles).find(([, x]) => x.indexed) || [];
+  if (url) state.pendingMail.push({ kind: 'indexed', items: [{ url, title: a.title, note: `[TEST] ${a.lastCoverage}` }] });
+}
 // Emails: sent once; kept and retried on the next run if sending failed.
 const keep = [];
 for (const m of state.pendingMail) {
