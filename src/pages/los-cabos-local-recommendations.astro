@@ -75,12 +75,8 @@ const ld = graph(
       <section class:list={['lr-item', dark ? 'lr-dark' : 'lr-light']} id={id} aria-labelledby={`${id}-h`}>
         <div class:list={['container', 'lr-grid', i % 2 === 1 && 'lr-rev']}>
           <div class="lr-text">
-            <p class="lr-num">{String(i + 1).padStart(2, '0')} · {x.category}</p>
-            <a class="lr-logo" href={x.url} target="_blank" rel="noopener" aria-label={`Visit ${x.name}`} data-track={`localrec_logo_${i + 1}`}>
-              <Img src={x.logo} alt={x.logoAlt} sizes="220px" />
-            </a>
-            <h2 class="lr-h2" id={`${id}-h`}>{x.name}</h2>
-            <p class="lr-headline">{x.headline}</p>
+            <p class="lr-num">{String(i + 1).padStart(2, '0')} · {x.name}</p>
+            <h2 class="lr-h2" id={`${id}-h`}>{x.headline}</h2>
             <p class="lr-strong">{x.lead}</p>
             {x.body.map((p) => <p>{p}</p>)}
             <a class="btn btn-primary no-arrow lr-cta" href={x.url} target="_blank" rel="noopener" data-track={`localrec_cta_${i + 1}`}>{x.cta}</a>
@@ -118,14 +114,11 @@ const ld = graph(
   .lr-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
   .lr-rev .lr-text { order: 2; }
   .lr-text p { margin: 0 0 14px; }
-  .lr-logo { display: inline-flex; align-items: center; background: #05070b; border-radius: 14px; padding: 12px 18px; margin: 0 0 20px; border: 1px solid rgba(255,255,255,.12); }
-  .lr-logo :global(img) { height: 64px; width: auto; display: block; }
-  .lr-h2 { font-family: var(--font-head); text-transform: uppercase; font-size: clamp(28px, 2.2vw + 14px, 50px); line-height: 1.05; margin: 0 0 10px; color: inherit; }
-  .lr-headline { font-family: var(--font-head); font-size: clamp(19px, .8vw + 15px, 27px); color: var(--orange); margin: 0 0 12px !important; line-height: 1.2; }
+  .lr-h2 { font-family: var(--font-head); text-transform: uppercase; font-size: clamp(28px, 2.2vw + 14px, 50px); line-height: 1.05; margin: 0 0 16px; color: inherit; }
+  .lr-item .lr-h2 { color: var(--orange); }
   .lr-strong { font-weight: 700; }
   .lr-cta { margin-top: 10px; }
   .lr-dark .lr-text p { color: #d7dbe1; }
-  .lr-dark .lr-headline { color: var(--orange); }
   /* laptop mockup (pure CSS): screen + base; the whole device opens the website */
   .lr-laptop { display: block; max-width: 600px; justify-self: center; width: 100%; text-decoration: none; transition: transform .25s ease; }
   .lr-laptop:hover, .lr-laptop:focus-visible { transform: translateY(-4px); }
@@ -140,6 +133,5 @@ const ld = graph(
     .lr-grid { grid-template-columns: 1fr; }
     .lr-rev .lr-text { order: 0; }
     .lr-laptop { order: 2; }
-    .lr-logo :global(img) { height: 52px; }
   }
 </style>
