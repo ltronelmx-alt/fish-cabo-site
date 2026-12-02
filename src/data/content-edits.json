@@ -2398,6 +2398,16 @@
    "page": "cabo-san-lucas-fishing-charters",
    "find": "in San José del Cabo, not from Cabo San Lucas Marina.",
    "replace": "in San José del Cabo, <a href=\"/san-jose-del-cabo-vs-cabo-san-lucas-fishing\">not from Cabo San Lucas Marina</a>."
+  },
+  {
+   "page": "cabo-fishing-faq",
+   "find": "<p>General saltwater limits include:</p><ul><li><p><strong>Marlin, sailfish, and swordfish:</strong> A maximum of one billfish per angler per day.</p></li><li><p><strong>Dorado (mahi-mahi):</strong> A maximum of two per angler per day.</p></li><li><p><strong>Other species:</strong> Limits vary, with a general maximum of five fish of the same species.</p></li></ul><p>These limits are subject to combined catch quotas and applicable regulations, not separate allowances.</p>",
+   "replace": "<p>Limits can change, so we do not list figures here: your crew explains the rules that apply on the day of your trip.</p>"
+  },
+  {
+   "page": "cabo-fishing-faq",
+   "find": "<p>Fish cleaning, filleting, and freezing services may be available at the marina for an additional fee.</p>",
+   "replace": "<p>Fish are never filleted on board. Fish cleaning and filleting is a paid service offered at the marina.</p>"
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"
