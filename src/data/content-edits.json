@@ -2408,6 +2408,11 @@
    "page": "cabo-fishing-faq",
    "find": "<p>Fish cleaning, filleting, and freezing services may be available at the marina for an additional fee.</p>",
    "replace": "<p>Fish are never filleted on board. Fish cleaning and filleting is a paid service offered at the marina.</p>"
+  },
+  {
+   "page": "fishing-guide-for-newbies",
+   "find": "And Mexican law prohibits filleting on board — that's not the crew being difficult, it's about controlling species at the dock.",
+   "replace": "Fish are never filleted on board: cleaning and filleting is a paid service offered at the marina."
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"
