@@ -1,8 +1,12 @@
-// PRIVATE owner WhatsApp notification for each CONFIRMED booking (owner brief 2026-12-01 §6–§7) — HOOK ONLY.
+// PRIVATE owner phone notification for each CONFIRMED booking (owner brief 2026-12-01 §6–§7).
 //
-// STATUS: NOT OPERATIONAL. No provider is configured and none may be until the owner validates one
-// (docs/CUTOFF-15H.md §5 lists the candidates). Owner rules: no Meta integration, no WhatsApp Business / Cloud API,
-// no paid service without his approval, no unofficial bot on his own WhatsApp number.
+// Provider chosen 2026-12-01 (owner: "WhatsApp or push, free, reliable, no Meta, works when the phone is locked"):
+// ntfy (https://ntfy.sh, open source, free, no account, Android/iOS app, no Meta). The Worker POSTs to
+// https://ntfy.sh/<secret topic>; the owner's ntfy app rings even when the phone is locked. Booking for tomorrow →
+// priority 5 "urgent" (long vibration + sound, can bypass Do Not Disturb if the owner allows it in the app).
+// OPERATIONAL ONLY once the secret OWNER_ALERT_NTFY_TOPIC is installed in Cloudflare and OWNER_ALERT_PROVIDER=ntfy.
+// Privacy: the push carries no customer email/phone (those stay in the email); the topic name is the only key —
+// a long random name, stored as a Cloudflare secret, never in the repository.
 //
 // What the hook already guarantees (so a validated provider only has to be plugged into `deliver()`):
 // - called server-side only, from notifyConfirmed() (core.ts), i.e. after the payment was verified (Stripe webhook,
@@ -16,15 +20,16 @@ import type { Res } from './emails';
 import { usd, usdCents, longDate, nowIso, localToday, addDays } from './util';
 import { URGENT_TOMORROW } from './emails';
 
-export type AlertEnv = { OWNER_ALERT_PROVIDER?: string; OWNER_ALERT_URL?: string; OWNER_ALERT_TOKEN?: string; SITE_ENV?: string; CONTACT_TO?: string };
+export type AlertEnv = { OWNER_ALERT_PROVIDER?: string; OWNER_ALERT_URL?: string; OWNER_ALERT_TOKEN?: string; OWNER_ALERT_NTFY_TOPIC?: string; SITE_ENV?: string; SITE_URL?: string; CONTACT_TO?: string };
 export const OWNER_ALERT_KIND = 'owner_whatsapp';
 export const OWNER_ALERT_MAX_ATTEMPTS = 5;
 
 /** 'off' until the owner validates a provider and its secrets are installed. 'webhook' = generic HTTPS POST (JSON)
  * to OWNER_ALERT_URL (the adapter for the validated provider). 'mock' = local tests only (127.0.0.1 URL, never production). */
-export function ownerAlertMode(env: AlertEnv): 'off' | 'webhook' | 'mock' {
+export function ownerAlertMode(env: AlertEnv): 'off' | 'webhook' | 'mock' | 'ntfy' {
   const p = (env.OWNER_ALERT_PROVIDER || '').trim();
   const url = env.OWNER_ALERT_URL || '';
+  if (p === 'ntfy' && /^[A-Za-z0-9_-]{24,64}$/.test(env.OWNER_ALERT_NTFY_TOPIC || '')) return 'ntfy';
   if (p === 'mock' && env.SITE_ENV !== 'production' && /^http:\/\/127\.0\.0\.1:\d+\//.test(url)) return 'mock';
   if (p === 'webhook' && /^https:\/\//.test(url) && !!env.OWNER_ALERT_TOKEN) return 'webhook';
   return 'off';
@@ -38,7 +43,7 @@ export function ownerAlertText(r: Res): string {
   return [
     ...(urgent ? [URGENT_TOMORROW, ''] : []),
     `${r.is_test ? '[TEST] ' : ''}NEW CONFIRMED BOOKING ${r.ref}`,
-    `Customer: ${`${r.first_name} ${r.last_name}`.trim()} — ${r.phone || 'no phone'} — ${r.email || 'no email'}`,
+    `Customer: ${`${r.first_name} ${r.last_name}`.trim()} (phone and email in the confirmation email)`,
     `Date: ${longDate(r.date)} — departure 6:30 AM`,
     `Boat #${r.boat_number} (${r.boat_size_ft} ft) — ${r.people} people — ${r.hours} hours`,
     `Paid: ${paid} — balance ${usd(r.balance_usd)} cash on the day`,
@@ -46,9 +51,30 @@ export function ownerAlertText(r: Res): string {
   ].join('\n');
 }
 
+/** ntfy push (Title/Tags headers must be ASCII; the body is UTF-8). Tomorrow → priority 5 (urgent), else 4 (high). */
+export async function ntfyPush(env: AlertEnv, p: { title: string; body: string; urgent: boolean; test?: boolean }): Promise<{ ok: boolean; status: number }> {
+  const base = /^https:\/\//.test(env.OWNER_ALERT_URL || '') ? env.OWNER_ALERT_URL!.replace(/\/+$/, '') : 'https://ntfy.sh';
+  const res = await fetch(`${base}/${env.OWNER_ALERT_NTFY_TOPIC}`, {
+    method: 'POST',
+    headers: {
+      Title: p.title.replace(/[^\x20-\x7E]/g, '-'),
+      Priority: p.urgent ? '5' : '4',
+      Tags: p.urgent ? 'rotating_light,fishing_pole_and_fish' : 'fishing_pole_and_fish',
+      ...(env.SITE_URL || env.SITE_ENV === 'production' ? { Click: `${env.SITE_ENV === 'production' ? 'https://fish-cabo.com' : env.SITE_URL}/booking-admin` } : {}),
+    },
+    body: p.body,
+  }).catch(() => null);
+  return { ok: !!res?.ok, status: res?.status ?? 0 };
+}
+
 async function deliver(env: AlertEnv, text: string, r: Res): Promise<{ ok: boolean; status: number }> {
   const mode = ownerAlertMode(env);
   if (mode === 'off') return { ok: false, status: 0 };
+  if (mode === 'ntfy') {
+    const urgent = r.date === addDays(localToday(), 1);
+    const title = `${r.is_test ? '[TEST] ' : ''}${urgent ? 'URGENT - BOOKING FOR TOMORROW 6:30 AM' : 'New confirmed booking'} - ${r.ref}`;
+    return ntfyPush(env, { title, body: text, urgent });
+  }
   const res = await fetch(env.OWNER_ALERT_URL!, {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...(env.OWNER_ALERT_TOKEN ? { authorization: `Bearer ${env.OWNER_ALERT_TOKEN}` } : {}) },
@@ -84,8 +110,8 @@ export async function notifyOwnerWhatsApp(env: AlertEnv, d: D1Database, r: Res, 
   console.log('owner whatsapp alert failed', r.ref, res.status);
   // email alert to the owner (once per booking): the booking stays CONFIRMED whatever happens here
   if (env.CONTACT_TO) {
-    const body = `The private WhatsApp notification for booking ${r.ref} could not be delivered (status ${res.status}). It will be retried automatically.\n\nThe booking itself is CONFIRMED and unchanged.\n\n${text}`;
-    await sendOnce(env, d, r, 'owner_whatsapp_failed', env.CONTACT_TO, { subject: `WhatsApp notification failed — ${r.ref}`, text: body, html: `<pre style="font:14px/1.5 sans-serif;white-space:pre-wrap">${body.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!))}</pre>` }, r.email || undefined);
+    const body = `The private phone notification (ntfy) for booking ${r.ref} could not be delivered (status ${res.status}). It will be retried automatically.\n\nThe booking itself is CONFIRMED and unchanged.\n\n${text}`;
+    await sendOnce(env, d, r, 'owner_whatsapp_failed', env.CONTACT_TO, { subject: `Phone notification failed — ${r.ref}`, text: body, html: `<pre style="font:14px/1.5 sans-serif;white-space:pre-wrap">${body.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!))}</pre>` }, r.email || undefined);
   }
   return 'failed';
 }

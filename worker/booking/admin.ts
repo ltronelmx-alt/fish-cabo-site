@@ -226,6 +226,20 @@ export async function adminApi(request: Request, env: BEnv): Promise<Response> {
   if (path === 'action') return action(request, env, d, body);
   if (path === 'second-trip') return secondTrip(request, env, d, body);
   if (path === 'phone-booking') return phoneBooking(request, env, d, body);
+  if (path === 'test-alert') {
+    // Owner-triggered REAL reception test of the phone notification (2026-12-01): sends one normal and/or one urgent
+    // push through the same provider as real bookings. No booking is created or changed.
+    const mode = ownerAlertMode(env as AlertEnv);
+    if (mode !== 'ntfy') return json({ ok: false, error: 'Phone notification not configured (OWNER_ALERT_PROVIDER=ntfy + OWNER_ALERT_NTFY_TOPIC)', mode }, 409);
+    const urgent = !!body.urgent;
+    const r = await ntfyPush(env as AlertEnv, {
+      title: urgent ? 'TEST - URGENT - BOOKING FOR TOMORROW 6:30 AM' : 'TEST - New confirmed booking',
+      body: `TEST notification from /booking-admin (${new Date().toISOString()}).\nNo booking was created. If you hear this on your phone, the real alerts will work the same way.`,
+      urgent,
+    });
+    await audit(d, 'admin', 'test_phone_alert', null, { urgent, ok: r.ok, status: r.status }).run();
+    return json({ ok: r.ok, status: r.status, urgent });
+  }
   if (path === 'block') {
     const boat = String(body.boat || ''), date = String(body.date || ''), on = !!body.block;
     if (!(boat === '*' || /^boat-\d{2}$/.test(boat)) || !isDate(date)) return json({ ok: false, error: 'Bad request' }, 400);

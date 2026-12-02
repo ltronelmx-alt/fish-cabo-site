@@ -35,10 +35,11 @@ export interface Env {
   // Booking-deadline tests only (2026-12-01): never honoured when SITE_ENV=production or on fish-cabo.com — see testNowFor()
   TEST_NOW?: string; // fixed server clock (ISO date-time or ms) for a local/staging test run
   TEST_CLOCK?: string; // "1" = local runs may move the clock per request with the x-efc-test-now header (127.0.0.1/localhost only)
-  // Private owner WhatsApp notification hook (disabled until the owner validates a provider) — worker/booking/owner-alert.ts
+  // Private owner phone notification (ntfy push; operational once OWNER_ALERT_PROVIDER=ntfy + the topic secret are set) — worker/booking/owner-alert.ts
   OWNER_ALERT_PROVIDER?: string;
   OWNER_ALERT_URL?: string;
   OWNER_ALERT_TOKEN?: string;
+  OWNER_ALERT_NTFY_TOPIC?: string; // secret: long random ntfy topic (owner's phone subscribes to it)
 }
 import REDIRECTS from '../src/data/redirects.json';
 import { publishNotify } from './notify';
