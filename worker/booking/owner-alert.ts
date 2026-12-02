@@ -26,10 +26,17 @@ export const OWNER_ALERT_MAX_ATTEMPTS = 5;
 
 /** 'off' until the owner validates a provider and its secrets are installed. 'webhook' = generic HTTPS POST (JSON)
  * to OWNER_ALERT_URL (the adapter for the validated provider). 'mock' = local tests only (127.0.0.1 URL, never production). */
+export const ntfyTopic = (env: AlertEnv) => String(env.OWNER_ALERT_NTFY_TOPIC || '').replace(/\s+/g, '');
+/** Why the phone notification is (in)active — names and lengths only, never the topic itself. */
+export const ownerAlertDiag = (env: AlertEnv) => {
+  const raw = String(env.OWNER_ALERT_NTFY_TOPIC || ''), t = ntfyTopic(env);
+  return { provider: (env.OWNER_ALERT_PROVIDER || '').trim() || '(not set)', topicSecret: raw ? 'present' : 'MISSING', topicLength: t.length, topicValid: /^[A-Za-z0-9_-]{24,64}$/.test(t) };
+};
 export function ownerAlertMode(env: AlertEnv): 'off' | 'webhook' | 'mock' | 'ntfy' {
   const p = (env.OWNER_ALERT_PROVIDER || '').trim();
   const url = env.OWNER_ALERT_URL || '';
-  if (p === 'ntfy' && /^[A-Za-z0-9_-]{24,64}$/.test(env.OWNER_ALERT_NTFY_TOPIC || '')) return 'ntfy';
+  // ntfy is active as soon as a valid topic secret exists (pasted spaces/newlines tolerated), unless another provider is chosen
+  if ((p === 'ntfy' || p === '') && /^[A-Za-z0-9_-]{24,64}$/.test(ntfyTopic(env))) return 'ntfy';
   if (p === 'mock' && env.SITE_ENV !== 'production' && /^http:\/\/127\.0\.0\.1:\d+\//.test(url)) return 'mock';
   if (p === 'webhook' && /^https:\/\//.test(url) && !!env.OWNER_ALERT_TOKEN) return 'webhook';
   return 'off';
@@ -56,7 +63,7 @@ export async function ntfyPush(env: AlertEnv, p: { title: string; body: string; 
   const u = env.OWNER_ALERT_URL || '';
   // custom base: https only; a local mock (http://127.0.0.1:port) is accepted for tests and never in production
   const base = (/^https:\/\//.test(u) || (env.SITE_ENV !== 'production' && /^http:\/\/127\.0\.0\.1:\d+\/?$/.test(u))) ? u.replace(/\/+$/, '') : 'https://ntfy.sh';
-  const res = await fetch(`${base}/${env.OWNER_ALERT_NTFY_TOPIC}`, {
+  const res = await fetch(`${base}/${ntfyTopic(env)}`, {
     method: 'POST',
     headers: {
       Title: p.title.replace(/[^\x20-\x7E]/g, '-'),

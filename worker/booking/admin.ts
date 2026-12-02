@@ -13,7 +13,7 @@ import { db, boats, audit, loadRes, runSweep, cron, isProductionEnv, isStagingEn
 import * as M from './emails';
 import type { Res } from './emails';
 import { ADMIN_HTML } from './admin-page';
-import { ownerAlertMode, ntfyPush, type AlertEnv } from './owner-alert';
+import { ownerAlertMode, ntfyPush, ownerAlertDiag, type AlertEnv } from './owner-alert';
 
 const COOKIE = 'efc_admin';
 const TTL = 12 * 3600;
@@ -241,7 +241,7 @@ export async function adminApi(request: Request, env: BEnv): Promise<Response> {
       urgent,
     }) : { ok: false, status: 0 };
     await audit(d, 'admin', 'test_owner_notifications', null, { urgent, email, push, mode }).run();
-    return json({ ok: email && push.ok, email: { ok: email, to: env.CONTACT_TO || null, dryRun: !env.RESEND_API_KEY }, push: { ...push, mode } });
+    return json({ ok: email && push.ok, email: { ok: email, to: env.CONTACT_TO || null, dryRun: !env.RESEND_API_KEY }, push: { ...push, mode, diag: ownerAlertDiag(env as AlertEnv) } });
   }
   if (path === 'block') {
     const boat = String(body.boat || ''), date = String(body.date || ''), on = !!body.block;
