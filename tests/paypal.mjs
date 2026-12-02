@@ -1,5 +1,5 @@
 // PayPal (owner 2026-11-09): permanent method, 6 % fee on the deposit only (logic unchanged, inactive), checkout impossible until the account is connected.
-// Pricing rule 2026-12-01: card = card price incl. ceil(7.5 % × deposit) provision; while PayPal is not connected no PayPal fee wording is shown.
+// Pricing rule 2026-12-01: card = card price incl. ceil(deposit / 0.925) − deposit (net deposit preserved) provision; while PayPal is not connected no PayPal fee wording is shown.
 // Phase "off" (= production today): PAYPAL_PHASE=off node tests/paypal.mjs — wrangler dev WITHOUT PayPal variables.
 // Phase "on" (account connected, sandbox, mock PayPal API on :8789 — no network, no money): PAYPAL_PHASE=on node tests/paypal.mjs
 //   wrangler dev with the tests/booking.mjs variables + PAYPAL_CLIENT_ID:pp_client PAYPAL_CLIENT_SECRET:pp_secret
@@ -18,7 +18,7 @@ const SHOTS = process.env.SHOTS || '/tmp/pp-shots';
 const SNAP = '/tmp/pp-before.json';
 const DEPOSITS = { 'boat-01': 100, 'boat-02': 200, 'boat-03': 200, 'boat-04': 200, 'boat-05': 300, 'boat-06': 400, 'boat-07': 400, 'boat-08': 500, 'boat-09': 500, 'boat-10': 1000 };
 const PRICES = { 'boat-01': [350, null], 'boat-02': [550, 600], 'boat-03': [680, 800], 'boat-04': [640, 800], 'boat-05': [1500, 1800], 'boat-06': [1400, 1600], 'boat-07': [1600, 1900], 'boat-08': [2700, 3000], 'boat-09': [3000, 3500], 'boat-10': [4500, 5000] };
-const PROVISION = { 100: 8, 200: 15, 300: 23, 400: 30, 500: 38, 1000: 75 }; // card payment provision (owner 2026-12-01): ceil(7.5 % × deposit), whole USD
+const PROVISION = { 100: 9, 200: 17, 300: 25, 400: 33, 500: 41, 1000: 82 }; // card payment provision (owner 2026-12-01): ceil(deposit / 0.925) − deposit (net deposit preserved), whole USD
 const COMBOS = Object.keys(PRICES).flatMap((id) => [6, 8].filter((h) => PRICES[id][h === 6 ? 0 : 1] != null).map((h) => [id, h]));
 const results = []; const t = (n, ok, i = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  [${PHASE}] ${n}${!ok && i ? ' — ' + i : ''}`); };
 const sql = (q) => JSON.parse(execFileSync('npx', ['wrangler', 'd1', 'execute', 'fish-cabo-bookings', '--local', '--persist-to', PERSIST, '--json', '--command', q], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }))[0].results;

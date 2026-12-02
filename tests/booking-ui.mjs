@@ -11,8 +11,8 @@ try { execFileSync('npx', ['wrangler', 'd1', 'execute', 'fish-cabo-bookings', '-
 const browser = await chromium.launch();
 
 async function run(label, ctxOpts, boatId, number, hours, total, deposit) {
-  // pricing rule (owner 2026-12-01): card price = total + ceil(7.5 % × deposit); online = deposit + provision; Wise = total
-  const pv = { 100: 8, 200: 15, 300: 23, 400: 30, 500: 38, 1000: 75 }[deposit], cardTotal = total + pv, $ = (n) => '$' + n.toLocaleString('en-US');
+  // pricing rule (owner 2026-12-01): card price = total + ceil(deposit / 0.925) − deposit (net deposit preserved); online = deposit + provision; Wise = total
+  const pv = { 100: 9, 200: 17, 300: 25, 400: 33, 500: 41, 1000: 82 }[deposit], cardTotal = total + pv, $ = (n) => '$' + n.toLocaleString('en-US');
   const ctx = await browser.newContext(ctxOpts);
   const p = await ctx.newPage();
   const reqs = []; p.on('request', (r) => { if (r.url().includes('/api/')) reqs.push(r.url()); });

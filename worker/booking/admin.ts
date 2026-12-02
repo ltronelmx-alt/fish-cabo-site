@@ -409,7 +409,7 @@ async function secondTrip(request: Request, env: BEnv, d: D1Database, b: Record<
 /** Telephone booking by the owner (about one minute): boat, duration, date, customer, how the deposit is paid.
  * Same rules as the website: valid boat/duration only (Boat #1 = 6 h), approved price, one trip per boat per day
  * (a booked day needs the explicit SECOND TRIP override instead). Payment options:
- *  - stripe: the customer gets a card payment link (deposit + 7.5 % payment provision, card price); CONFIRMED only after the verified webhook;
+ *  - stripe: the customer gets a card payment link (card deposit = ceil(deposit / 0.925), payment provision included in the card price); CONFIRMED only after the verified webhook;
  *  - wise: date held, the owner confirms after checking Wise (like online Wise bookings);
  *  - received: the owner already has the deposit (cash, Wise, …) and types VERIFIED → CONFIRMED + emails now. */
 async function phoneBooking(request: Request, env: BEnv, d: D1Database, b: Record<string, any>) {

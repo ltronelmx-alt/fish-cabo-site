@@ -6,7 +6,7 @@
 //   no deposit, no automatic second trip. Only the owner can record a second trip (admin override, see admin.ts).
 // - Prices (2026-11-08): server-side only (pricing.ts → D1). The public API returns ONE quote at a time (SHOW MY PRICE),
 //   never the grid. Boat #1 = 6 hours only (19 valid combinations).
-// - Card (Stripe, 2026-12-01) = card price incl. a 7.5 % payment provision on the deposit (pricing.ts); Wise = deposit, 24 h hold, manual verification.
+// - Card (Stripe, 2026-12-01) = card price incl. a payment provision: card deposit = ceil(deposit / 0.925) so the net deposit is preserved (pricing.ts); Wise = deposit, 24 h hold, manual verification.
 // - Booking deadline (owner 2026-12-01): 15:00 America/Mazatlan the day before the trip (departure 6:30), server clock only,
 //   no exception — see util.ts cutoffPassed() and docs/CUTOFF-15H.md.
 // - Owner email ONLY once the deposit is verified and the booking CONFIRMED (deduplicated).

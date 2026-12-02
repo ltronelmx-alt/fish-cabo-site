@@ -17,9 +17,9 @@ const DEPOSITS = { 'boat-01': 100, 'boat-02': 200, 'boat-03': 200, 'boat-04': 20
 // Owner-approved prices (2026-11-08) — the test's own copy, compared with what the server answers. null = not offered.
 const PRICES = { 'boat-01': [350, null], 'boat-02': [550, 600], 'boat-03': [680, 800], 'boat-04': [640, 800], 'boat-05': [1500, 1800], 'boat-06': [1400, 1600], 'boat-07': [1600, 1900], 'boat-08': [2700, 3000], 'boat-09': [3000, 3500], 'boat-10': [4500, 5000] };
 const price = (id, h) => PRICES[id][h === 6 ? 0 : 1];
-// Pricing rule (owner 2026-12-01): card payment provision = ceil(7.5 % × deposit) whole USD, INCLUDED in the card price
+// Pricing rule (owner 2026-12-01): card payment provision = ceil(deposit / 0.925) − deposit (net deposit preserved) whole USD, INCLUDED in the card price
 // (the former +6 % card fee at checkout is gone). Test's own copy of the owner's table, compared with the server.
-const PROVISION = { 100: 8, 200: 15, 300: 23, 400: 30, 500: 38, 1000: 75 };
+const PROVISION = { 100: 9, 200: 17, 300: 25, 400: 33, 500: 41, 1000: 82 };
 const prov = (id) => PROVISION[DEPOSITS[id]];
 const COMBOS = Object.keys(PRICES).flatMap((id) => [6, 8].filter((h) => price(id, h) != null).map((h) => [id, h]));
 const CAP = { 'boat-01': 2, 'boat-02': 3, 'boat-03': 4, 'boat-04': 6, 'boat-05': 8, 'boat-06': 5, 'boat-07': 6, 'boat-08': 8, 'boat-09': 10, 'boat-10': 6 };
@@ -89,7 +89,7 @@ try {
   section = 'SHOW MY PRICE (quote)';
   let qok = true, qinfo = '';
   for (const [id, h] of COMBOS) { const [qs1, qj] = await quote({ boat: id, hours: h, date: day(200) }, undefined, `192.0.2.${100 + COMBOS.findIndex((c) => c[0] === id && c[1] === h)}`); if (qs1 !== 200 || qj.total !== price(id, h) || qj.cardTotal !== price(id, h) + prov(id) || qj.cardProvisionPct !== 7.5 || 'deposit' in qj || 'cardDeposit' in qj || 'prices' in qj) { qok = false; qinfo += `${id}/${h}: ${qs1} ${JSON.stringify(qj)} `; } }
-  t('19 quotes = approved total price (Wise) + card price = total + ceil(7.5 % × deposit), one combination per answer, no deposit/grid', qok, qinfo);
+  t('19 quotes = approved total price (Wise) + card price = total + ceil(deposit / 0.925) − deposit (net deposit preserved), one combination per answer, no deposit/grid', qok, qinfo);
   [s, j] = await quote({ boat: 'boat-01', hours: 8, date: day(200) });
   t('Boat #1 8 hours → refused (not offered)', s === 409 && j.code === 'DURATION' && !('total' in j));
   [s, j] = await quote({ boat: 'boat-02', hours: 7, date: day(200) });
@@ -107,7 +107,7 @@ try {
     if (!(sj.ok && sj.total === tot && sj.deposit === dep && sj.balance === tot - dep && sj.cardProvisionCents === pv * 100 && sj.cardTotal === tot + pv && sj.cardDeposit === dep + pv && sj.cardChargeCents === charge
       && sj.cardTotal - sj.cardDeposit === sj.balance && sj.wiseChargeCents === dep * 100 && sj.cardProvisionPct === 7.5 && !('cardFeeCents' in sj) && !('cardFeePct' in sj))) { sumOk = false; sumInfo += `${id}/${h} ${JSON.stringify(sj)} `; }
   }
-  t('final summary for all 19: card price = total + ceil(7.5 % × deposit), charged online = deposit + provision (whole $), balance = total − deposit (unchanged), Wise = total / deposit, no fee field', sumOk, sumInfo);
+  t('final summary for all 19: card price = total + ceil(deposit / 0.925) − deposit (net deposit preserved), charged online = deposit + provision (whole $), balance = total − deposit (unchanged), Wise = total / deposit, no fee field', sumOk, sumInfo);
   [s, j] = await summaryApi({ boat: 'boat-01', hours: 8 });
   t('summary refuses Boat #1 8 hours', s === 400);
 
@@ -438,7 +438,7 @@ try {
   t('public availability for that day still unavailable (no automatic second trip)', (await avail('boat-09', c9.date)) === 'unavailable' && (await reserve(customer('boat-09', c9.date)))[0] === 409);
   let [pst, , phd] = await get(new URL(ov.payUrl).pathname + new URL(ov.payUrl).search);
   const so = sessions.get((phd.get('location') || '').split('/pay/')[1]);
-  t('payment link → Stripe Checkout for the card deposit = $500 + $38 provision (7.5 %, rounded up) = 53800 ¢; payment-request email has no fee wording', pst === 303 && so && so.amount_total === 53800 && sql(`SELECT fee_cents, charge_cents, balance_usd FROM reservations WHERE ref='${ov.ref}'`)[0].charge_cents === 53800 && sql(`SELECT balance_usd FROM reservations WHERE ref='${ov.ref}'`)[0].balance_usd === 3000 && (() => { const b = sql(`SELECT e.body FROM email_log e JOIN reservations r ON r.id = e.reservation_id WHERE r.ref = '${ov.ref}' AND e.kind = 'customer_payment_request'`)[0].body; return b.includes('Pay your $538.00 USD deposit by card (Apple Pay & Google Pay accepted)') && !/6 ?%|card fee|processing fee/i.test(b); })());
+  t('payment link → Stripe Checkout for the card deposit = ceil($500 / 0.925) = $541 ($41 provision, net deposit preserved) = 54100 ¢; payment-request email has no fee wording', pst === 303 && so && so.amount_total === 54100 && sql(`SELECT fee_cents, charge_cents, balance_usd FROM reservations WHERE ref='${ov.ref}'`)[0].charge_cents === 53800 && sql(`SELECT balance_usd FROM reservations WHERE ref='${ov.ref}'`)[0].balance_usd === 3000 && (() => { const b = sql(`SELECT e.body FROM email_log e JOIN reservations r ON r.id = e.reservation_id WHERE r.ref = '${ov.ref}' AND e.kind = 'customer_payment_request'`)[0].body; return b.includes('Pay your $538.00 USD deposit by card (Apple Pay & Google Pay accepted)') && !/6 ?%|card fee|processing fee/i.test(b); })());
   [w1, wj] = await webhook('checkout.session.completed', so);
   t('second trip confirmed only after the verified payment, owner + customer emailed once', wj.result === 'confirmed' && (await status(ov.statusUrl)).status === 'CONFIRMED' && emails(ov.ref, 'owner_confirmed').length === 1 && emails(ov.ref, 'customer_deposit_receipt').length === 1);
   t('first trip still confirmed, 2 active trips that day', (await status(c9.url)).status === 'CONFIRMED' && sql(`SELECT COUNT(*) n FROM reservations WHERE boat_id='boat-09' AND date='${c9.date}' AND holds_slot=1 AND status='CONFIRMED'`)[0].n === 2);

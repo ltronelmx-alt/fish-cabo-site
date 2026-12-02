@@ -15,11 +15,14 @@ t('prices and deposits = owner-approved table (USD)', cat.every((b) => { const [
 const combos = Object.values(PRICING).reduce((n, p) => n + (p[6] != null) + (p[8] != null), 0);
 t('exactly 19 valid boat/duration combinations; Boat #1 = 6 h only', combos === 19 && PRICING['boat-01'][8] === null && PRICING['boat-01'][6] === 350);
 t('balance > 0 for every combination', Object.values(PRICING).every((p) => [6, 8].every((h) => p[h] == null || p[h] - p.deposit > 0)));
-// Pricing rule (owner 2026-12-01): card payment provision = ceil(7.5 % × deposit) whole USD, INCLUDED in the card price
-const PROV = { 100: 8, 200: 15, 300: 23, 400: 30, 500: 38, 1000: 75 }; // owner's table
-t('card payment provision = owner table (deposit 100→8, 200→15, 300→23, 400→30, 500→38, 1000→75) at the 7.5 % default', CARD_PROVISION_DEFAULT_PCT === 7.5 && Object.entries(PROV).every(([d, v]) => cardProvisionUsd(+d, 7.5) === v));
+// Pricing rule (owner 2026-12-01): card payment provision = ceil(deposit / 0.925) − deposit (net deposit preserved) whole USD, INCLUDED in the card price
+const PROV = { 100: 9, 200: 17, 300: 25, 400: 33, 500: 41, 1000: 82 }; // owner's table
+{ // owner's worked example (2026-12-01): Boat #3, 8 hours
+  const tot = PRICING['boat-03'][8], dep = PRICING['boat-03'].deposit, online = cardChargeCents(dep, 7.5) / 100;
+  t("owner example Boat #3 8 h: Wise $800, card $817, paid online $217, balance in cash $600", tot === 800 && tot - dep === 600 && online === 217 && (tot - dep) + online === 817); }
+t('card deposit = owner table (net 100→109, 200→217, 300→325, 400→433, 500→541, 1000→1082) at the 7.5 % default', CARD_PROVISION_DEFAULT_PCT === 7.5 && Object.entries(PROV).every(([d, v]) => cardProvisionUsd(+d, 7.5) === v));
 t('card charge = (deposit + provision) × 100 cents exactly, whole dollars, for all 10 boats', Object.values(PRICING).every((p) => cardChargeCents(p.deposit, 7.5) === (p.deposit + PROV[p.deposit]) * 100 && cardChargeCents(p.deposit, 7.5) % 100 === 0));
-t('provision always rounded UP and never below 7.5 % (no float drift: 0 → 0, 7.5 % of 100 = 7.5 → 8)', cardProvisionUsd(0, 7.5) === 0 && Object.keys(PROV).every((d) => cardProvisionUsd(+d, 7.5) >= +d * 0.075 && cardProvisionUsd(+d, 7.5) - +d * 0.075 < 1));
+t('net deposit always preserved after an assumed 7.5 % proportional cost (card deposit × 0.925 ≥ net deposit), and card deposit is the SMALLEST whole dollar doing so', Object.keys(PROV).every((d) => { const c = +d + cardProvisionUsd(+d, 7.5); return c * 925 >= +d * 1000 && (c - 1) * 925 < +d * 1000; }) && cardProvisionUsd(0, 7.5) === 0);
 const rows19 = Object.values(PRICING).flatMap((p) => [6, 8].filter((h) => p[h] != null).map((h) => ({ total: p[h], dep: p.deposit })));
 t('19 combinations: card price = total + provision, online = deposit + provision, balance = total − deposit (unchanged), Wise = total / deposit', rows19.length === 19 && rows19.every(({ total, dep }) => {
   const prov = cardProvisionUsd(dep, 7.5); const cardPrice = total + prov, online = cardChargeCents(dep, 7.5) / 100;

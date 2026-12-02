@@ -4,6 +4,7 @@
 // Public boat references use the boat number and size only ("Boat #3 (27 ft)") — never vessel or captain names.
 // Never for pending/abandoned/canceled/expired/failed attempts. Only exception: money received for a booking that
 // could not be confirmed (PAYMENT_EXCEPTION) — the owner must act (refund or move the date).
+import { cardProvisionUsd } from './pricing';
 import { esc, usd, usdCents, longDate, localDateTime, localToday, addDays } from './util';
 /** Owner 2026-12-01 (§6): subject/first line of the owner notification for a confirmed booking for tomorrow. */
 export const URGENT_TOMORROW = 'URGENT — NEW BOOKING FOR TOMORROW — DEPARTURE 6:30 AM';
@@ -24,7 +25,7 @@ const resendBase = (env: Env) => (env.SITE_ENV !== 'production' && /^http:\/\/12
 // deposit, INCLUDED in the card price — never a fee added at checkout. total_usd stays the base (Wise) price, balance unchanged.
 const isCard = (r: Res) => r.payment_method === 'stripe';
 const cardPrice = (r: Res) => r.total_usd + Math.round(r.fee_cents) / 100; // card price = total + provision
-const provPct = (r: Res) => (Math.ceil(Math.round(r.deposit_usd * 7.5 * 100) / 10000) * 100 === r.fee_cents ? '7.5% ' : ''); // label only
+const provPct = (r: Res) => (cardProvisionUsd(r.deposit_usd, 7.5) * 100 === r.fee_cents ? '7.5% ' : ''); // label only (internal assumption, not Stripe's rate)
 const B = (r: Res) => `Boat #${r.boat_number} (${r.boat_size_ft} ft)`;
 const PAY = (r: Res) => (r.payment_method === 'stripe' ? 'Card via Stripe' : r.payment_method === 'wise' ? 'Wise' : r.payment_method === 'paypal' ? 'PayPal' : 'Received directly (verified by the owner)');
 export const ADMIN_URL = 'https://fish-cabo.com/booking-admin';

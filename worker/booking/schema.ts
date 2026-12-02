@@ -72,7 +72,7 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   departure_minute_local: '30',
   booking_window_days: '365',
   stripe_fee_pct: '6', // HISTORY ONLY — former rule "card deposits = deposit + 6 %" (replaced 2026-12-01). Not used for any price.
-  card_provision_pct: '7.5', // owner 2026-12-01: card payment provision INCLUDED in the card price = ceil(7.5 % × deposit), whole USD (pricing.ts)
+  card_provision_pct: '7.5', // owner 2026-12-01: card payment provision INCLUDED in the card price = ceil(deposit / 0.925) − deposit, whole USD (pricing.ts: net deposit preserved)
   stripe_hold_minutes: '35', // Stripe Checkout sessions expire after 30 min (minimum allowed by Stripe)
   wise_hold_hours: '24', // owner: a Wise booking keeps the date for 24 h while the payment is verified
   override_hold_hours: '48', // second trip recorded by the owner: the customer has 48 h to pay the deposit

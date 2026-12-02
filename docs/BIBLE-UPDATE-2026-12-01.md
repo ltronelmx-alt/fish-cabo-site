@@ -6,13 +6,13 @@
 - **Late requests:** "Bookings for tomorrow are now closed. Our daily booking deadline is 3:00 PM, Los Cabos local time. Please select the following day or another available date. We look forward to taking you fishing!" The site then offers the day after tomorrow, or the next date that is really available. It never offers to contact the owner.
 - **No public WhatsApp:** every former public WHATSAPP button (mobile bar, the "Questions?" help buttons, REQUEST AVAILABILITY, FAQ link…) is labelled **CHAT WITH US** and opens the existing chatbot, with the same place and design. No public wa.me link and no owner phone number appear on public pages. WhatsApp stays only for **confirmed customers** (deposit receipt, status page, cancellation email). The phone number remains only in invisible structured data (pending owner decision D5).
 - **Chatbot filtering (server-side, EN/FR/ES):** for tomorrow after 3:00 PM, the chatbot refuses politely and offers another date. It never gives the number, a WhatsApp link or the contact link, never forwards a message, never sends a notification, and never offers an exception or direct payment. The chatbot's look (green) is unchanged.
-- **Card payment provision 7.5% (replaces "+6% card fee"):**
-  - provision = ceil(7.5% × deposit) in whole dollars, included in the card price shown from SHOW MY PRICE, with no surcharge at checkout;
-  - card price = total + provision; charged online = deposit + provision; balance in cash = total − deposit (unchanged);
-  - Wise pays the base price with no provision (for example "$815 · or $800 by Wise bank transfer");
-  - "From $350 / $600" and the $–$$$$ scale are unchanged;
-  - setting `card_provision_pct` = 7.5 (`stripe_fee_pct` is kept for history only);
-  - PayPal stays inactive. Its future rule (provision or 6%) is an owner decision.
+- **Card payment provision (replaces "+6% card fee"), corrected formula (owner, 1 Dec 17:51):**
+  - card deposit charged online = **ceil(net deposit / 0.925)**, so the owner keeps his full net deposit under an assumed 7.5% proportional cost. The 7.5% is an internal assumption, not Stripe's official rate;
+  - examples: 100→109, 200→217, 300→325, 400→433, 500→541, 1,000→1,082;
+  - card price = balance in cash + card deposit. Example, Boat #3, 8 h: Wise $800, card $817, $217 paid online, $600 in cash;
+  - the price is included from SHOW MY PRICE, with no surcharge at checkout. Wise has no provision. "From $350 / $600" and the $–$$$$ scale are unchanged;
+  - setting `card_provision_pct` = 7.5; source `worker/booking/pricing.ts` (`cardDepositUsd`);
+  - PayPal is unchanged and stays inactive.
 - **Owner notifications:**
   - the confirmation email is sent once after verified payment, with the departure time 6:30 AM, and the subject "URGENT — NEW BOOKING FOR TOMORROW — DEPARTURE 6:30 AM" when the trip is tomorrow;
   - the private WhatsApp notification is **NOT operational**: the hook (`worker/booking/owner-alert.ts`) is ready but disabled while the owner chooses a provider with no Meta dependency (Telegram, ntfy… see docs/CUTOFF-15H.md).
