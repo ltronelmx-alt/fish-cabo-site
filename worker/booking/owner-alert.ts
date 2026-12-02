@@ -53,7 +53,9 @@ export function ownerAlertText(r: Res): string {
 
 /** ntfy push (Title/Tags headers must be ASCII; the body is UTF-8). Tomorrow → priority 5 (urgent), else 4 (high). */
 export async function ntfyPush(env: AlertEnv, p: { title: string; body: string; urgent: boolean; test?: boolean }): Promise<{ ok: boolean; status: number }> {
-  const base = /^https:\/\//.test(env.OWNER_ALERT_URL || '') ? env.OWNER_ALERT_URL!.replace(/\/+$/, '') : 'https://ntfy.sh';
+  const u = env.OWNER_ALERT_URL || '';
+  // custom base: https only; a local mock (http://127.0.0.1:port) is accepted for tests and never in production
+  const base = (/^https:\/\//.test(u) || (env.SITE_ENV !== 'production' && /^http:\/\/127\.0\.0\.1:\d+\/?$/.test(u))) ? u.replace(/\/+$/, '') : 'https://ntfy.sh';
   const res = await fetch(`${base}/${env.OWNER_ALERT_NTFY_TOPIC}`, {
     method: 'POST',
     headers: {
