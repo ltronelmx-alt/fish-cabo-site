@@ -24,8 +24,8 @@ on:
         type: boolean
         default: false
 env:
-  GCP_WIF_PROVIDER: projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/fish-cabo-site
-  GCP_SERVICE_ACCOUNT: SERVICE_ACCOUNT_EMAIL
+  GCP_WIF_PROVIDER: projects/247861879553/locations/global/workloadIdentityPools/github/providers/fish-cabo-site
+  GCP_SERVICE_ACCOUNT: efc-search-console@exotic-fish-cabo-seo.iam.gserviceaccount.com
 permissions:
   contents: read
   id-token: write

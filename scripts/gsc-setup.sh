@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Reference only (the setup was finally done in the Cloud console on 2 Dec 2026: project exotic-fish-cabo-seo, pool
+# github, provider fish-cabo-site, service account efc-search-console, Search Console user "Accès total").
 # One-time Google Cloud setup for .github/workflows/google-search-console.yml — run in Google Cloud Shell by the owner's account.
 # Creates NO key: GitHub Actions signs in through Workload Identity Federation, restricted to this repository, the main
 # branch and that single workflow file. Idempotent (safe to run again). Prints only public identifiers.
