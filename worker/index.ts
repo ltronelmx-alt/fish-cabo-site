@@ -35,10 +35,11 @@ export interface Env {
   // Booking-deadline tests only (2026-12-01): never honoured when SITE_ENV=production or on fish-cabo.com — see testNowFor()
   TEST_NOW?: string; // fixed server clock (ISO date-time or ms) for a local/staging test run
   TEST_CLOCK?: string; // "1" = local runs may move the clock per request with the x-efc-test-now header (127.0.0.1/localhost only)
-  // Private owner WhatsApp notification hook (disabled until the owner validates a provider) — worker/booking/owner-alert.ts
+  // Private owner phone notification (ntfy push; operational once OWNER_ALERT_PROVIDER=ntfy + the topic secret are set) — worker/booking/owner-alert.ts
   OWNER_ALERT_PROVIDER?: string;
   OWNER_ALERT_URL?: string;
   OWNER_ALERT_TOKEN?: string;
+  OWNER_ALERT_NTFY_TOPIC?: string; // secret: long random ntfy topic (owner's phone subscribes to it)
 }
 import REDIRECTS from '../src/data/redirects.json';
 import { publishNotify } from './notify';
@@ -60,7 +61,9 @@ function lateContactRequest(data: { date: string; message: string }): string | n
   if (/^\d{4}-\d{2}-\d{2}$/.test(data.date)) dates.add(data.date);
   for (const txt of [data.date, data.message]) {
     const p = parseRequest(String(txt || '').slice(0, 2000), today);
-    if (p.date) dates.add(p.date);
+    // 2026-12-01 fix: a date written in the MESSAGE that is simply today's date (e.g. "sent on 1 Dec") is not a request
+    // for a trip today. Same-day requests are still caught by the date field and by the explicit "today" wording below.
+    if (p.date && !(txt === data.message && p.date === today)) dates.add(p.date);
     if (p.handoff === 'today' && /\b(fish|fishing|trip|charter|boat|book|pesca|pescar|viaje|bote|barco|reserv|peche|pêche|sortie|bateau)/i.test(txt)) dates.add(today);
   }
   for (const d of [...dates].sort()) {

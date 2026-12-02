@@ -13,6 +13,7 @@ import { db, boats, audit, loadRes, runSweep, cron, isProductionEnv, isStagingEn
 import * as M from './emails';
 import type { Res } from './emails';
 import { ADMIN_HTML } from './admin-page';
+import { ownerAlertMode, ntfyPush, type AlertEnv } from './owner-alert';
 
 const COOKIE = 'efc_admin';
 const TTL = 12 * 3600;
@@ -226,6 +227,22 @@ export async function adminApi(request: Request, env: BEnv): Promise<Response> {
   if (path === 'action') return action(request, env, d, body);
   if (path === 'second-trip') return secondTrip(request, env, d, body);
   if (path === 'phone-booking') return phoneBooking(request, env, d, body);
+  if (path === 'test-alert') {
+    // Owner-triggered REAL reception test (2026-12-01): one email to CONTACT_TO through the same Resend path as the booking
+    // notices + one phone push (ntfy) through the same provider. No booking is created, changed or charged.
+    const urgent = !!body.urgent, at = new Date().toISOString();
+    const subject = `${urgent ? 'URGENT — ' : ''}TEST — owner notifications (${at.slice(0, 16).replace('T', ' ')} UTC)`;
+    const text = `This is a TEST sent from /booking-admin to check that owner notifications really arrive.\nNo booking was created and nothing was charged.\n\nIf you receive this email, booking emails use the same path.`;
+    const email = env.CONTACT_TO ? await sendLogged(env, d, null, 'owner_test_email', env.CONTACT_TO, { subject, text, html: `<p>${text.replace(/\n/g, '<br>')}</p>` }) : false;
+    const mode = ownerAlertMode(env as AlertEnv);
+    const push = mode === 'ntfy' ? await ntfyPush(env as AlertEnv, {
+      title: urgent ? 'TEST - URGENT - BOOKING FOR TOMORROW 6:30 AM' : 'TEST - New confirmed booking',
+      body: `TEST from /booking-admin (${at}). No booking was created. If your phone rang, real booking alerts will ring the same way.`,
+      urgent,
+    }) : { ok: false, status: 0 };
+    await audit(d, 'admin', 'test_owner_notifications', null, { urgent, email, push, mode }).run();
+    return json({ ok: email && push.ok, email: { ok: email, to: env.CONTACT_TO || null, dryRun: !env.RESEND_API_KEY }, push: { ...push, mode } });
+  }
   if (path === 'block') {
     const boat = String(body.boat || ''), date = String(body.date || ''), on = !!body.block;
     if (!(boat === '*' || /^boat-\d{2}$/.test(boat)) || !isDate(date)) return json({ ok: false, error: 'Bad request' }, 400);
