@@ -181,6 +181,15 @@ try {
   t('same request at 14:59:59 → accepted (staging test mode, nothing sent)', s === 200 && j.ok, JSON.stringify(j));
   [s, j] = await cf({ date: add(D, 10), message: 'Question about a tournament in March' }, T1501);
   t('request for a later date after 15:00 → accepted', s === 200 && j.ok);
+  // 2026-12-01 fix: a message that merely CONTAINS today's date is not a same-day request …
+  { const TD = add(D, -1), mon = new Date(TD + 'T12:00:00Z').toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }), dd = +TD.slice(8);
+    [s, j] = await cf({ date: add(D, 10), message: `Test sent on ${dd} ${mon} ${TD.slice(0, 4)}, question about your boats` }, T1501);
+    t("message that only mentions today's date (trip date later) → accepted", s === 200 && j.ok, JSON.stringify(j));
+    // … but real same-day / next-day requests stay blocked
+    [s, j] = await cf({ date: TD, message: 'Planning a trip' }, T1501);
+    t('date field = today → refused (strict)', s === 409 && j.code === 'CUTOFF', JSON.stringify(j));
+    [s, j] = await cf({ date: add(D, 10), message: 'Can we go fishing today?' }, T1501);
+    t('"fishing today" in the message → refused (strict)', s === 409 && j.code === 'CUTOFF', JSON.stringify(j)); }
 
   section = 'Clock safety';
   const [hs, hj] = await getJ('/api/booking/boats', 'garbage');

@@ -61,7 +61,9 @@ function lateContactRequest(data: { date: string; message: string }): string | n
   if (/^\d{4}-\d{2}-\d{2}$/.test(data.date)) dates.add(data.date);
   for (const txt of [data.date, data.message]) {
     const p = parseRequest(String(txt || '').slice(0, 2000), today);
-    if (p.date) dates.add(p.date);
+    // 2026-12-01 fix: a date written in the MESSAGE that is simply today's date (e.g. "sent on 1 Dec") is not a request
+    // for a trip today. Same-day requests are still caught by the date field and by the explicit "today" wording below.
+    if (p.date && !(txt === data.message && p.date === today)) dates.add(p.date);
     if (p.handoff === 'today' && /\b(fish|fishing|trip|charter|boat|book|pesca|pescar|viaje|bote|barco|reserv|peche|pêche|sortie|bateau)/i.test(txt)) dates.add(today);
   }
   for (const d of [...dates].sort()) {
