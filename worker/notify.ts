@@ -21,7 +21,9 @@ const b64u = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_
 
 type Claims = { iss: string; aud: string | string[]; exp: number; nbf?: number; repository: string; ref: string; job_workflow_ref?: string; workflow_ref?: string; sha: string; event_name: string };
 
-export async function verifyOidc(token: string, jwks?: { keys: JsonWebKey[] }): Promise<Claims> {
+// opts lets another workflow (google-search-console.yml) use the same check with its OWN audience and workflow file;
+// without opts the behaviour is exactly the original publish-notify one.
+export async function verifyOidc(token: string, jwks?: { keys: JsonWebKey[] }, opts: { audience?: string; workflow?: string } = {}): Promise<Claims> {
   const [h, p, s] = token.split('.');
   if (!h || !p || !s) throw new Error('malformed token');
   const header = JSON.parse(new TextDecoder().decode(b64u(h)));
@@ -35,10 +37,10 @@ export async function verifyOidc(token: string, jwks?: { keys: JsonWebKey[] }): 
   const c = JSON.parse(new TextDecoder().decode(b64u(p))) as Claims;
   const now = Date.now() / 1000;
   if (c.iss !== ISSUER) throw new Error('bad issuer');
-  if (!(Array.isArray(c.aud) ? c.aud : [c.aud]).includes(AUDIENCE)) throw new Error('bad audience');
+  if (!(Array.isArray(c.aud) ? c.aud : [c.aud]).includes(opts.audience || AUDIENCE)) throw new Error('bad audience');
   if (!(c.exp > now) || (c.nbf && c.nbf > now + 60)) throw new Error('expired');
   if (c.repository !== REPO || c.ref !== 'refs/heads/main') throw new Error('wrong repository/branch');
-  if ((c.workflow_ref || c.job_workflow_ref) !== WORKFLOW) throw new Error('wrong workflow');
+  if ((c.workflow_ref || c.job_workflow_ref) !== (opts.workflow || WORKFLOW)) throw new Error('wrong workflow');
   return c;
 }
 
@@ -102,7 +104,7 @@ export async function publishNotify(request: Request, env: Env & { NOTIFY_TEST_J
   return res;
 }
 
-async function send(env: Env, subject: string, text: string, local: boolean) {
+export async function send(env: Env, subject: string, text: string, local: boolean) {
   if (!env.RESEND_API_KEY) return local ? json({ ok: true, dryRun: true, to: TO, subject, text }) : json({ ok: false, error: 'email service not configured' }, 503);
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },

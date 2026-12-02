@@ -44,6 +44,7 @@ export interface Env {
 }
 import REDIRECTS from '../src/data/redirects.json';
 import { publishNotify } from './notify';
+import { gscNotify } from './gsc-notify';
 import { apiAssist } from './booking/assist';
 import { apiBoats, apiAvailability, apiOptions, apiQuote, apiSummary, apiReserve, apiStatus, apiCancelCheckout, apiPay, apiStripeWebhook, cron, isProductionEnv, isStagingEnv, adminUrl, bookingOpen } from './booking/core';
 import { adminPage, adminApi } from './booking/admin';
@@ -197,6 +198,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/api/contact') return contact(request, env);
     if (url.pathname === '/api/publish-notify') return publishNotify(request, env);
+    if (url.pathname === '/api/gsc-notify') return gscNotify(request, env);
     // Booking system. The Stripe webhook is reachable without the staging password (Stripe cannot send one; it is signed).
     // Staging-only configuration check (never on fish-cabo.com): says WHICH settings are present and valid, never a value.
     // Sends no email and creates no payment. The Resend key is checked with a read-only call that a sending-only key

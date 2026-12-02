@@ -1,0 +1,54 @@
+# Google Search Console follow-up of new Fishing Reports / Fishing Logs — official Search Console API only
+# (sitemap submission + URL Inspection). Never the Google Indexing API. Runs on GitHub, 24/7, computer off or on.
+#  - after every "Publish notification" run (= right after a verified publication), and every 6 hours;
+#  - the state (articles seen, indexation status, pending emails) is kept between runs in the Actions cache;
+#  - email to contact@fish-cabo.com only for a NEW confirmed indexation or a PERSISTENT problem (via /api/gsc-notify,
+#    authenticated with GitHub's OIDC identity token: no extra secret).
+# Credentials: repository secret GSC_SERVICE_ACCOUNT_JSON (Google service account key), entered by the owner only.
+# It is exposed to the single step that needs it, never printed, never written to disk, and never available to
+# pull requests or forks (this workflow has no pull_request trigger).
+# This workflow does NOT touch the Bing / IndexNow automation (publish-notify.yml).
+name: Google Search Console
+on:
+  workflow_run:
+    workflows: ['Publish notification']
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '41 1,7,13,19 * * *'
+  workflow_dispatch:
+    inputs:
+      test_email:
+        description: 'Mark emails of this run as [TEST]'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: google-search-console
+  cancel-in-progress: false
+jobs:
+  gsc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, persist-credentials: false }
+      - name: Restore state
+        uses: actions/cache/restore@v4
+        with:
+          path: .gsc-state
+          key: gsc-state-${{ github.run_id }}
+          restore-keys: gsc-state-
+      - name: Sitemap submission + indexation follow-up
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          GSC_TEST_EMAIL: ${{ inputs.test_email || 'false' }}
+        run: node scripts/gsc.mjs .gsc-state/state.json
+      - name: Save state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .gsc-state
+          key: gsc-state-${{ github.run_id }}
