@@ -293,12 +293,14 @@
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
-/* Desktop only (owner, 2026-12-01, option B): narrower black band on the left — the photo starts at x=360 instead of 560
-   and its left fade is shorter (7 % instead of 14 %). Same file, same pixels; the phone layout is unchanged. */
+/* Desktop: remove the left black band completely. Let the marlin photo begin at the
+   left edge with no left mask; retain only the bottom fade. Phone layout stays unchanged. */
 @media (min-width: 861px) {
-  .efd .efd-photo { left: calc(360 * var(--efd-u));
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 100%), linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 100%), linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%); }
+  .efd .efd-photo { left: 0;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect; }
 }
 /* Fleet section, desktop 861–1200 px (owner, 2026-12-01): the paragraph wrapped onto the EXPLORE OUR FISHING BOATS button.
    The paragraph keeps at least 400 px of width and the button always sits below it. Larger screens are unchanged. */
