@@ -2473,7 +2473,7 @@
   {
    "page": "marlin-fishing-cabo",
    "find": "<h2>BOOK YOUR MARLIN FISHING TRIP</h2>",
-   "replace": "<h2>Blue Marlin and Striped Marlin: Species Facts</h2><p><strong>Blue marlin</strong> (<em>Makaira nigricans</em>) are deep cobalt blue on top and silvery white below. Their first dorsal fin is lower than the depth of the body, and they grow larger than striped marlin.</p><p><strong>Striped marlin</strong> (<em>Kajikia audax</em>) are smaller, with a tall, pointed first dorsal fin and pale blue vertical stripes along the sides. They prefer water of about 20–25 °C (68–77 °F). Black marlin and sailfish are also caught in the area; your crew identifies every billfish before it is released.</p><p><strong>Where and how:</strong> marlin are an offshore target around the banks and canyons off San José del Cabo, such as <a href=\"/gordo-banks-fishing\">Gordo Banks</a> and <a href=\"/iman-bank-fishing-san-jose-del-cabo\">Iman Bank</a>, usually by trolling lures or slow-trolling live bait; see <a href=\"/cabo-fishing-techniques\">Cabo fishing techniques</a>. Seasons are described above and on our <a href=\"/fishing-calendar\">fishing calendar</a>.</p><p><strong>Regulation and conservation:</strong> Mexico's federal fisheries law (Ley General de Pesca y Acuacultura Sustentables, article 68) reserves marlin, sailfish and swordfish exclusively for sport and recreational fishing within a 50-nautical-mile coastal strip. See <a href=\"/fishing-license-catch-limits-cabo\">fishing licenses, catch limits and your catch</a>. We practice catch-and-release for billfish, and circle hooks are recommended when natural bait is used.</p><p><strong>Recent reports:</strong> read a <a href=\"/fishing-reports/grander-marlin-fishing-san-jose-del-cabo\">marlin fishing report from San José del Cabo</a> and our weekly <a href=\"/fishing-reports/category/San%20Jose%20del%20Cabo%20Fishing%20Log\">San José del Cabo Fishing Logs</a>.</p><p><strong>Sources:</strong> <a href=\"https://www.fishbase.se/summary/Makaira-nigricans.html\" target=\"_blank\" rel=\"noopener\">FishBase: <em>Makaira nigricans</em></a> · <a href=\"https://www.fishbase.se/summary/Kajikia-audax.html\" target=\"_blank\" rel=\"noopener\">FishBase: <em>Kajikia audax</em></a> · <a href=\"https://www.fisheries.noaa.gov/species/pacific-blue-marlin\" target=\"_blank\" rel=\"noopener\">NOAA Fisheries: Pacific blue marlin</a> · <a href=\"https://www.fisheries.noaa.gov/species/striped-marlin\" target=\"_blank\" rel=\"noopener\">NOAA Fisheries: striped marlin</a></p><h2>BOOK YOUR MARLIN FISHING TRIP</h2>",
+   "replace": "<h2>Blue Marlin and Striped Marlin: Species Facts</h2><p><strong>Blue marlin</strong> (<em>Makaira nigricans</em>) are deep cobalt blue on top and silvery white below. Their first dorsal fin is lower than the depth of the body, and they grow larger than striped marlin.</p><p><strong>Striped marlin</strong> (<em>Kajikia audax</em>) are smaller, with a tall, pointed first dorsal fin and pale blue vertical stripes along the sides. They prefer water of about 20–25 °C (68–77 °F). Black marlin and sailfish are also caught in the area; your crew helps you identify every billfish.</p><p><strong>Where and how:</strong> marlin are an offshore target around the banks and canyons off San José del Cabo, such as <a href=\"/gordo-banks-fishing\">Gordo Banks</a> and <a href=\"/iman-bank-fishing-san-jose-del-cabo\">Iman Bank</a>, usually by trolling lures or slow-trolling live bait; see <a href=\"/cabo-fishing-techniques\">Cabo fishing techniques</a>. Seasons are described above and on our <a href=\"/fishing-calendar\">fishing calendar</a>.</p><p><strong>Regulation and conservation:</strong> Mexico's federal fisheries law (Ley General de Pesca y Acuacultura Sustentables, article 68) reserves marlin, sailfish and swordfish exclusively for sport and recreational fishing within a 50-nautical-mile coastal strip. See <a href=\"/fishing-license-catch-limits-cabo\">fishing licenses, catch limits and your catch</a>. Releasing marlin is strongly encouraged but not mandatory, and circle hooks are recommended when natural bait is used.</p><p><strong>Recent reports:</strong> read a <a href=\"/fishing-reports/grander-marlin-fishing-san-jose-del-cabo\">marlin fishing report from San José del Cabo</a> and our weekly <a href=\"/fishing-reports/category/San%20Jose%20del%20Cabo%20Fishing%20Log\">San José del Cabo Fishing Logs</a>.</p><p><strong>Sources:</strong> <a href=\"https://www.fishbase.se/summary/Makaira-nigricans.html\" target=\"_blank\" rel=\"noopener\">FishBase: <em>Makaira nigricans</em></a> · <a href=\"https://www.fishbase.se/summary/Kajikia-audax.html\" target=\"_blank\" rel=\"noopener\">FishBase: <em>Kajikia audax</em></a> · <a href=\"https://www.fisheries.noaa.gov/species/pacific-blue-marlin\" target=\"_blank\" rel=\"noopener\">NOAA Fisheries: Pacific blue marlin</a> · <a href=\"https://www.fisheries.noaa.gov/species/striped-marlin\" target=\"_blank\" rel=\"noopener\">NOAA Fisheries: striped marlin</a></p><h2>BOOK YOUR MARLIN FISHING TRIP</h2>",
    "why": "Gemini finalisation 2026-12-06: sourced species facts (identification, where/how, Mexican regulation art. 68 when applicable, conservation, links to Fishing Logs), no statistics, no catch probabilities; seasons stay in the existing sections and the fishing calendar.",
    "date": "2026-12-06"
   },
@@ -2616,6 +2616,48 @@
    "replace": "All trips are private, priced per boat and trip length; your group size decides which boats fit",
    "why": "Price transparency 2026-12-06 (POLICE): prices are per boat and trip length (pricing.ts); group size only decides which boats fit.",
    "date": "2026-12-06"
+  },
+  {
+   "page": "gordo-banks-fishing",
+   "find": "Striped marlin are caught on live bait and large lures, with catch-and-release being standard practice.",
+   "replace": "Striped marlin are caught on live bait and large lures; releasing them is strongly encouraged.",
+   "why": "Owner decision 2026-12-07 (definitive): marlin release is strongly encouraged but not mandatory, within applicable regulations. Roosterfish policy unchanged.",
+   "date": "2026-12-07"
+  },
+  {
+   "page": "gordo-banks-fishing",
+   "find": "We practice <strong>catch-and-release for billfish</strong>, ensuring that striped marlin and other billfish species are released unharmed to continue breeding.",
+   "replace": "We <strong>strongly encourage catch-and-release for marlin and other billfish</strong> so they can be released unharmed to continue breeding; it is not mandatory, and applicable Mexican regulations always apply.",
+   "why": "Owner decision 2026-12-07 (definitive): marlin release is strongly encouraged but not mandatory, within applicable regulations. Roosterfish policy unchanged.",
+   "date": "2026-12-07"
+  },
+  {
+   "page": "deep-sea-fishing-cabo",
+   "find": "Eco-friendly practices: Catch &amp; release for billfish to protect the resource",
+   "replace": "Eco-friendly practices: release of marlin and other billfish strongly encouraged (not mandatory)",
+   "why": "Owner decision 2026-12-07 (definitive): marlin release is strongly encouraged but not mandatory, within applicable regulations. Roosterfish policy unchanged.",
+   "date": "2026-12-07"
+  },
+  {
+   "page": "deep-sea-fishing-cabo",
+   "find": "<li><p>Happy clients: \"Best day ever – landed our first marlin!\" (like top reviews on TripAdvisor)</p></li>",
+   "replace": "",
+   "why": "Owner decision 2026-12-07 (definitive): marlin release is strongly encouraged but not mandatory, within applicable regulations. Roosterfish policy unchanged. Also removes an invented client quote (\"like top reviews on TripAdvisor\") — no fake reviews (permanent rule).",
+   "date": "2026-12-07"
+  },
+  {
+   "page": "deep-sea-fishing-cabo",
+   "find": "Sustainable fishing: We promote release of billfish and respect the ocean",
+   "replace": "Sustainable fishing: we respect the ocean and Mexican fishing regulations",
+   "why": "Owner decision 2026-12-07 (definitive): marlin release is strongly encouraged but not mandatory, within applicable regulations. Roosterfish policy unchanged. \"We promote release of billfish\" removed from this list to avoid repeating the line above.",
+   "date": "2026-12-07"
+  },
+  {
+   "page": "cabo-fishing-faq",
+   "find": "At Exotic Fish Cabo, we follow a catch-and-release policy for roosterfish to help protect this iconic sportfish.",
+   "replace": "At Exotic Fish Cabo, we follow a catch-and-release policy for roosterfish to help protect this iconic sportfish. For marlin and other billfish, release is strongly encouraged but not mandatory, within applicable regulations.",
+   "why": "Owner decision 2026-12-07 (definitive): marlin release is strongly encouraged but not mandatory, within applicable regulations. Roosterfish policy unchanged.",
+   "date": "2026-12-07"
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"
