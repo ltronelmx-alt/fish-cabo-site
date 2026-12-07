@@ -31,6 +31,11 @@ mkdirSync('/tmp/shots', { recursive: true });
   const texts = [...D.google.items, ...D.tripadvisor.items].map((r) => r.text);
   t('data: no testimonial displayed twice across platforms', new Set(texts).size === texts.length);
 }
+// Number of displayed reviews per platform comes from the data (owner removed 2 reviews from display on 2026-12-01,
+// CRO-004/005): the carousel assertions below used a hard-coded 5 and became obsolete, they now follow the real count.
+const RD = JSON.parse(readFileSync(new URL('../src/data/reviews.json', import.meta.url)));
+const N = RD.google.items.length;
+if (RD.tripadvisor.items.length !== N) console.log('note: Google and Tripadvisor counts differ; carousel tests use the Google count');
 const browser = await chromium.launch();
 const errors = [];
 async function open(opts = {}) {
@@ -59,7 +64,7 @@ if (SMALL) {
   const next = await p.evaluate(() => document.querySelector('.rv-section').nextElementSibling?.textContent || '');
   t('placed immediately before the final section with the "Book Now" CTA (FAQ)', /Frequently Asked Questions/.test(next) && /Book Now/.test(next));
   t('two independent carousels (Google, Tripadvisor)', (await p.locator('.rv-google').count()) === 1 && (await p.locator('.rv-tripadvisor').count()) === 1);
-  t('5 real cards each', (await p.locator('.rv-google .rv-card:not(.rv-clone)').count()) === 5 && (await p.locator('.rv-tripadvisor .rv-card:not(.rv-clone)').count()) === 5);
+  t(`${N} real cards each (= reviews.json)`, (await p.locator('.rv-google .rv-card:not(.rv-clone)').count()) === N && (await p.locator('.rv-tripadvisor .rv-card:not(.rv-clone)').count()) === RD.tripadvisor.items.length);
   t('non-5-star reviews never displayed', !/MUST NOT APPEAR|SCAM|horrible experience|scammer/i.test(await p.content()));
   const ld = await p.$$eval('script[type="application/ld+json"]', (s) => s.map((x) => x.textContent).join(' '));
   t('no review / aggregateRating structured data', !/"(Review|AggregateRating)"|reviewRating|aggregateRating/i.test(ld));
@@ -68,8 +73,8 @@ if (SMALL) {
   const links = await p.$$eval('.rv-section a', (a) => a.map((x) => [x.target, x.rel, x.href]));
   t('all outbound links open in new tab with rel=noopener nofollow', links.length > 0 && links.every(([tg, rel]) => tg === '_blank' && /noopener/.test(rel) && /nofollow/.test(rel)));
   t('"See all" links point to the official listings', links.some(([, , h]) => h === 'https://g.page/r/CVkU9WoXqp_DEBM') && links.some(([, , h]) => /tripadvisor\.com\/Attraction_Review-g152516-d9569970/.test(h)));
-  t('platform branding present (logos with accessible names)', (await p.locator('.rv-google .rv-card:not(.rv-clone) .rv-plat[aria-label="Google"]').count()) === 5 && (await p.locator('.rv-tripadvisor .rv-card:not(.rv-clone) .rv-plat[aria-label="Tripadvisor"]').count()) === 5);
-  t('star / bubble ratings with text alternative', (await p.locator('.rv-google .rv-card:not(.rv-clone) [aria-label="5 out of 5 stars"]').count()) === 5 && (await p.locator('.rv-tripadvisor .rv-card:not(.rv-clone) [aria-label="5 of 5 bubbles"]').count()) === 5);
+  t('platform branding present (logos with accessible names)', (await p.locator('.rv-google .rv-card:not(.rv-clone) .rv-plat[aria-label="Google"]').count()) === N && (await p.locator('.rv-tripadvisor .rv-card:not(.rv-clone) .rv-plat[aria-label="Tripadvisor"]').count()) === RD.tripadvisor.items.length);
+  t('star / bubble ratings with text alternative', (await p.locator('.rv-google .rv-card:not(.rv-clone) [aria-label="5 out of 5 stars"]').count()) === N && (await p.locator('.rv-tripadvisor .rv-card:not(.rv-clone) [aria-label="5 of 5 bubbles"]').count()) === RD.tripadvisor.items.length);
 
   // ---- 3. autoplay & pauses ----
   await p.locator('.rv-google').scrollIntoViewIfNeeded();
@@ -79,7 +84,7 @@ if (SMALL) {
   t('desktop: 3 cards per view, loop on, autoplay running', s0.pv === 3 && s0.loop && s0.playing, JSON.stringify(s0));
   await sleep(5600);
   let s1 = await st(p, 0);
-  t('autoplay advances after ~5 s', s1.idx === (s0.idx + 1) % 5, `${s0.idx}→${s1.idx}`);
+  t('autoplay advances after ~5 s', s1.idx === (s0.idx + 1) % N, `${s0.idx}→${s1.idx}`);
   await p.locator('.rv-google .rv-viewport').hover();
   await sleep(300);
   const h0 = (await st(p, 0)).idx;
@@ -108,16 +113,16 @@ if (SMALL) {
   const tr = async () => p.evaluate(() => document.querySelector('.rv-google .rv-track').style.transform);
   let i0 = (await st(p, 0)).idx;
   await p.locator('.rv-google [data-next]').click(); await sleep(800);
-  t('next arrow', (await st(p, 0)).idx === (i0 + 1) % 5);
+  t('next arrow', (await st(p, 0)).idx === (i0 + 1) % N);
   await p.locator('.rv-google [data-prev]').click(); await sleep(800);
   await p.locator('.rv-google [data-prev]').click(); await sleep(800);
-  t('prev arrow', (await st(p, 0)).idx === (i0 + 4) % 5);
+  t('prev arrow', (await st(p, 0)).idx === (i0 + N - 1) % N);
   // seamless loop: go to last, next → first, and the track is re-positioned on the real first card
-  for (let k = 0; k < 10 && (await st(p, 0)).idx !== 4; k++) { await p.locator('.rv-google [data-next]').click(); await sleep(750); }
+  for (let k = 0; k < 10 && (await st(p, 0)).idx !== N - 1; k++) { await p.locator('.rv-google [data-next]').click(); await sleep(750); }
   await p.locator('.rv-google [data-next]').click(); await sleep(900);
   const step = await p.evaluate(() => { const c = document.querySelector('.rv-google .rv-card'); return c.getBoundingClientRect().width + 20; });
   const tx = parseFloat((await tr()).match(/-?[\d.]+/)[0]);
-  t('seamless loop 5 → 1 (track snapped back onto real slide)', (await st(p, 0)).idx === 0 && Math.abs(tx + 3 * step) < 2, `tx=${tx} expected=${-3 * step}`);
+  t(`seamless loop ${N} → 1 (track snapped back onto real slide)`, (await st(p, 0)).idx === 0 && Math.abs(tx + 3 * step) < 2, `tx=${tx} expected=${-3 * step}`);
   await p.locator('.rv-google .rv-viewport').focus();
   await p.keyboard.press('ArrowRight'); await sleep(800);
   t('keyboard ArrowRight', (await st(p, 0)).idx === 1);
@@ -129,7 +134,7 @@ if (SMALL) {
 
   // ---- 5. source links ----
   const own = await p.$$eval('.rv-card:not(.rv-clone) .rv-link', (a) => a.map((x) => x.href));
-  t('every card links to its own original review', own.length === 10 && new Set(own).size === 10 && own.every((h) => /google\.com\/maps\/reviews|tripadvisor\.com\/ShowUserReviews/.test(h)));
+  t('every card links to its own original review', own.length === N + RD.tripadvisor.items.length && new Set(own).size === own.length && own.every((h) => /google\.com\/maps\/reviews|tripadvisor\.com\/ShowUserReviews/.test(h)));
   await p.evaluate(() => window.scrollTo(0, 0)); await p.locator('.rv-intro').scrollIntoViewIfNeeded(); await sleep(300);
   await p.locator('.rv-section').screenshot({ path: '/tmp/shots/reviews-1440.png' });
   await ctx.close();
@@ -156,7 +161,7 @@ if (SMALL) {
     await p.mouse.move(box.x + box.width * 0.8, box.y + 120); await p.mouse.down();
     for (let k = 1; k <= 8; k++) await p.mouse.move(box.x + box.width * (0.8 - k * 0.07), box.y + 122);
     await p.mouse.up(); await sleep(900);
-    t('swipe left → next review', (await st(p, 0)).idx === (before + 1) % 5);
+    t('swipe left → next review', (await st(p, 0)).idx === (before + 1) % N);
     await p.mouse.move(box.x + box.width * 0.2, box.y + 120); await p.mouse.down();
     for (let k = 1; k <= 8; k++) await p.mouse.move(box.x + box.width * (0.2 + k * 0.07), box.y + 122);
     await p.mouse.up(); await sleep(900);
@@ -178,7 +183,8 @@ if (SMALL) {
     const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 800 } });
     const p = await ctx.newPage();
     await p.goto(BASE + '/');
-    const ok = await p.evaluate(() => getComputedStyle(document.querySelector('.rv-viewport')).overflowX === 'auto' && document.querySelectorAll('.rv-card').length === 10);
+    const EXPECTED = N + RD.tripadvisor.items.length;
+    const ok = await p.evaluate((EXPECTED) => getComputedStyle(document.querySelector('.rv-viewport')).overflowX === 'auto' && document.querySelectorAll('.rv-card').length === EXPECTED, EXPECTED);
     t('without JavaScript: all reviews readable (native horizontal scroll, no clones)', ok);
     await ctx.close();
   }

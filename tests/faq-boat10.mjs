@@ -18,22 +18,28 @@ t('FAQ: chat assistant and contact form still offered for questions/help (2026-1
 t('FAQ: old instruction gone ("You can contact … through WhatsApp, phone, email…", "We\'ll … confirm availability, pricing")', !/You can contact Exotic Fish Cabo through WhatsApp, phone, email/.test(faq) && !/confirm availability, pricing, and booking details/.test(faq));
 t('FAQ: no email address, no mailto link on the page', !/mailto:/i.test(faq) && !/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/.test(faq.replace(/<script[\s\S]*?<\/script>/g, '')));
 // ---------- SEO: head / H1 / structured data identical to the production build of the previous commit ----------
+// 2026-12-06: the comparison used frozen snapshots of 10 Nov 2026 (/tmp/base, /tmp/prodnew), so every later approved FAQ edit
+// (audit 1 Dec: FAQPage schema, deadline answer; parity 2 Dec) made it fail. It now compares the production build of the
+// current production commit (BASEDIST) with the production build of the change under test (NEWDIST).
+const OLDD = process.env.BASEDIST || '/tmp/base/dist';
 const NEW = process.env.NEWDIST || '/tmp/prodnew'; // production build of THIS commit (PUBLIC_SITE_ENV=production)
-if (existsSync('/tmp/base/dist/cabo-fishing-faq.html') && existsSync(NEW + '/cabo-fishing-faq.html')) {
-  const old = readFileSync('/tmp/base/dist/cabo-fishing-faq.html', 'utf8');
+if (existsSync(OLDD + '/cabo-fishing-faq.html') && existsSync(NEW + '/cabo-fishing-faq.html')) {
+  const old = readFileSync(OLDD + '/cabo-fishing-faq.html', 'utf8');
   { const faq = readFileSync(NEW + '/cabo-fishing-faq.html', 'utf8'); const i = faq.indexOf('<h4>How do we book a fishing charter?</h4>'); const ans = faq.slice(i, faq.indexOf('<h4>', i + 10));
   const head = (h) => (h.match(/<head>[\s\S]*<\/head>/) || [''])[0].replace(/efc-chat\.js\?v=[a-z0-9]+/, '');
   const h1 = (h) => (h.match(/<h1[\s\S]*?<\/h1>/g) || []).join('|');
   const ld = (h) => (h.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) || []).join('|');
   t('FAQ: <head> (title, description, canonical, OG, JSON-LD) identical to production', head(faq) === head(old));
-  t('FAQ: H1 identical, structured data identical (the page has no FAQPage schema — nothing to update)', h1(faq) === h1(old) && ld(faq) === ld(old) && !/FAQPage/.test(faq));
+  t('FAQ: H1 identical, structured data identical (FAQPage schema included)', h1(faq) === h1(old) && ld(faq) === ld(old));
   const others = faq.replace(ans, ''), others0 = old.replace(old.slice(old.indexOf('<h4>How do we book'), old.indexOf('<h4>', old.indexOf('<h4>How do we book') + 10)), '');
   // the trip-types answer was clarified separately (owner 2026-11-10, tests/faq-types.mjs)
   const cut = (h) => { const i = h.indexOf('<h4>What types of fishing trips can we book?</h4>'); return i < 0 ? h : h.slice(0, i) + h.slice(h.indexOf('<h4>', i + 10)); };
   t('FAQ: every other question/answer unchanged', cut(others).replace(/efc-chat\.js\?v=[a-z0-9]+/, '') === cut(others0).replace(/efc-chat\.js\?v=[a-z0-9]+/, ''));
   for (const f of ['fishing-boats/37ft-ultimate-fishing-machine.html', 'sitemap.xml', 'fishing-boats.html']) {
-    const a = readFileSync('/tmp/base/dist/' + f, 'utf8'), b = readFileSync(NEW + '/' + f, 'utf8');
-    t(`SEO unchanged (production builds): /${f} ${f.endsWith('.xml') ? 'identical' : '<head> (title, meta, canonical, structured data)'}`, f.endsWith('.xml') ? a === b : head(a) === head(b));
+    const a = readFileSync(OLDD + '/' + f, 'utf8'), b = readFileSync(NEW + '/' + f, 'utf8');
+    // sitemap: same URL set (lastmod legitimately moves when a page's content is edited — 2026-12-06)
+    const locs = (x) => (x.match(/<loc>[^<]*<\/loc>/g) || []).join('|');
+    t(`SEO unchanged (production builds): /${f} ${f.endsWith('.xml') ? 'same URLs' : '<head> (title, meta, canonical, structured data)'}`, f.endsWith('.xml') ? locs(a) === locs(b) : head(a) === head(b));
   }
   }
 }
