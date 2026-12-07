@@ -296,7 +296,7 @@
 /* Desktop: remove the left black band completely. Let the marlin photo begin at the
    left edge with no left mask; retain only the bottom fade. Phone layout stays unchanged. */
 @media (min-width: 861px) {
-  .efd .efd-photo { left: 0;
+  .efd .efd-photo { left: 0; width: calc(5156 * var(--efd-u));
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
     -webkit-mask-composite: source-in;
