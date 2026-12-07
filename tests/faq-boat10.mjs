@@ -37,7 +37,9 @@ if (existsSync(OLDD + '/cabo-fishing-faq.html') && existsSync(NEW + '/cabo-fishi
   t('FAQ: every other question/answer unchanged', cut(others).replace(/efc-chat\.js\?v=[a-z0-9]+/, '') === cut(others0).replace(/efc-chat\.js\?v=[a-z0-9]+/, ''));
   for (const f of ['fishing-boats/37ft-ultimate-fishing-machine.html', 'sitemap.xml', 'fishing-boats.html']) {
     const a = readFileSync(OLDD + '/' + f, 'utf8'), b = readFileSync(NEW + '/' + f, 'utf8');
-    t(`SEO unchanged (production builds): /${f} ${f.endsWith('.xml') ? 'identical' : '<head> (title, meta, canonical, structured data)'}`, f.endsWith('.xml') ? a === b : head(a) === head(b));
+    // sitemap: same URL set (lastmod legitimately moves when a page's content is edited — 2026-12-06)
+    const locs = (x) => (x.match(/<loc>[^<]*<\/loc>/g) || []).join('|');
+    t(`SEO unchanged (production builds): /${f} ${f.endsWith('.xml') ? 'same URLs' : '<head> (title, meta, canonical, structured data)'}`, f.endsWith('.xml') ? locs(a) === locs(b) : head(a) === head(b));
   }
   }
 }
