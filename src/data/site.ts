@@ -67,20 +67,23 @@ export const NAV = [
   { label: 'Contact', href: '/contact' },
 ];
 
+// FOOTER (2026-12-06, P0 duplicate clean-up): 4 link boxes, no keyword-directory look.
+// Removed from the footer: "Tournaments" and "Videos" (already in the site-wide header menu), the "Explore our fishing boats"
+// button (same target as "Fishing Boats"), the long description (repeated the departure box).
+// Added: the 3 Dec 2026 guides and Puerto Los Cabos (they had 0-6 internal links). Two deep-sea pages kept: different intents
+// (transactional charters page vs informational guide), labelled so they no longer read as duplicates.
 export const FOOTER_NAV = [
   {
     title: 'CHARTERS & BOOKING',
     links: [
-      ['Fishing Charters', '/fishing-charters'],
+      ['Private Fishing Charters', '/fishing-charters'],
       ['Fishing Boats', '/fishing-boats'],
       ['Fishing Charter Cost', '/fishing-charter-cost-san-jose-del-cabo'],
       ['Family Fishing Charters', '/family-fishing-charters-san-jose-del-cabo'],
-      ['Cabo San Lucas Charters', '/cabo-san-lucas-fishing-charters'],
-      // F8 — these two indexed pages had no internal link (orphans; reachable only via the sitemap)
       ['Deep Sea Fishing Charters', '/deep-sea-fishing-charters'],
-      ['Deep Sea Fishing Cabo', '/deep-sea-fishing-cabo'],
-      ['Contact & Booking', '/contact'],
+      ['Cabo San Lucas Charters', '/cabo-san-lucas-fishing-charters'],
       ['About Exotic Fish Cabo', '/about-exotic-fish-cabo'],
+      ['Contact', '/contact'],
     ],
   },
   {
@@ -97,6 +100,7 @@ export const FOOTER_NAV = [
   {
     title: 'FISHING GROUNDS',
     links: [
+      ['Puerto Los Cabos Fishing', '/puerto-los-cabos-fishing'],
       ['Gordo Banks', '/gordo-banks-fishing'],
       ['Iman Bank', '/iman-bank-fishing-san-jose-del-cabo'],
       ['La Fortuna', '/la-fortuna-fishing-san-jose-del-cabo'],
@@ -106,16 +110,18 @@ export const FOOTER_NAV = [
     ],
   },
   {
-    title: 'PLAN YOUR FISHING TRIP',
+    title: 'PLAN YOUR TRIP',
     links: [
       ['Fishing Calendar', '/fishing-calendar'],
       ['Fishing Reports', '/fishing-reports'],
-      ['Fishing Guide for Beginners', '/fishing-guide-for-newbies'],
+      ['Beginner Fishing Guide', '/fishing-guide-for-newbies'],
+      ['Deep Sea Fishing Guide', '/deep-sea-fishing-cabo'],
+      ['Inshore vs Offshore', '/inshore-vs-offshore-fishing-san-jose-del-cabo'],
+      ['Fishing Techniques', '/cabo-fishing-techniques'],
+      ['Licenses & Rules', '/fishing-license-catch-limits-cabo'],
+      ['San José del Cabo vs Cabo San Lucas', '/san-jose-del-cabo-vs-cabo-san-lucas-fishing'],
       ['What to Bring', '/what-to-bring-fishing-cabo'],
       ['Fishing FAQ', '/cabo-fishing-faq'],
-      ['San José del Cabo vs Cabo San Lucas', '/san-jose-del-cabo-vs-cabo-san-lucas-fishing'],
-      ['Fishing Tournaments', '/cabo-fishing-tournaments'],
-      ['Fishing Videos', '/cabo-fishing-videos'],
     ],
   },
 ];

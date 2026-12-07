@@ -68,6 +68,7 @@ Last updated: 2026-12-01
 
 ## Fishing reports
 - [Fishing Reports](https://fish-cabo.com/fishing-reports): dated weekly San José del Cabo fishing logs (regional conditions and our own trips)
+- [San José del Cabo Fishing Log](https://fish-cabo.com/fishing-reports/category/San%20Jose%20del%20Cabo%20Fishing%20Log): all weekly logs and monthly recaps, newest first
 
 ## Videos
 - [Fishing Videos](https://fish-cabo.com/cabo-fishing-videos)

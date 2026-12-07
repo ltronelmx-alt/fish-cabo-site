@@ -3,136 +3,275 @@ import { FOOTER_NAV, SITE } from '../data/site';
 import { media } from '../lib/media';
 const logo = media(SITE.logo)!;
 const year = new Date().getFullYear();
+// Social profiles already published in the site's JSON-LD sameAs (no WhatsApp, no phone, no email — owner rule).
+const SOCIAL = [
+  { label: 'Instagram', href: 'https://www.instagram.com/exoticfishcabo/', d: 'M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.25-3.25a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5Z' },
+  { label: 'YouTube', href: 'https://www.youtube.com/@Exoticpechemexiquechannel', d: 'M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8ZM10 15.2V8.8l5.2 3.2-5.2 3.2Z' },
+  { label: 'Facebook', href: 'https://www.facebook.com/pechemexique/', d: 'M13.5 21.9v-7.4H16l.4-3h-2.9V9.6c0-.9.3-1.5 1.5-1.5h1.6V5.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5v7.4A10 10 0 1 1 13.5 21.9Z' },
+  { label: 'Tripadvisor', href: 'https://www.tripadvisor.com/Attraction_Review-g152516-d9569970-Reviews-Exotic_Fish_Cabo_Sportfishing_Charter-San_Jose_del_Cabo_Los_Cabos_Baja_California.html', d: 'M12 6.2c2.4 0 4.6.7 6.4 1.9H22l-1.4 1.7a4.6 4.6 0 1 1-6.9 5.6L12 17.6l-1.7-2.2a4.6 4.6 0 1 1-6.9-5.6L2 8.1h3.6A11.5 11.5 0 0 1 12 6.2ZM6.9 10.3a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4Zm10.2 0a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4ZM6.9 12a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm10.2 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2ZM12 8.1c-1.3 0-2.6.3-3.7.8 1.9.6 3.4 2.2 3.7 4.2.3-2 1.8-3.6 3.7-4.2-1.1-.5-2.4-.8-3.7-.8Z' },
+];
 ---
 <footer class="ftr">
+  <div class="ftr-halo ftr-halo--a" aria-hidden="true"></div>
+  <div class="ftr-halo ftr-halo--b" aria-hidden="true"></div>
   <div class="ftr-in">
     <div class="ftr-top">
       <div class="ftr-brand">
         <a class="ftr-logo" href="/"><img src={logo.at(216)} alt="Exotic Fish Cabo" width={logo.width} height={logo.height} loading="lazy" /></a>
         <p class="ftr-tag">Private Fishing Charters in San José del Cabo</p>
-        <p class="ftr-desc">Explore the Sea of Cortez with Exotic Fish Cabo. Private 6-hour and 8-hour fishing charters departing exclusively from Puerto Los Cabos Marina. Discover unforgettable fishing experiences with experienced local crews.</p>
+        <ul class="ftr-social" aria-label="Exotic Fish Cabo on social media">
+          {SOCIAL.map((s) => (
+            <li><a href={s.href} target="_blank" rel="noopener" aria-label={s.label}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d={s.d} /></svg></a></li>
+          ))}
+        </ul>
       </div>
       <div class="ftr-actions">
-        <a class="ftr-boats" href="/fishing-boats" data-track="footer_boats">EXPLORE OUR FISHING BOATS →</a>
+        <a class="ftr-book" href={SITE.bookUrl} data-track="footer_book"><span>BOOK NOW</span><span class="ftr-arrow" aria-hidden="true">→</span></a>
         <a class="ftr-dir" href={SITE.directionsUrl} target="_blank" rel="noopener" data-track="footer_directions">
-          <svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
           GET DIRECTIONS TO THE MARINA ↗
         </a>
       </div>
     </div>
-    <hr />
-    <nav class="ftr-nav" aria-label="Footer">
-      {FOOTER_NAV.map((col) => (
-        <details class="ftr-menu" open>
-          <summary>{col.title}</summary>
-          <div class="ftr-links">{col.links.map(([t, h]) => <a href={h}>{t}</a>)}</div>
-        </details>
-      ))}
-    </nav>
-    <hr />
-    <div class="ftr-loc">
-      <div>
-        <p class="ftr-h">YOUR FISHING ADVENTURE STARTS HERE</p>
-        <!-- SEO-010 (audit 2026-12-01): business address visible, identical to the JSON-LD (src/data/site.ts). No phone/email added. -->
-        <address class="ftr-addr">
-          <p><strong>Puerto Los Cabos Marina</strong></p>
-          <p>{SITE.address.streetAddress}, {SITE.address.postalCode}</p>
-          <p>{SITE.address.addressLocality}, {SITE.address.addressRegion}</p>
-          <p>Mexico</p>
-        </address>
-      </div>
-      <div class="ftr-trip">
-        <p class="ftr-h">FISHING CHARTER INFORMATION</p>
-        <p>Private Fishing Trips: 6 or 8 Hours</p>
-        <p>Departure: 6:30 AM</p>
-        <p>Departures from Puerto Los Cabos Marina</p>
+
+    <div class="ftr-grid">
+      <nav class="ftr-nav" aria-label="Footer">
+        {FOOTER_NAV.map((col, i) => (
+          <details class="ftr-card ftr-menu" open style={`--i:${i}`}>
+            <summary>{col.title}</summary>
+            <div class="ftr-links">{col.links.map(([t, h]) => <a href={h}>{t}</a>)}</div>
+          </details>
+        ))}
+      </nav>
+      <div class="ftr-side">
+        <div class="ftr-card ftr-loc" style="--i:4">
+          <p class="ftr-h">YOUR FISHING ADVENTURE STARTS HERE</p>
+          <!-- SEO-010 (audit 2026-12-01): business address visible, identical to the JSON-LD (src/data/site.ts). No phone/email added. -->
+          <address class="ftr-addr">
+            <p><strong>Puerto Los Cabos Marina</strong></p>
+            <p>{SITE.address.streetAddress}, {SITE.address.postalCode}</p>
+            <p>{SITE.address.addressLocality}, {SITE.address.addressRegion}</p>
+            <p>Mexico</p>
+          </address>
+          <ul class="ftr-facts">
+            <li>Private fishing trips: 6 or 8 hours</li>
+            <li>Departure: 6:30 AM</li>
+          </ul>
+        </div>
+        <div class="ftr-card ftr-rev" style="--i:5">
+          <span class="ftr-stars" aria-hidden="true">★★★★★</span>
+          <a href={SITE.googleReviews} target="_blank" rel="noopener">READ OUR GOOGLE REVIEWS ↗</a>
+          <a href={SITE.googleLeaveReview} target="_blank" rel="noopener">LEAVE A REVIEW ↗</a>
+        </div>
       </div>
     </div>
-    <hr />
-    <div class="ftr-rev">
-      <span class="ftr-stars" aria-hidden="true">★★★★★</span>
-      <a href={SITE.googleReviews} target="_blank" rel="noopener">READ OUR GOOGLE REVIEWS ↗</a>
-      <a href={SITE.googleLeaveReview} target="_blank" rel="noopener">LEAVE A REVIEW ↗</a>
-    </div>
-    <hr />
+
     <div class="ftr-bottom">
       <small>© {year} Exotic Fish Cabo. All Rights Reserved.</small>
       <div class="ftr-legal"><a href="/terms-conditions">Terms &amp; Conditions</a><a href="/privacy-policy">Privacy Policy</a></div>
+      <a class="ftr-totop" href="#top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m-6 6 6-6 6 6"/></svg></a>
     </div>
     <p class="ftr-credit">Website by AryaWebdesign</p>
   </div>
 </footer>
 
 <style>
-  .ftr { background: var(--black); color: var(--offwhite); }
-  .ftr-in { max-width: 1250px; margin: 0 auto; padding: 44px 12px 25px; line-height: 1.6; }
-  .ftr a { color: inherit; text-decoration: none; transition: opacity 0.2s ease; }
-  .ftr a:hover { opacity: 0.7; }
-  .ftr hr { border: 0; border-top: 1px solid rgb(250 250 250 / 0.25); margin: 0; }
+  /* Premium footer (2026-12-06). Composite-only motion (transform/opacity), no library, no layout shift:
+     the hidden "pre-reveal" state is only applied by the footer script, so without JS everything is visible. */
+  .ftr {
+    --glow: 255 138 0;
+    position: relative; isolation: isolate; overflow: hidden; contain: paint;
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgb(var(--glow) / 0.07), transparent 60%),
+      linear-gradient(180deg, #050505 0%, #000 55%);
+    color: var(--offwhite);
+    border-top: 1px solid rgb(var(--glow) / 0.22);
+  }
+  .ftr-halo { position: absolute; z-index: -1; width: 620px; height: 620px; border-radius: 50%; pointer-events: none; filter: blur(10px); will-change: transform; }
+  .ftr-halo--a { top: -260px; left: -180px; background: radial-gradient(closest-side, rgb(var(--glow) / 0.16), transparent); animation: ftrHalo 22s ease-in-out infinite alternate; }
+  .ftr-halo--b { bottom: -320px; right: -220px; background: radial-gradient(closest-side, rgb(251 119 4 / 0.12), transparent); animation: ftrHalo 28s ease-in-out -9s infinite alternate-reverse; }
+  @keyframes ftrHalo { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(80px, 40px, 0) scale(1.15); } }
+
+  .ftr-in { max-width: 1250px; margin: 0 auto; padding: 56px 16px 26px; line-height: 1.6; }
+  .ftr a { color: inherit; text-decoration: none; }
   .ftr p { margin: 0; }
-  .ftr-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 32px; padding-bottom: 36px; }
-  .ftr-brand { flex: 1 1 470px; max-width: 570px; min-width: 0; }
-  .ftr-logo { display: inline-flex; margin-bottom: 15px; }
+  .ftr a:focus-visible, .ftr summary:focus-visible { outline: 2px solid var(--orange-ui); outline-offset: 3px; border-radius: 6px; }
+
+  /* Top */
+  .ftr-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 32px; padding-bottom: 40px; }
+  .ftr-brand { flex: 1 1 420px; min-width: 0; }
+  .ftr-logo { display: inline-flex; margin-bottom: 14px; }
   .ftr-logo img { max-width: 220px; max-height: 105px; width: auto; height: auto; }
-  .ftr-tag { font-size: 15px; font-weight: 700; margin-bottom: 9px !important; }
-  .ftr-desc { font-size: 14px; line-height: 1.8; opacity: 0.85; }
-  .ftr-actions { display: flex; flex-direction: column; gap: 15px; flex: 0 1 420px; width: 100%; }
-  .ftr-boats {
-    display: flex; justify-content: center; align-items: center; min-height: 56px; padding: 15px 23px;
-    border: 1.5px solid currentColor; border-radius: 7px; font-size: 13px; font-weight: 700; letter-spacing: 0.045em; text-align: center;
+  .ftr-tag { font-family: var(--font-head); font-size: 17px; font-weight: 700; letter-spacing: 0.01em; }
+  .ftr-social { display: flex; gap: 10px; list-style: none; margin: 18px 0 0; padding: 0; }
+  .ftr-social a {
+    display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.14); background: rgb(255 255 255 / 0.03);
+    transition: transform 0.25s var(--ease), border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
   }
-  .ftr .ftr-dir {
-    display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 70px; padding: 19px 22px;
-    background: var(--orange-ui); color: var(--ink); border-radius: 9px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
-    font-size: 14px; font-weight: 700; letter-spacing: 0.035em; text-align: center; transition: transform 0.2s ease, filter 0.2s ease;
+  .ftr-social a:hover { transform: translateY(-3px); color: var(--orange-ui); border-color: rgb(var(--glow) / 0.6); box-shadow: 0 8px 22px -8px rgb(var(--glow) / 0.55); }
+  .ftr-social svg { transition: transform 0.3s var(--ease); }
+  .ftr-social a:hover svg { transform: scale(1.12); }
+
+  .ftr-actions { display: flex; flex-direction: column; gap: 14px; flex: 0 1 400px; width: 100%; }
+  .ftr-book {
+    position: relative; overflow: hidden; display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 64px; padding: 18px 24px;
+    background: linear-gradient(135deg, #ffa133 0%, var(--orange-ui) 45%, var(--orange) 100%); color: var(--ink) !important;
+    border-radius: 14px; font-family: var(--font-ui); font-size: 15px; font-weight: 800; letter-spacing: 0.08em;
+    box-shadow: 0 10px 30px -10px rgb(var(--glow) / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.35);
+    transition: transform 0.25s var(--ease), box-shadow 0.25s ease;
   }
-  .ftr .ftr-dir:hover { opacity: 1; filter: brightness(0.95); transform: translateY(-2px); }
-  .ftr-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px; padding: 39px 0; }
-  .ftr-menu summary { list-style: none; font-size: 13px; font-weight: 700; letter-spacing: 0.045em; pointer-events: none; }
+  .ftr-book::after { /* light sweep */
+    content: ''; position: absolute; inset: 0; transform: translateX(-120%) skewX(-20deg);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+    transition: transform 0.7s var(--ease);
+  }
+  .ftr-book:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -12px rgb(var(--glow) / 0.85), inset 0 1px 0 rgb(255 255 255 / 0.4); }
+  .ftr-book:hover::after { transform: translateX(120%) skewX(-20deg); }
+  .ftr-book:active { transform: translateY(-1px) scale(0.985); }
+  .ftr-arrow { display: inline-block; transition: transform 0.25s var(--ease); }
+  .ftr-book:hover .ftr-arrow { transform: translateX(4px); }
+  .ftr-dir {
+    display: flex; justify-content: center; align-items: center; gap: 10px; min-height: 52px; padding: 14px 20px;
+    border: 1px solid rgb(255 255 255 / 0.22); border-radius: 14px; background: rgb(255 255 255 / 0.03);
+    font-family: var(--font-ui); font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-align: center;
+    transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s var(--ease);
+  }
+  .ftr-dir:hover { border-color: rgb(var(--glow) / 0.7); color: var(--orange-ui); transform: translateY(-2px); }
+
+  /* Middle: independent boxes */
+  .ftr-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(260px, 1fr); gap: 18px; }
+  .ftr-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  .ftr-side { display: grid; gap: 18px; align-content: start; }
+  .ftr-card {
+    --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
+    position: relative; padding: 24px 22px; border-radius: 18px;
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0.015));
+    border: 1px solid rgb(255 255 255 / 0.09);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 20px 40px -28px rgb(0 0 0 / 0.9);
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.45s var(--ease), border-color 0.3s ease, box-shadow 0.35s ease;
+  }
+  .ftr-card::before { /* light that follows the pointer */
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+    background: radial-gradient(260px circle at var(--mx) var(--my), rgb(var(--glow) / 0.13), transparent 65%);
+    transition: opacity 0.35s ease;
+  }
+  .ftr-card:hover {
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-4px);
+    border-color: rgb(var(--glow) / 0.55);
+    box-shadow: 0 0 0 1px rgb(var(--glow) / 0.15), 0 24px 50px -24px rgb(var(--glow) / 0.45), 0 1px 0 rgb(255 255 255 / 0.06) inset;
+  }
+  .ftr-card:hover::before { opacity: 1; }
+  .ftr-menu summary { list-style: none; font-family: var(--font-ui); font-size: 12.5px; font-weight: 800; letter-spacing: 0.1em; color: var(--orange-ui); pointer-events: none; }
   .ftr-menu summary::-webkit-details-marker { display: none; }
-  .ftr-links { display: flex; flex-direction: column; gap: 12px; padding-top: 21px; }
-  .ftr-links a { font-size: 13px; line-height: 1.55; overflow-wrap: break-word; }
-  .ftr-loc { display: flex; flex-wrap: wrap; gap: 40px; padding: 33px 0; }
-  .ftr-loc > div { flex: 1 1 270px; }
-  .ftr-loc p { font-size: 14px; margin-bottom: 5px; }
-  .ftr-addr { font-style: normal; }
-  .ftr-loc .ftr-h { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
-  .ftr-trip p:not(.ftr-h) { font-size: 13px; line-height: 1.8; }
-  .ftr-rev { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 15px 24px; padding: 26px 0; text-align: center; }
-  .ftr-rev a { font-size: 13px; font-weight: 700; }
-  .ftr-stars { font-size: 19px; letter-spacing: 3px; line-height: 1; }
-  .ftr-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px; padding-top: 23px; }
-  .ftr-bottom small, .ftr-bottom a { font-size: 12px; }
-  .ftr-bottom small { opacity: 0.85; }
-  .ftr-legal { display: flex; flex-wrap: wrap; gap: 18px; }
-  .ftr-credit { padding-top: 18px; text-align: center; font-size: 11px; opacity: 0.65; }
-  @media (max-width: 900px) {
-    .ftr-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 35px; }
-    .ftr-actions { flex: 1 1 100%; max-width: 500px; }
+  .ftr-links { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; }
+  .ftr-links a { position: relative; width: fit-content; font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; opacity: 0.86; transition: opacity 0.2s ease, transform 0.25s var(--ease), color 0.2s ease; }
+  .ftr-links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: var(--orange-ui); transform: scaleX(0); transform-origin: left; transition: transform 0.3s var(--ease); }
+  .ftr-links a:hover { opacity: 1; color: #fff; transform: translateX(3px); }
+  .ftr-links a:hover::after { transform: scaleX(1); }
+
+  .ftr-h { font-family: var(--font-ui); font-size: 12.5px; font-weight: 800; letter-spacing: 0.1em; color: var(--orange-ui); margin-bottom: 12px !important; }
+  .ftr-addr { font-style: normal; font-size: 14px; }
+  .ftr-addr p { margin-bottom: 2px; }
+  .ftr-facts { list-style: none; margin: 14px 0 0; padding: 14px 0 0; border-top: 1px solid rgb(255 255 255 / 0.1); font-size: 13px; opacity: 0.86; }
+  .ftr-facts li + li { margin-top: 4px; }
+  .ftr-rev { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .ftr-rev a { font-family: var(--font-ui); font-size: 12.5px; font-weight: 700; letter-spacing: 0.05em; transition: color 0.2s ease; }
+  .ftr-rev a:hover { color: var(--orange-ui); }
+  .ftr-stars { font-size: 18px; letter-spacing: 3px; line-height: 1; color: var(--yellow); }
+
+  /* Bottom */
+  .ftr-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px 24px; margin-top: 40px; padding-top: 22px; border-top: 1px solid rgb(255 255 255 / 0.1); }
+  .ftr-bottom small { font-size: 12px; opacity: 0.8; }
+  .ftr-legal { display: flex; flex-wrap: wrap; gap: 20px; margin-left: auto; }
+  .ftr-legal a { font-size: 12px; opacity: 0.8; transition: opacity 0.2s ease, color 0.2s ease; }
+  .ftr-legal a:hover { opacity: 1; color: var(--orange-ui); }
+  .ftr-totop {
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid rgb(var(--glow) / 0.45); color: var(--orange-ui);
+    transition: transform 0.25s var(--ease), background-color 0.25s ease, color 0.25s ease;
+  }
+  .ftr-totop:hover { transform: translateY(-3px); background: var(--orange-ui); color: var(--ink); }
+  .ftr-credit { padding-top: 16px; text-align: center; font-size: 11px; opacity: 0.55; }
+
+  /* Staggered reveal (armed by the script only) */
+  .ftr.is-armed .ftr-card:not(.is-in) { opacity: 0; }
+  .ftr-card.is-in { animation: ftrIn 0.7s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+  @keyframes ftrIn { from { opacity: 0; transform: perspective(900px) translateY(22px); } }
+
+  @media (max-width: 1100px) {
+    .ftr-grid { grid-template-columns: 1fr; }
+    .ftr-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ftr-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ftr-actions { flex: 1 1 100%; }
   }
   @media (max-width: 767px) {
-    .ftr-in { padding: 30px 8px 24px; }
-    .ftr-top { flex-direction: column; align-items: stretch; gap: 24px; padding-bottom: 28px; }
+    .ftr-in { padding: 40px 14px 24px; }
+    .ftr-top { flex-direction: column; align-items: stretch; gap: 26px; padding-bottom: 28px; }
     .ftr-brand, .ftr-actions { flex: none; max-width: none; width: 100%; }
     .ftr-logo img { max-width: 175px; max-height: 90px; }
-    .ftr .ftr-dir { min-height: 68px; font-size: 13px; padding: 16px 13px; }
-    .ftr-nav { display: block; padding: 10px 0; }
-    .ftr-menu { border-bottom: 1px solid rgb(250 250 250 / 0.2); }
-    .ftr-menu:last-child { border-bottom: 0; }
-    .ftr-menu summary { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; cursor: pointer; pointer-events: auto; }
-    .ftr-menu summary::after { content: '+'; font-size: 23px; font-weight: 400; line-height: 1; }
+    .ftr-nav, .ftr-side { grid-template-columns: 1fr; gap: 12px; }
+    .ftr-grid { gap: 12px; }
+    .ftr-card { padding: 4px 18px; border-radius: 16px; }
+    .ftr-loc, .ftr-rev { padding: 20px 18px; }
+    .ftr-menu summary { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; cursor: pointer; pointer-events: auto; }
+    .ftr-menu summary::after { content: '+'; font-size: 22px; font-weight: 400; line-height: 1; transition: transform 0.3s var(--ease); }
     .ftr-menu[open] summary::after { content: '\2212'; }
-    .ftr-links { padding: 0 0 22px 13px; gap: 16px; }
-    .ftr-loc { flex-direction: column; gap: 22px; padding: 30px 0; }
-    .ftr-loc > div { flex: none; } /* column layout: 270px basis was becoming a 270px height */
-    .ftr-rev { flex-direction: column; gap: 14px; }
-    .ftr-bottom { flex-direction: column; align-items: flex-start; gap: 13px; }
+    .ftr-links { padding: 0 0 20px 4px; gap: 14px; }
+    .ftr-links a { font-size: 14.5px; }
+    .ftr-card:active { transform: scale(0.99); }
+    .ftr-bottom { flex-direction: column; align-items: flex-start; gap: 14px; position: relative; padding-right: 60px; }
+    .ftr-legal { margin-left: 0; }
+    .ftr-totop { position: absolute; right: 0; top: 18px; }
+    .ftr-halo { width: 420px; height: 420px; }
+  }
+  @media (hover: none) {
+    .ftr-card:hover { transform: none; }
+    .ftr-card::before { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ftr-halo { animation: none; }
+    .ftr-card.is-in { animation: none; }
+    .ftr *, .ftr *::before, .ftr *::after { transition-duration: 0.01ms !important; }
+    .ftr-card, .ftr-card:hover { transform: none; }
   }
 </style>
 
 <script>
-  // Footer menus are open on desktop and collapsed (accordion) on mobile — same as today.
+  // Footer menus are open on desktop and collapsed (accordion) on mobile — same as before.
   if (matchMedia('(max-width: 767px)').matches) {
     document.querySelectorAll('.ftr-menu').forEach((d) => d.removeAttribute('open'));
+  }
+  // Premium motion: staggered reveal + pointer tilt/reflection. Disabled for reduced motion; tilt only for fine pointers.
+  const ftr = document.querySelector<HTMLElement>('.ftr');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (ftr && !reduce) {
+    const cards = Array.from(ftr.querySelectorAll<HTMLElement>('.ftr-card'));
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      }, { rootMargin: '0px 0px -40px 0px' });
+      // Arm only cards that are still below the viewport, so nothing already visible ever blinks.
+      ftr.classList.add('is-armed');
+      cards.forEach((c) => { if (c.getBoundingClientRect().top < innerHeight) c.classList.add('is-in'); else io.observe(c); });
+    }
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      for (const card of cards) {
+        let raf = 0;
+        card.addEventListener('pointermove', (ev) => {
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(() => {
+            const r = card.getBoundingClientRect();
+            const x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+            card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+            card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+            card.style.setProperty('--ry', `${((x - 0.5) * 5).toFixed(2)}deg`);
+            card.style.setProperty('--rx', `${((0.5 - y) * 5).toFixed(2)}deg`);
+          });
+        });
+        card.addEventListener('pointerleave', () => { cancelAnimationFrame(raf); card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
+      }
+    }
   }
 </script>

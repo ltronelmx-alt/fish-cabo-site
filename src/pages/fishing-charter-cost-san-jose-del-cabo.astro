@@ -23,7 +23,7 @@ const scale = showcase.priceScale as Record<string, string>;
 const tiers = (showcase as any).priceTiers as Record<string, string>;
 const cap = Object.fromEntries(catalogue.boats.map((b) => [b.id, b.capacity]));
 const rows = showcase.boats.slice().sort((a, b) => a.priceTier - b.priceTier || a.capacity - b.capacity)
-  .map((b) => `<tr><td><a href="${b.url}">${b.title}</a></td><td>1–${cap[b.id] ?? b.capacity}</td><td>${'$'.repeat(b.priceTier)} · ${tiers[String(b.priceTier)]}</td></tr>`).join('');
+  .map((b) => `<tr><td><a href="${b.url}">${b.title}</a></td><td>1–${cap[b.id] ?? b.capacity}</td><td>${b.number === 1 ? '6 h' : '6 or 8 h'}</td><td>${'$'.repeat(b.priceTier)} · ${tiers[String(b.priceTier)]}</td></tr>`).join('');
 
 const faq: [string, string][] = [
   ['Is the price of a fishing charter per person or per boat?', 'Per boat. Every Exotic Fish Cabo charter is private: the boat is reserved for your group, up to its maximum number of guests.'],
@@ -49,7 +49,7 @@ const body = `
 <h3>4. Date and availability</h3><p>The booking page shows live availability for each boat and date. Bookings close at 3:00 PM (Los Cabos local time) the day before your fishing trip. The season changes which species are most likely — see the <a href="/fishing-calendar">Cabo fishing calendar</a> — but no species or catch is ever guaranteed.</p>
 <h2>Price levels of our 10 boats ($ to $$$$)</h2>
 <p>Instead of a price list, each boat carries a public price level, based on its 6-hour starting price: <strong>$</strong> ${scale['1']}, <strong>$$</strong> ${scale['2']}, <strong>$$$</strong> ${scale['3']}, <strong>$$$$</strong> ${scale['4']}. The exact price is always the one shown online for your trip.</p>
-<table><thead><tr><th>Boat</th><th>Guests</th><th>Price level</th></tr></thead><tbody>${rows}</tbody></table>
+<table><thead><tr><th>Boat</th><th>Guests</th><th>Trip length</th><th>Price level</th></tr></thead><tbody>${rows}</tbody></table>
 <p>See photos and details of every boat on our <a href="/fishing-boats">fishing boats page</a>.</p>
 <h2>What is included — and what is not</h2>
 <p>Every private charter includes an experienced local captain and crew, fishing rods, reels and basic tackle, plus bottled water and soft drinks.</p>
