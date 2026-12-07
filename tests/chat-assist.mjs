@@ -10,8 +10,14 @@ const sql = (q) => { try { return JSON.parse(execFileSync('npx', ['wrangler', 'd
 let pass = 0, fail = 0; const errors = [];
 const rec = (name, ok, info = '') => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : ' — ' + info}`); ok ? pass++ : fail++; };
 const b = await chromium.launch();
-async function page(locale = 'en-US') { const ctx = await b.newContext({ locale }); const p = await ctx.newPage(); p.on('pageerror', (e) => errors.push(e.message)); await p.goto(BASE + '/fishing-charters', { waitUntil: 'load' }); await p.click('#efc-chat-bubble'); await p.waitForSelector('#efc-messages .efc-bot'); return p; }
+// 2026-12-06: the scenarios use fixed dates (Dec 2026); once those dates pass, the assistant correctly moves to the next year and
+// the checks failed. With TEST_CLOCK=1 (local server only) every request runs at the test's reference time, 27 Nov 2026 12:00 Los Cabos.
+const CLOCK = process.env.TEST_CLOCK === '1' ? '2026-11-27T19:00:00Z' : null;
+async function page(locale = 'en-US') { const ctx = await b.newContext({ locale }); const p = await ctx.newPage(); if (CLOCK) await p.route('**/api/**', (r) => r.continue({ headers: { ...r.request().headers(), 'x-efc-test-now': CLOCK } })); p.on('pageerror', (e) => errors.push(e.message)); await p.goto(BASE + '/fishing-charters', { waitUntil: 'load' }); await p.click('#efc-chat-bubble'); await p.waitForSelector('#efc-messages .efc-bot'); return p; }
 async function ask(p, q) { const n = await p.locator('#efc-messages .efc-bot').count(); await p.fill('#efc-input', q); await p.press('#efc-input', 'Enter'); await p.waitForFunction((k) => document.querySelectorAll('#efc-messages .efc-bot').length > k, n, { timeout: 12000 }); const last = p.locator('#efc-messages .efc-bot').last(); return { text: await last.innerText(), links: await last.locator('a').evaluateAll((a) => a.map((x) => x.getAttribute('href'))) }; }
+// 2026-12-06: on a fresh D1 the Worker creates its tables on the first booking request; seed only after that (before, the
+// INSERT below silently failed on a fresh database, so the 'boat taken' scenario had nothing to find).
+await fetch(BASE + '/api/booking/boats').catch(() => {});
 sql('DELETE FROM rate_limits');
 const before = sql('SELECT COUNT(*) n FROM reservations')?.[0]?.n;
 sql(`INSERT OR IGNORE INTO blocked_dates (boat_id, date, reason, created_at) VALUES ('boat-05', '2026-12-12', 'test', '2026-11-27')`);
@@ -42,13 +48,16 @@ sql(`INSERT OR IGNORE INTO blocked_dates (boat_id, date, reason, created_at) VAL
   rec('general price question keeps the chat\'s own answer (From 350 USD)', /350 USD/.test(r5.text), r5.text.slice(0, 80));
   await p.context().close(); }
 
-{ const p = await page('es-MX');
+for (const late of CLOCK ? [false, true] : [null]) {
+  const p = await page('es-MX');
+  // booking deadline 15:00 Los Cabos the day before (2026-12-01). With TEST_CLOCK both sides are tested at a fixed time
+  // (27 Nov 2026 12:00 / 16:00 Los Cabos); without it, the real server clock decides, as before.
+  if (late != null) { await p.unroute('**/api/**'); await p.route('**/api/**', (r) => r.continue({ headers: { ...r.request().headers(), 'x-efc-test-now': late ? '2026-11-27T23:00:00Z' : CLOCK } })); }
   const r = await ask(p, 'somos 3, mañana, seis horas');
-  // booking deadline 15:00 Los Cabos the day before (2026-12-01), real server clock: after 15:00 → closed + next date; before → normal answer
-  const lateNow = Number(new Date(Date.now() - 7 * 3600e3).toISOString().slice(11, 13)) >= 15;
-  rec(`ES: tomorrow (${lateNow ? 'after' : 'before'} 15:00) → ${lateNow ? 'closed, exact message, next date with calendar link' : 'normal availability answer'}; never WhatsApp`, (lateNow ? /Las reservas para mañana ya están cerradas/.test(r.text) && r.links.some((h) => /^\/book-now\?/.test(h)) : /disponible|Disponibles|Próximas fechas/.test(r.text)) && !r.links.some((h) => /wa\.me|^\/contact/.test(h)), r.text);
-  const r2 = await ask(p, '¿Cuál es el estado de mi reserva EFC-ABC123?');
-  rec('booking status → no data in the chat, private link / team', /enlace privado/.test(r2.text), r2.text);
+  const lateNow = late != null ? late : Number(new Date(Date.now() - 7 * 3600e3).toISOString().slice(11, 13)) >= 15;
+  rec(`ES: tomorrow (${lateNow ? 'after' : 'before'} 15:00${late != null ? ', fixed clock' : ''}) → ${lateNow ? 'closed, exact message, next date with calendar link' : 'normal availability answer'}; never WhatsApp`, (lateNow ? /Las reservas para mañana ya están cerradas/.test(r.text) && r.links.some((h) => /^\/book-now\?/.test(h)) : /disponible|Disponibles|Próximas fechas/.test(r.text)) && !r.links.some((h) => /wa\.me/.test(h)) && !(lateNow && r.links.some((h) => /^\/contact/.test(h))), r.text); // owner rule: the late refusal never offers contact; a normal availability answer keeps the contact form (help at every step)
+  if (!late) { const r2 = await ask(p, '¿Cuál es el estado de mi reserva EFC-ABC123?');
+    rec('booking status → no data in the chat, private link / team', /enlace privado/.test(r2.text), r2.text); }
   await p.context().close(); }
 
 { const p = await page('en-US'); await p.route('**/api/booking/assist', (r) => r.abort());

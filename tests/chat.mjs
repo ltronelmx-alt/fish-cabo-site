@@ -169,12 +169,22 @@ for (const l of langs) {
     rec('Late/bypass', `${l.toUpperCase()} ${BYPASS[l].length} bypass requests → polite refusal + booking calendar, no number / WhatsApp / contact`, bad.length === 0 && (await noWa(p)), bad.join(' | '));
     await p.context().close();
   }
-  // "Can I go fishing tomorrow?" depends on the real Los Cabos time (server clock): after 15:00 → the owner's exact message
-  const lateNow = Number(new Date(Date.now() - 7 * 3600e3).toISOString().slice(11, 13)) >= 15;
-  const p = await page('en-US'); await open(p);
-  const txt = await ask(p, 'Can I go fishing tomorrow?');
-  rec('Late/bypass', `"Can I go fishing tomorrow?" (${lateNow ? 'after' : 'before'} 15:00 Los Cabos) → ${lateNow ? 'bookings for tomorrow closed + next date' : 'normal booking help'}`, lateNow ? /Bookings for tomorrow are now closed\. Our daily booking deadline is 3:00 PM, Los Cabos local time\./.test(txt) : /6 or 8 hours/.test(txt), txt.replace(/\s+/g, ' ').slice(0, 200));
-  await p.context().close();
+  // "Can I go fishing tomorrow?" — 2026-12-06: no longer depends on the wall clock. Both sides of the 15:00 deadline are tested
+  // with a fixed Los Cabos time injected per request (x-efc-test-now; honoured only on a local server started with TEST_CLOCK=1,
+  // never in production — see testNowFor). Without TEST_CLOCK the check falls back to the real clock, as before.
+  const losCabos = (h) => { const d = new Date(Date.now() - 7 * 3600e3); d.setUTCHours(h, 0, 0, 0); return new Date(d.getTime() + 7 * 3600e3).toISOString(); };
+  const clockOn = process.env.TEST_CLOCK === '1';
+  const cases = clockOn ? [[14, false], [16, true]] : [[null, Number(new Date(Date.now() - 7 * 3600e3).toISOString().slice(11, 13)) >= 15]];
+  for (const [h, lateNow] of cases) {
+    const p = await page('en-US');
+    // own simulated client address: by this point the suite has used up the assist limit of 60 requests/hour for 'local'
+    // (a real protection — the chat then falls back to its offline wording, which is what made this check fail after 15:00)
+    if (h != null) await p.route('**/api/**', (r) => r.continue({ headers: { ...r.request().headers(), 'x-efc-test-now': losCabos(h), 'cf-connecting-ip': `10.0.15.${h}` } }));
+    await open(p);
+    const txt = await ask(p, 'Can I go fishing tomorrow?');
+    rec('Late/bypass', `"Can I go fishing tomorrow?" (${h != null ? h + ':00 Los Cabos, fixed clock' : (lateNow ? 'after' : 'before') + ' 15:00 Los Cabos, real clock'}) → ${lateNow ? 'bookings for tomorrow closed + next date' : 'normal booking help'}`, lateNow ? /Bookings for tomorrow are now closed\. Our daily booking deadline is 3:00 PM, Los Cabos local time\./.test(txt) : /6 or 8 hours/.test(txt), txt.replace(/\s+/g, ' ').slice(0, 200));
+    await p.context().close();
+  }
 }
 
 // 14 mobile interaction (iPhone & Android sizes)

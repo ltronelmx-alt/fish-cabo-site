@@ -33,14 +33,20 @@ for (const w of widths) {
       const B = els.map(box);
       const name = (e) => `${e.tagName.toLowerCase()}${e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : ''} "${(e.innerText || e.alt || '').trim().slice(0, 40)}"`;
       // content outside the viewport horizontally
-      els.forEach((e, i) => { if (!e.closest('.rv-viewport, .ss-track') && (B[i].r > vw + 2 || B[i].x < -2)) issues.push(`outside viewport: ${name(e)} [${Math.round(B[i].x)}–${Math.round(B[i].r)}]`); });
+      // 2026-12-06: measure what is actually painted. An element inside an ancestor that clips horizontally (overflow ≠ visible:
+      // the home hero composition, the species carousel track) is only visible inside that ancestor, so the clipped box is
+      // what must stay in the viewport. Before, the art-directed hero photo and the off-screen carousel cards were reported.
+      const clipped = (e) => { const r = e.getBoundingClientRect(); let x = r.left, R = r.right;
+        for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const ox = getComputedStyle(a).overflowX; if (ox !== 'visible') { const q = a.getBoundingClientRect(); x = Math.max(x, q.left); R = Math.min(R, q.right); } }
+        return { x, r: R }; };
+      els.forEach((e, i) => { if (e.closest('.rv-viewport, .ss-track')) return; const c = clipped(e); if (c.r - c.x <= 2) return; if (c.r > vw + 2 || c.x < -2) issues.push(`outside viewport: ${name(e)} [${Math.round(c.x)}–${Math.round(c.r)}]`); });
       // pairwise overlaps between unrelated boxes (images inside the hero are backgrounds by design)
       const leaf = els.filter((e) => /^(A|IMG|H1|H2|H3|H4|P|FORM)$/.test(e.tagName));
       const LB = leaf.map(box);
       for (let i = 0; i < leaf.length; i++) for (let j = i + 1; j < leaf.length; j++) {
         const a = leaf[i], c = leaf[j];
         if (a.contains(c) || c.contains(a)) continue;
-        const heroBg = (e) => e.tagName === 'IMG' && e.closest('.hero, .o-hero, .banner');
+        const heroBg = (e) => e.tagName === 'IMG' && e.closest('.hero, .o-hero, .banner, .efd-hero, .efd-fleet'); // home hero + fleet band: full-bleed photos composed under the text by design (2026-12-06)
         if (heroBg(a) || heroBg(c)) continue;
         const A = LB[i], C = LB[j];
         const ox = Math.min(A.r, C.r) - Math.max(A.x, C.x), oy = Math.min(A.b, C.b) - Math.max(A.y, C.y);
@@ -53,7 +59,7 @@ for (const w of widths) {
       // images: never shown far above their real resolution (blurry) and never taller than the screen outside the hero
       const vh = window.innerHeight;
       document.querySelectorAll('main img').forEach((im) => {
-        if (skip(im) || im.closest('.hero, .o-hero, .banner')) return;
+        if (skip(im) || im.closest('.hero, .o-hero, .banner, .efd-hero')) return;
         const r = im.getBoundingClientRect(); if (r.width < 2) return;
         const nat0 = +im.getAttribute('width') || 0, natH = +im.getAttribute('height') || 0, fit = getComputedStyle(im).objectFit;
         // contain / scale-down: the painted picture, not the box, is what can be blurry
@@ -70,7 +76,7 @@ for (const w of widths) {
     const covered = await p.evaluate(async () => {
       const res = [];
       const skip = (el) => el.closest('header, .hdr, .mmenu, footer, iframe, .visually-hidden, .hp');
-      const items = [...document.querySelectorAll('main a.btn, main h1, main h2, main h3, main h4, main img, main form button')].filter((e) => !skip(e) && e.getBoundingClientRect().width > 2 && !(e.tagName === 'IMG' && e.closest('.hero, .o-hero, .banner')));
+      const items = [...document.querySelectorAll('main a.btn, main h1, main h2, main h3, main h4, main img, main form button')].filter((e) => !skip(e) && e.getBoundingClientRect().width > 2 && !(e.tagName === 'IMG' && e.closest('.hero, .o-hero, .banner, .efd-hero')));  // .efd-hero: decorative layers are pointer-events:none, visible on top
       for (const e of items) {
         e.scrollIntoView({ block: 'center', behavior: 'instant' });
         const r = e.getBoundingClientRect();
@@ -79,6 +85,8 @@ for (const w of widths) {
         if (!hit) continue;
         // ignore the floating WhatsApp/chat bubble and the fixed header (they float over everything by design)
         if (hit.closest('header, .hdr, .mbar, [id*="efc"], [class*="efc"]')) continue;
+        // the home logo is drawn in the hero; a transparent link (.efd-logo-hit) sits over it on purpose to make it clickable
+        if (hit.closest('.efd-logo-hit')) continue;
         // slideshow controls float over the photo by design; offscreen slides are not visible
         if (e.closest('.ss-track') && (hit.closest('.ss-arrow, .ss-foot') || hit.closest('.ss') !== e.closest('.ss'))) continue;
         if (!(e === hit || e.contains(hit) || hit.contains(e) || (e.tagName === 'IMG' && hit.closest('picture, a, .media')?.contains(e)))) res.push(`covered: ${e.tagName.toLowerCase()} "${(e.innerText || e.alt || '').trim().slice(0, 40)}" under ${hit.tagName.toLowerCase()}.${String(hit.className).split(' ')[0]}`);

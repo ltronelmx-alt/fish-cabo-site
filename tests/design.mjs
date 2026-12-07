@@ -61,7 +61,9 @@ for (const w of WIDTHS) {
         if (!own && marker && !li.querySelector('img, picture')) out.push(`empty bullet before: "${txt(li)}"`);
       }
       // ---- rhythm: cards / list items of one list with uneven vertical gaps ----
-      const lists = [...document.querySelectorAll('main ul, main ol, main .cards-from-h3, main .cards-h4, main .cards')].filter((l) => vis(l) && getComputedStyle(l).display === 'grid');
+      // .efc-masonry lists (/fish-species, /fishing-calendar desktop) are packed in 2 columns by efcMasonry: their items are not in
+      // row order, so row gaps are meaningless there (2026-12-06; the masonry has its own column-gap check in the layout pass).
+      const lists = [...document.querySelectorAll('main ul, main ol, main .cards-from-h3, main .cards-h4, main .cards')].filter((l) => vis(l) && getComputedStyle(l).display === 'grid' && !l.classList.contains('efc-masonry'));
       for (const l of lists) {
         const kids = [...l.children].filter(vis).map((c) => c.getBoundingClientRect());
         const rows = [...new Set(kids.map((k) => Math.round(k.top)))].sort((a, b) => a - b);

@@ -2469,6 +2469,111 @@
    "replace": "Fishing licenses (if applicable) and live bait are not included and are paid in cash at the marina. Fish cleaning and filleting are a paid service at the marina. Food and drinks depend on the selected boat.",
    "why": "Aligned with the official inclusions used site-wide (FAQ, boat pages, owner rule 2026-12-02).",
    "date": "2026-12-06"
+  },
+  {
+   "page": "marlin-fishing-cabo",
+   "find": "<h2>BOOK YOUR MARLIN FISHING TRIP</h2>",
+   "replace": "<h2>Blue Marlin and Striped Marlin: Species Facts</h2><p><strong>Blue marlin</strong> (<em>Makaira nigricans</em>) are deep cobalt blue on top and silvery white below. Their first dorsal fin is lower than the depth of the body, and they are the largest marlin anglers meet off San José del Cabo.</p><p><strong>Striped marlin</strong> (<em>Kajikia audax</em>) are smaller, with a tall, pointed first dorsal fin and pale blue vertical stripes along the sides. They prefer water of about 20–25 °C (68–77 °F). Black marlin and sailfish are also caught in the area; your crew identifies every billfish before it is released.</p><p><strong>Where and how:</strong> marlin are an offshore target around the banks and canyons off San José del Cabo, such as <a href=\"/gordo-banks-fishing\">Gordo Banks</a> and <a href=\"/iman-bank-fishing-san-jose-del-cabo\">Iman Bank</a>, usually by trolling lures or slow-trolling live bait; see <a href=\"/cabo-fishing-techniques\">Cabo fishing techniques</a>. Seasons are described above and on our <a href=\"/fishing-calendar\">fishing calendar</a>.</p><p><strong>Regulation and conservation:</strong> Mexico's federal fisheries law (Ley General de Pesca y Acuacultura Sustentables, article 68) reserves marlin, sailfish and swordfish exclusively for sport and recreational fishing within a 50-nautical-mile coastal strip. See <a href=\"/fishing-license-catch-limits-cabo\">fishing licenses, catch limits and your catch</a>. We practice catch-and-release for billfish, and circle hooks are recommended when natural bait is used.</p><p><strong>Recent reports:</strong> read a <a href=\"/fishing-reports/grander-marlin-fishing-san-jose-del-cabo\">marlin fishing report from San José del Cabo</a> and our weekly <a href=\"/fishing-reports/category/San%20Jose%20del%20Cabo%20Fishing%20Log\">San José del Cabo Fishing Logs</a>.</p><p><strong>Sources:</strong> <a href=\"https://www.fishbase.se/summary/Makaira-nigricans.html\" target=\"_blank\" rel=\"noopener\">FishBase: <em>Makaira nigricans</em></a> · <a href=\"https://www.fishbase.se/summary/Kajikia-audax.html\" target=\"_blank\" rel=\"noopener\">FishBase: <em>Kajikia audax</em></a> · <a href=\"https://www.fisheries.noaa.gov/species/pacific-blue-marlin\" target=\"_blank\" rel=\"noopener\">NOAA Fisheries: Pacific blue marlin</a> · <a href=\"https://www.fisheries.noaa.gov/species/striped-marlin\" target=\"_blank\" rel=\"noopener\">NOAA Fisheries: striped marlin</a></p><h2>BOOK YOUR MARLIN FISHING TRIP</h2>",
+   "why": "Gemini finalisation 2026-12-06: sourced species facts (identification, where/how, Mexican regulation art. 68 when applicable, conservation, links to Fishing Logs), no statistics, no catch probabilities; seasons stay in the existing sections and the fishing calendar.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "tuna-fishing-cabo",
+   "find": "<h2>Book Your San Jose del Cabo Tuna Charter</h2>",
+   "replace": "<h2>Yellowfin Tuna: Species Facts</h2><p><strong>Identification:</strong> yellowfin tuna (<em>Thunnus albacares</em>) have a dark blue back, a silvery-white belly, a yellow stripe along the side, and bright yellow finlets. In large fish the second dorsal fin and the anal fin grow long and sickle-shaped.</p><p><strong>Where and how:</strong> around San José del Cabo, yellowfin are targeted offshore on the banks, for example <a href=\"/gordo-banks-fishing\">Gordo Banks</a> and <a href=\"/iman-bank-fishing-san-jose-del-cabo\">Iman Bank</a>, with live bait, chunking, kite or balloon fishing and trolling; see <a href=\"/cabo-fishing-techniques\">Cabo fishing techniques</a> and <a href=\"/inshore-vs-offshore-fishing-san-jose-del-cabo\">inshore vs offshore fishing</a>.</p><p><strong>Regulation:</strong> yellowfin tuna are not on the list of species reserved for sportfishing, but Mexican sportfishing rules (license and daily limits) apply; your crew explains them on the day. See <a href=\"/fishing-license-catch-limits-cabo\">fishing licenses, catch limits and your catch</a>.</p><p><strong>Recent reports:</strong> <a href=\"/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-cameron\">a giant yellowfin tuna caught at El 95</a> and our weekly <a href=\"/fishing-reports/category/San%20Jose%20del%20Cabo%20Fishing%20Log\">San José del Cabo Fishing Logs</a>.</p><p><strong>Sources:</strong> <a href=\"https://www.fishbase.se/summary/Thunnus-albacares.html\" target=\"_blank\" rel=\"noopener\">FishBase: <em>Thunnus albacares</em></a> · <a href=\"https://www.fisheries.noaa.gov/species/pacific-yellowfin-tuna\" target=\"_blank\" rel=\"noopener\">NOAA Fisheries: Pacific yellowfin tuna</a></p><h2>Book Your San Jose del Cabo Tuna Charter</h2>",
+   "why": "Gemini finalisation 2026-12-06: sourced species facts (identification, where/how, Mexican regulation art. 68 when applicable, conservation, links to Fishing Logs), no statistics, no catch probabilities; seasons stay in the existing sections and the fishing calendar.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "dorado-fishing-cabo",
+   "find": "<h2>Book Your Dorado Charter in San Jose del Cabo</h2>",
+   "replace": "<h2>Dorado (Mahi-Mahi): Species Facts</h2><p><strong>Identification:</strong> dorado (<em>Coryphaena hippurus</em>), also called mahi-mahi or dolphinfish, are bright green, blue and gold, with a long dorsal fin running from the head to the tail. Adult males (\"bulls\") have a steep, blunt forehead; females have a rounder head.</p><p><strong>Regulation:</strong> Mexico's federal fisheries law (Ley General de Pesca y Acuacultura Sustentables, article 68) reserves dorado exclusively for sport and recreational fishing within a 50-nautical-mile coastal strip. See <a href=\"/fishing-license-catch-limits-cabo\">fishing licenses, catch limits and your catch</a>.</p><p><strong>Recent reports:</strong> <a href=\"/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-august-2026\">mahi-mahi fishing report, August 2026</a> and our weekly <a href=\"/fishing-reports/category/San%20Jose%20del%20Cabo%20Fishing%20Log\">San José del Cabo Fishing Logs</a>.</p><p><strong>Sources:</strong> <a href=\"https://www.fishbase.se/summary/Coryphaena-hippurus.html\" target=\"_blank\" rel=\"noopener\">FishBase: <em>Coryphaena hippurus</em></a></p><h2>Book Your Dorado Charter in San Jose del Cabo</h2>",
+   "why": "Gemini finalisation 2026-12-06: sourced species facts (identification, where/how, Mexican regulation art. 68 when applicable, conservation, links to Fishing Logs), no statistics, no catch probabilities; seasons stay in the existing sections and the fishing calendar.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "wahoo-fishing-cabo",
+   "find": "<h2>Book Your Wahoo Charter in San Jose del Cabo</h2>",
+   "replace": "<h2>Wahoo: Species Facts</h2><p><strong>Identification:</strong> wahoo (<em>Acanthocybium solandri</em>), also called ono, have a long, slender body, a pointed, beak-like snout, sharp teeth and dark, irregular vertical bars on blue-silver sides.</p><p><strong>Regulation:</strong> wahoo are not on the list of species reserved for sportfishing, but Mexican sportfishing rules (license and daily limits) apply; your crew explains them on the day. See <a href=\"/fishing-license-catch-limits-cabo\">fishing licenses, catch limits and your catch</a>.</p><p><strong>Recent reports:</strong> <a href=\"/fishing-reports/wahoo-fishing-san-jose-del-cabo-august-2026\">wahoo at Iman Bank, August 2026</a>, <a href=\"/fishing-reports/monster-wahoo-fishing-san-jose-del-cabo-alan\">a personal-best wahoo</a> and our weekly <a href=\"/fishing-reports/category/San%20Jose%20del%20Cabo%20Fishing%20Log\">San José del Cabo Fishing Logs</a>.</p><p><strong>Sources:</strong> <a href=\"https://www.fishbase.se/summary/Acanthocybium-solandri.html\" target=\"_blank\" rel=\"noopener\">FishBase: <em>Acanthocybium solandri</em></a></p><h2>Book Your Wahoo Charter in San Jose del Cabo</h2>",
+   "why": "Gemini finalisation 2026-12-06: sourced species facts (identification, where/how, Mexican regulation art. 68 when applicable, conservation, links to Fishing Logs), no statistics, no catch probabilities; seasons stay in the existing sections and the fishing calendar.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "roosterfish-fishing-cabo",
+   "find": "<h2>Book Your Roosterfish Charter Today</h2>",
+   "replace": "<h2>Roosterfish: Species Facts</h2><p><strong>Identification:</strong> roosterfish (<em>Nematistius pectoralis</em>) are named for the \"comb\" of seven very long spines on the first dorsal fin, raised when the fish is excited. They have two dark curved bands on a silvery body and are found only in the eastern Pacific, mostly close to sandy beaches and rocky points.</p><p><strong>Regulation:</strong> Mexico's federal fisheries law (Ley General de Pesca y Acuacultura Sustentables, article 68) reserves roosterfish (pez gallo) exclusively for sport and recreational fishing within a 50-nautical-mile coastal strip. See <a href=\"/fishing-license-catch-limits-cabo\">fishing licenses, catch limits and your catch</a>. On our charters roosterfish are always released.</p><p><strong>Recent reports:</strong> <a href=\"/fishing-reports/roosterfish-fishing-san-jose-del-cabo-july2026-8zk48\">a giant roosterfish, July 2026</a>, <a href=\"/fishing-reports/roosterfish-fishing-san-jose-del-cabo-june2026\">a roosterfish catch and release, June 2026</a> and our weekly <a href=\"/fishing-reports/category/San%20Jose%20del%20Cabo%20Fishing%20Log\">San José del Cabo Fishing Logs</a>.</p><p><strong>Sources:</strong> <a href=\"https://www.fishbase.se/summary/Nematistius-pectoralis.html\" target=\"_blank\" rel=\"noopener\">FishBase: <em>Nematistius pectoralis</em></a></p><h2>Book Your Roosterfish Charter Today</h2>",
+   "why": "Gemini finalisation 2026-12-06: sourced species facts (identification, where/how, Mexican regulation art. 68 when applicable, conservation, links to Fishing Logs), no statistics, no catch probabilities; seasons stay in the existing sections and the fishing calendar.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "tuna-fishing-cabo",
+   "find": "If you catch tuna and choose to keep it within Mexican fishing regulations, our team can explain available fish-cleaning options and help you find local restaurants that may prepare your catch. Please confirm availability and any additional fees before your trip.",
+   "replace": "If you keep tuna within Mexican fishing regulations, have it cleaned and filleted at the marina (paid service), then let a local restaurant cook it: see <a href=\"/fishing-license-catch-limits-cabo#hook-and-cook\">how \"hook and cook\" works in San José del Cabo</a>.",
+   "why": "Hook & cook (owner confirmation 2026-12-06): one explanation on the licence page, short pointer here instead of a repeated vague paragraph.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "dorado-fishing-cabo",
+   "find": "<p>If you choose to keep your catch within Mexican sportfishing regulations, our team can explain available fish-cleaning options and suggest local restaurants that may prepare your fish.</p><p>Please confirm available services and any additional fees before your trip.</p>",
+   "replace": "<p>If you keep your dorado within Mexican sportfishing regulations, have it cleaned and filleted at the marina (paid service), then let a local restaurant cook it: see <a href=\"/fishing-license-catch-limits-cabo#hook-and-cook\">how \"hook and cook\" works in San José del Cabo</a>.</p>",
+   "why": "Hook & cook pointer (consolidation).",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "wahoo-fishing-cabo",
+   "find": "If you choose to keep your catch within Mexican sportfishing regulations, our team can explain available fish-cleaning and preparation options.</p><p>Some local restaurants in San José del Cabo may also offer preparation services for freshly caught fish. Please confirm availability, handling requirements, and any additional fees before your trip.",
+   "replace": "If you keep your wahoo within Mexican sportfishing regulations, have it cleaned and filleted at the marina (paid service), then let a local restaurant cook it: see <a href=\"/fishing-license-catch-limits-cabo#hook-and-cook\">how \"hook and cook\" works in San José del Cabo</a>.",
+   "why": "Hook & cook pointer (consolidation).",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "family-fishing-charters-san-jose-del-cabo",
+   "find": "Final pricing depends on the selected boat, group size, and charter details.",
+   "replace": "Final pricing depends on the selected boat and trip length; your group size decides which boats fit.",
+   "why": "Price transparency 2026-12-06: the booking system prices per boat and trip length (worker/booking/pricing.ts), never per person; group size only decides which boats fit.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "family-fishing-charters-san-jose-del-cabo",
+   "find": "Final prices depend on the boat and group size.",
+   "replace": "Final prices depend on the boat and trip length; your group size decides which boats fit.",
+   "why": "Price transparency 2026-12-06: the booking system prices per boat and trip length (worker/booking/pricing.ts), never per person; group size only decides which boats fit.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "fish-species",
+   "find": "Final prices depend on the boat and group size.",
+   "replace": "Final prices depend on the boat and trip length; your group size decides which boats fit.",
+   "why": "Price transparency 2026-12-06: the booking system prices per boat and trip length (worker/booking/pricing.ts), never per person; group size only decides which boats fit.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "home",
+   "find": "Larger group options are available, with final pricing depending on the selected vessel, passenger count, and trip details.",
+   "replace": "Larger group options are available on our bigger boats; final pricing depends on the selected vessel and trip length.",
+   "why": "Price transparency 2026-12-06: prices are per boat and trip length (pricing.ts), never per passenger; group size only decides which boats fit. Fixes a contradiction with \"per boat, not per person\" on the cost page.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "home",
+   "find": "Final prices depend on the boat, passenger count, availability, and trip details.",
+   "replace": "Final prices depend on the boat and trip length (priced per boat, not per person).",
+   "why": "Price transparency 2026-12-06: prices are per boat and trip length (pricing.ts), never per passenger; group size only decides which boats fit. Fixes a contradiction with \"per boat, not per person\" on the cost page.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "cabo-fishing",
+   "find": "Larger group options are available, with final pricing depending on the selected vessel, passenger count, and trip details.",
+   "replace": "Larger group options are available on our bigger boats; final pricing depends on the selected vessel and trip length.",
+   "why": "Price transparency 2026-12-06: prices are per boat and trip length (pricing.ts), never per passenger; group size only decides which boats fit. Fixes a contradiction with \"per boat, not per person\" on the cost page.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "cabo-fishing",
+   "find": "Final prices depend on the boat, passenger count, availability, and trip details.",
+   "replace": "Final prices depend on the boat and trip length (priced per boat, not per person).",
+   "why": "Price transparency 2026-12-06: prices are per boat and trip length (pricing.ts), never per passenger; group size only decides which boats fit. Fixes a contradiction with \"per boat, not per person\" on the cost page.",
+   "date": "2026-12-06"
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"

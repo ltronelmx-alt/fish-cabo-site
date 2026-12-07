@@ -14,12 +14,17 @@ t('…matches the booking system (boat-01 = [6], boats 02–10 = [6,8])', JSON.s
 t('tournaments, custom private charters, extended trips, special arrangements → contact first; then the official booking and deposit process', /For tournament fishing, custom private fishing charters, extended trips, or special arrangements, please contact us/.test(txt) && /These trips are not available as standard options on our online booking form\. Please contact us first to discuss your requirements and pricing\. Once the details are agreed upon, we will guide you through our official booking and deposit process\./.test(txt) && !/not priced or booked/.test(txt));
 t('links: /contact form + chat assistant (opens the site chat), no WhatsApp link, no mailto/email', /<a href="\/contact">contact form<\/a>/.test(a) && /<a href="\/contact" data-efc-chat-open>chat assistant<\/a>/.test(a) && !/wa\.me/.test(page) && !/mailto:/i.test(page));
 t('keywords kept: 6-hour (3/4-day), 8-hour (full-day), private, fishing charters, inshore/offshore, Fishing Boats link', /6-hour \(3\/4-day\)/.test(txt) && /8-hour \(full-day\)/.test(txt) && /private/.test(txt) && /fishing charters/.test(txt) && /inshore fishing or offshore sportfishing/.test(txt) && /href="https:\/\/fish-cabo\.com\/fishing-boats">Fishing Boats/.test(a));
+// 2026-12-06: the comparison used frozen snapshots of 10 Nov 2026 (/tmp/base, /tmp/prodnew), so every later approved FAQ edit
+// (audit 1 Dec: FAQPage schema, deadline answer; parity 2 Dec) made it fail. It now compares the production build of the
+// current production commit (BASEDIST) with the production build of the change under test (NEWDIST).
+const OLDD = process.env.BASEDIST || '/tmp/base/dist';
 const NEW = process.env.NEWDIST || '/tmp/prodnew';
-if (existsSync('/tmp/base/dist/cabo-fishing-faq.html') && existsSync(NEW + '/cabo-fishing-faq.html')) {
-  const old = readFileSync('/tmp/base/dist/cabo-fishing-faq.html', 'utf8'), neu = readFileSync(NEW + '/cabo-fishing-faq.html', 'utf8');
+if (existsSync(OLDD + '/cabo-fishing-faq.html') && existsSync(NEW + '/cabo-fishing-faq.html')) {
+  const old = readFileSync(OLDD + '/cabo-fishing-faq.html', 'utf8'), neu = readFileSync(NEW + '/cabo-fishing-faq.html', 'utf8');
   const meta = (h) => (h.match(/<title>[\s\S]*?<\/title>|<meta [^>]*>|<link rel="canonical"[^>]*>|<script type="application\/ld\+json">[\s\S]*?<\/script>|<h1[\s\S]*?<\/h1>/g) || []).join('|');
-  t('production build: title, meta, canonical, JSON-LD, H1 identical (no FAQPage schema on the page — nothing to sync)', meta(old) === meta(neu) && !/FAQPage/.test(neu));
-  t('production build: every other question/answer unchanged', old.replace(ansOf(old), '') === neu.replace(ansOf(neu), ''));
+  t('production build: title, meta, canonical, JSON-LD (FAQPage included), H1 identical to current production', meta(old) === meta(neu));
+  const nv = (h) => h.replace(/efc-chat\.js\?v=[a-z0-9]+/g, ''); // cache-busting hash of the chat script (same normalisation as faq-boat10)
+  t('production build: every other question/answer unchanged', nv(old.replace(ansOf(old), '')) === nv(neu.replace(ansOf(neu), '')));
 }
 console.log(`\n${results.filter(Boolean).length}/${results.length} passed`);
 process.exit(results.every(Boolean) ? 0 : 1);
