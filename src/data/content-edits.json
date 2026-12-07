@@ -2430,8 +2430,8 @@
   },
   {
    "page": "gordo-banks-fishing",
-   "find": ", and limits are typically 2 fish per angler per day.",
-   "replace": ".",
+   "find": "Dorado are caught on live bait and a variety of lures, and limits are typically 2 fish per angler per day.",
+   "replace": "Dorado are caught on live bait and a variety of lures.",
    "why": "Unsourced catch-limit figure (owner rule 2026-12-02: no unsourced limits).",
    "date": "2026-12-06"
   },

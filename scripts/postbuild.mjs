@@ -258,8 +258,9 @@ writeFileSync(join(DIST, 'sitemap.xml'), sitemapR2);
     // VideoObject (2026-12-06): only on video pages whose YouTube embed has verified facts in src/data/videos-meta.json.
     const yt = /^\/cabo-fishing-videos\/v\//.test(path) && (html.match(/youtube\.com\/embed\/([\w-]{11})/) || [])[1];
     if (yt && VIDEOS[yt] && !html.includes('"VideoObject"')) {
-      const desc = (html.match(/<meta[^>]+name="description"[^>]+content="([^"]*)"|<meta[^>]+content="([^"]*)"[^>]+name="description"/) || []).slice(1).find(Boolean) || name;
-      add.push({ '@context': 'https://schema.org', '@type': 'VideoObject', '@id': `${url}#video`, name, description: strip(desc),
+      // neutral description: the old Squarespace meta descriptions carry typos, first names and "contact us" (POLICE 2026-12-06)
+      const desc = `${name}: sportfishing video from Exotic Fish Cabo, private fishing charters from Puerto Los Cabos Marina, San José del Cabo.`;
+      add.push({ '@context': 'https://schema.org', '@type': 'VideoObject', '@id': `${url}#video`, name, description: desc,
         thumbnailUrl: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, uploadDate: VIDEOS[yt].uploadDate, duration: VIDEOS[yt].duration,
         embedUrl: `https://www.youtube.com/embed/${yt}`, contentUrl: `https://www.youtube.com/watch?v=${yt}`, publisher: { '@id': `${SITE}/#business` } });
       nv++;

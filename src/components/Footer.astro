@@ -242,6 +242,12 @@ const SOCIAL = [
   // Footer menus are open on desktop and collapsed (accordion) on mobile — same as before.
   if (matchMedia('(max-width: 767px)').matches) {
     document.querySelectorAll('.ftr-menu').forEach((d) => d.removeAttribute('open'));
+  } else {
+    // desktop: the boxes are always open — headings are labels, not toggles (no focus stop, no collapse)
+    document.querySelectorAll<HTMLElement>('.ftr-menu summary').forEach((s) => {
+      s.tabIndex = -1;
+      s.addEventListener('click', (e) => e.preventDefault());
+    });
   }
   // Premium motion: staggered reveal + pointer tilt/reflection. Disabled for reduced motion; tilt only for fine pointers.
   const ftr = document.querySelector<HTMLElement>('.ftr');
