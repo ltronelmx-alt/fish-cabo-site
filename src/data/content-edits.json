@@ -2473,7 +2473,7 @@
   {
    "page": "marlin-fishing-cabo",
    "find": "<h2>BOOK YOUR MARLIN FISHING TRIP</h2>",
-   "replace": "<h2>Blue Marlin and Striped Marlin: Species Facts</h2><p><strong>Blue marlin</strong> (<em>Makaira nigricans</em>) are deep cobalt blue on top and silvery white below. Their first dorsal fin is lower than the depth of the body, and they are the largest marlin anglers meet off San José del Cabo.</p><p><strong>Striped marlin</strong> (<em>Kajikia audax</em>) are smaller, with a tall, pointed first dorsal fin and pale blue vertical stripes along the sides. They prefer water of about 20–25 °C (68–77 °F). Black marlin and sailfish are also caught in the area; your crew identifies every billfish before it is released.</p><p><strong>Where and how:</strong> marlin are an offshore target around the banks and canyons off San José del Cabo, such as <a href=\"/gordo-banks-fishing\">Gordo Banks</a> and <a href=\"/iman-bank-fishing-san-jose-del-cabo\">Iman Bank</a>, usually by trolling lures or slow-trolling live bait; see <a href=\"/cabo-fishing-techniques\">Cabo fishing techniques</a>. Seasons are described above and on our <a href=\"/fishing-calendar\">fishing calendar</a>.</p><p><strong>Regulation and conservation:</strong> Mexico's federal fisheries law (Ley General de Pesca y Acuacultura Sustentables, article 68) reserves marlin, sailfish and swordfish exclusively for sport and recreational fishing within a 50-nautical-mile coastal strip. See <a href=\"/fishing-license-catch-limits-cabo\">fishing licenses, catch limits and your catch</a>. We practice catch-and-release for billfish, and circle hooks are recommended when natural bait is used.</p><p><strong>Recent reports:</strong> read a <a href=\"/fishing-reports/grander-marlin-fishing-san-jose-del-cabo\">marlin fishing report from San José del Cabo</a> and our weekly <a href=\"/fishing-reports/category/San%20Jose%20del%20Cabo%20Fishing%20Log\">San José del Cabo Fishing Logs</a>.</p><p><strong>Sources:</strong> <a href=\"https://www.fishbase.se/summary/Makaira-nigricans.html\" target=\"_blank\" rel=\"noopener\">FishBase: <em>Makaira nigricans</em></a> · <a href=\"https://www.fishbase.se/summary/Kajikia-audax.html\" target=\"_blank\" rel=\"noopener\">FishBase: <em>Kajikia audax</em></a> · <a href=\"https://www.fisheries.noaa.gov/species/pacific-blue-marlin\" target=\"_blank\" rel=\"noopener\">NOAA Fisheries: Pacific blue marlin</a> · <a href=\"https://www.fisheries.noaa.gov/species/striped-marlin\" target=\"_blank\" rel=\"noopener\">NOAA Fisheries: striped marlin</a></p><h2>BOOK YOUR MARLIN FISHING TRIP</h2>",
+   "replace": "<h2>Blue Marlin and Striped Marlin: Species Facts</h2><p><strong>Blue marlin</strong> (<em>Makaira nigricans</em>) are deep cobalt blue on top and silvery white below. Their first dorsal fin is lower than the depth of the body, and they grow larger than striped marlin.</p><p><strong>Striped marlin</strong> (<em>Kajikia audax</em>) are smaller, with a tall, pointed first dorsal fin and pale blue vertical stripes along the sides. They prefer water of about 20–25 °C (68–77 °F). Black marlin and sailfish are also caught in the area; your crew identifies every billfish before it is released.</p><p><strong>Where and how:</strong> marlin are an offshore target around the banks and canyons off San José del Cabo, such as <a href=\"/gordo-banks-fishing\">Gordo Banks</a> and <a href=\"/iman-bank-fishing-san-jose-del-cabo\">Iman Bank</a>, usually by trolling lures or slow-trolling live bait; see <a href=\"/cabo-fishing-techniques\">Cabo fishing techniques</a>. Seasons are described above and on our <a href=\"/fishing-calendar\">fishing calendar</a>.</p><p><strong>Regulation and conservation:</strong> Mexico's federal fisheries law (Ley General de Pesca y Acuacultura Sustentables, article 68) reserves marlin, sailfish and swordfish exclusively for sport and recreational fishing within a 50-nautical-mile coastal strip. See <a href=\"/fishing-license-catch-limits-cabo\">fishing licenses, catch limits and your catch</a>. We practice catch-and-release for billfish, and circle hooks are recommended when natural bait is used.</p><p><strong>Recent reports:</strong> read a <a href=\"/fishing-reports/grander-marlin-fishing-san-jose-del-cabo\">marlin fishing report from San José del Cabo</a> and our weekly <a href=\"/fishing-reports/category/San%20Jose%20del%20Cabo%20Fishing%20Log\">San José del Cabo Fishing Logs</a>.</p><p><strong>Sources:</strong> <a href=\"https://www.fishbase.se/summary/Makaira-nigricans.html\" target=\"_blank\" rel=\"noopener\">FishBase: <em>Makaira nigricans</em></a> · <a href=\"https://www.fishbase.se/summary/Kajikia-audax.html\" target=\"_blank\" rel=\"noopener\">FishBase: <em>Kajikia audax</em></a> · <a href=\"https://www.fisheries.noaa.gov/species/pacific-blue-marlin\" target=\"_blank\" rel=\"noopener\">NOAA Fisheries: Pacific blue marlin</a> · <a href=\"https://www.fisheries.noaa.gov/species/striped-marlin\" target=\"_blank\" rel=\"noopener\">NOAA Fisheries: striped marlin</a></p><h2>BOOK YOUR MARLIN FISHING TRIP</h2>",
    "why": "Gemini finalisation 2026-12-06: sourced species facts (identification, where/how, Mexican regulation art. 68 when applicable, conservation, links to Fishing Logs), no statistics, no catch probabilities; seasons stay in the existing sections and the fishing calendar.",
    "date": "2026-12-06"
   },
@@ -2573,6 +2573,48 @@
    "find": "Final prices depend on the boat, passenger count, availability, and trip details.",
    "replace": "Final prices depend on the boat and trip length (priced per boat, not per person).",
    "why": "Price transparency 2026-12-06: prices are per boat and trip length (pricing.ts), never per passenger; group size only decides which boats fit. Fixes a contradiction with \"per boat, not per person\" on the cost page.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "fishing-boats",
+   "find": "Final pricing depends on the boat, group size, trip duration, and availability",
+   "replace": "Final pricing depends on the boat and trip duration (your group size decides which boats fit), subject to availability",
+   "why": "Price transparency 2026-12-06 (POLICE): prices are per boat and trip length (pricing.ts); group size only decides which boats fit.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "fishing-boats",
+   "find": "Prices vary depending on the boat, group size, trip duration, and availability",
+   "replace": "Prices vary by boat and trip duration (priced per boat, not per person), subject to availability",
+   "why": "Price transparency 2026-12-06 (POLICE): prices are per boat and trip length (pricing.ts); group size only decides which boats fit.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "fishing-charters",
+   "find": "Prices vary by boat and group size",
+   "replace": "Prices vary by boat and trip length (priced per boat, not per person)",
+   "why": "Price transparency 2026-12-06 (POLICE): prices are per boat and trip length (pricing.ts); group size only decides which boats fit.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "contact",
+   "find": "Final pricing depends on the selected boat, group size, and trip duration",
+   "replace": "Final pricing depends on the selected boat and trip duration (your group size decides which boats fit)",
+   "why": "Price transparency 2026-12-06 (POLICE): prices are per boat and trip length (pricing.ts); group size only decides which boats fit.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "deep-sea-fishing-charters",
+   "find": "All charters are private, with pricing depending on the selected boat and group size",
+   "replace": "All charters are private, priced per boat and trip length; your group size decides which boats fit",
+   "why": "Price transparency 2026-12-06 (POLICE): prices are per boat and trip length (pricing.ts); group size only decides which boats fit.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "deep-sea-fishing-cabo",
+   "find": "All trips are private, with final pricing depending on the selected boat and group size",
+   "replace": "All trips are private, priced per boat and trip length; your group size decides which boats fit",
+   "why": "Price transparency 2026-12-06 (POLICE): prices are per boat and trip length (pricing.ts); group size only decides which boats fit.",
    "date": "2026-12-06"
   }
  ],

@@ -46,7 +46,7 @@ for (const w of widths) {
       for (let i = 0; i < leaf.length; i++) for (let j = i + 1; j < leaf.length; j++) {
         const a = leaf[i], c = leaf[j];
         if (a.contains(c) || c.contains(a)) continue;
-        const heroBg = (e) => e.tagName === 'IMG' && e.closest('.hero, .o-hero, .banner, .efd-hero, .efd-fleet'); // home hero + fleet band: full-bleed photos composed under the text by design (2026-12-06)
+        const heroBg = (e) => e.tagName === 'IMG' && (e.closest('.hero, .o-hero, .banner, .efd-hero') || (e.closest('.efd-fleet') && !e.closest('a, li, .card'))); // home hero + fleet band background layers: full-bleed photos composed under the text by design (2026-12-06)
         if (heroBg(a) || heroBg(c)) continue;
         const A = LB[i], C = LB[j];
         const ox = Math.min(A.r, C.r) - Math.max(A.x, C.x), oy = Math.min(A.b, C.b) - Math.max(A.y, C.y);
