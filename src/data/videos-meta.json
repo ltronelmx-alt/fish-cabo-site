@@ -1,0 +1,11 @@
+{
+  "_doc": "VideoObject facts read on YouTube (watch page uploadDate + duration) on 2026-12-06. Used by scripts/postbuild.mjs. Never invent: only videos listed here get a VideoObject.",
+  "videos": {
+    "dm-FvMgl2tE": { "uploadDate": "2023-11-29T09:04:17-08:00", "duration": "PT14M31S" },
+    "XgY5A9CWPkY": { "uploadDate": "2023-11-29T09:07:23-08:00", "duration": "PT14M31S" },
+    "oM5Mk62gMv0": { "uploadDate": "2023-11-29T08:48:23-08:00", "duration": "PT14M31S" },
+    "x_P6oLE8EiA": { "uploadDate": "2022-06-15T22:40:46-07:00", "duration": "PT6M43S" },
+    "PxMRJI9Th6Y": { "uploadDate": "2017-02-06T15:53:18-08:00", "duration": "PT3M34S" },
+    "oxFAKyreAd0": { "uploadDate": "2018-10-22T21:23:36-07:00", "duration": "PT3M56S" }
+  }
+}

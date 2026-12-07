@@ -221,7 +221,8 @@ writeFileSync(join(DIST, 'sitemap.xml'), sitemapR2);
   const BOATS = Object.fromEntries(JSON.parse(readFileSync('src/data/boat-showcase.json', 'utf8')).boats.map((b) => [b.slug, b.name]));
   const SECTION = { 'fishing-boats': 'Fishing Boats', 'fishing-reports': 'Fishing Reports', 'cabo-fishing-videos': 'Cabo Fishing Videos' };
   const strip = (s) => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
-  let nb = 0, ns = 0;
+  const VIDEOS = JSON.parse(readFileSync('src/data/videos-meta.json', 'utf8')).videos;
+  let nb = 0, ns = 0, nv = 0;
   for (const f of walkH(DIST)) {
     const rel = relative(DIST, f).replace(/\\/g, '/');
     if (/^(admin|booking-admin|book-now\/|404)/.test(rel)) continue;
@@ -254,12 +255,22 @@ writeFileSync(join(DIST, 'sitemap.xml'), sitemapR2);
         provider: { '@id': `${SITE}/#business` }, areaServed: { '@type': 'Place', name: 'San José del Cabo, Baja California Sur, Mexico' } });
       ns++;
     }
+    // VideoObject (2026-12-06): only on video pages whose YouTube embed has verified facts in src/data/videos-meta.json.
+    const yt = /^\/cabo-fishing-videos\/v\//.test(path) && (html.match(/youtube\.com\/embed\/([\w-]{11})/) || [])[1];
+    if (yt && VIDEOS[yt] && !html.includes('"VideoObject"')) {
+      // neutral description: the old Squarespace meta descriptions carry typos, first names and "contact us" (POLICE 2026-12-06)
+      const desc = `${name}: sportfishing video from Exotic Fish Cabo, private fishing charters from Puerto Los Cabos Marina, San José del Cabo.`;
+      add.push({ '@context': 'https://schema.org', '@type': 'VideoObject', '@id': `${url}#video`, name, description: desc,
+        thumbnailUrl: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, uploadDate: VIDEOS[yt].uploadDate, duration: VIDEOS[yt].duration,
+        embedUrl: `https://www.youtube.com/embed/${yt}`, contentUrl: `https://www.youtube.com/watch?v=${yt}`, publisher: { '@id': `${SITE}/#business` } });
+      nv++;
+    }
     if (!add.length) continue;
     const tags = add.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('');
     html = html.replace('</head>', tags + '</head>');
     writeFileSync(f, html);
   }
-  console.log(`postbuild: JSON-LD added — BreadcrumbList on ${nb} pages, Service on ${ns} boat pages`);
+  console.log(`postbuild: JSON-LD added — BreadcrumbList on ${nb} pages, Service on ${ns} boat pages, VideoObject on ${nv} video pages`);
 }
 
 writeFileSync(

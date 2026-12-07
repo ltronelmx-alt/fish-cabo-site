@@ -2413,6 +2413,62 @@
    "page": "fishing-guide-for-newbies",
    "find": "And Mexican law prohibits filleting on board — that's not the crew being difficult, it's about controlling species at the dock.",
    "replace": "Fish are never filleted on board: cleaning and filleting is a paid service offered at the marina."
+  },
+  {
+   "page": "gordo-banks-fishing",
+   "find": "<h2><strong>Our Fleet of Pangas and Boats</strong></h2><p>Exotic Fish Cabo offers private fishing charters departing from Puerto Los Cabos Marina in San José del Cabo. Our team helps guests choose a suitable fishing boat based on group size, trip duration, and availability.</p><p>Our 6-hour and 8-hour private fishing trips include an experienced local captain, crew, fishing rods, reels, and basic tackle. Boat capacity, onboard amenities, and additional services vary depending on the selected charter. We confirm these details before booking so you know what to expect.</p><p>For anglers interested in Gordo Banks fishing, our team can help plan an offshore trip based on seasonal fishing opportunities and the selected boat. The captain determines the fishing locations according to weather, sea conditions, and safety. Access to Gordo Banks cannot be guaranteed on every trip.</p>",
+   "replace": "",
+   "why": "P0 duplicates 2026-12-06: section repeated \"Why Choose\" + \"What's Included\" (same facts); removed, facts kept in those sections. Access caveat kept in the booking section.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "gordo-banks-fishing",
+   "find": "<h3><strong>Book Your Gordo Banks Fishing Charter Today</strong></h3><p>Ready to experience Gordo Banks fishing in Los Cabos?</p><p>Exotic Fish Cabo offers private fishing charters departing from Puerto Los Cabos Marina in San José del Cabo. Our experienced local captains help anglers explore seasonal fishing opportunities for yellowfin tuna, wahoo, dorado, marlin, and other game fish.</p><p>Choose a private 6-hour or 8-hour fishing adventure and let our team help you plan a memorable day on the Sea of Cortez.</p><p>Explore our private fishing charter options for current pricing, availability, and booking details.</p><p><strong>Contact us today to book your charter. Whether you're seeking tuna, wahoo, dorado, or striped marlin, the Gordo Banks await with unforgettable fishing action.</strong></p>",
+   "replace": "<h3><strong>Boats for Gordo Banks</strong></h3>",
+   "why": "P0 duplicates 2026-12-06: second booking section repeated the first one and the intro; kept only its unique part (boat list + CTA). Removed \"Contact us today to book\" (every guest books through /book-now).",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "gordo-banks-fishing",
+   "find": "Dorado are caught on live bait and a variety of lures, and limits are typically 2 fish per angler per day.",
+   "replace": "Dorado are caught on live bait and a variety of lures.",
+   "why": "Unsourced catch-limit figure (owner rule 2026-12-02: no unsourced limits).",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "gordo-banks-fishing",
+   "find": "Located <strong>21 miles from the center of Cabo San Lucas</strong> and just <strong>10 miles from the airport</strong>,",
+   "replace": "About <strong>38 km (23 miles) by road from Cabo San Lucas</strong> and <strong>18 km (11 miles) from the airport</strong>,",
+   "why": "Distances aligned with the Google Maps figures verified on 2026-12-01 and used on the rest of the site.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "gordo-banks-fishing",
+   "find": "Booking a private fishing charter with Exotic Fish Cabo is easy. Contact our team with your preferred fishing date, group size, and target species, and we'll help you select a suitable trip.",
+   "replace": "Booking a private fishing charter with Exotic Fish Cabo is easy: <a href=\"/book-now\">pick a boat and a date online</a> and see your exact price before giving any personal details.",
+   "why": "Every guest books through /book-now (owner rule).",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "gordo-banks-fishing",
+   "find": "Prices vary depending on the selected boat and group size.",
+   "replace": "Prices depend on the selected boat and trip length.",
+   "why": "Prices are per boat and duration, not per group size.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "gordo-banks-fishing",
+   "find": "Gordo Banks is one of the fishing areas we may visit when conditions permit. The final fishing location is determined by the captain based on safety, weather, and fish activity.</p><p>Advance booking is recommended, especially during popular fishing seasons. Contact us to confirm availability, inclusions, and meeting instructions.",
+   "replace": "Gordo Banks is one of the fishing areas we may visit when conditions permit; access cannot be guaranteed on every trip. The final fishing location is determined by the captain based on safety, weather, and fish activity.</p><p>Advance booking is recommended, especially during popular fishing seasons. Bookings close at 3:00 PM (Los Cabos local time) the day before your trip.",
+   "why": "Booking rule (3:00 PM deadline) instead of \"contact us\"; access caveat moved here from the removed fleet section.",
+   "date": "2026-12-06"
+  },
+  {
+   "page": "gordo-banks-fishing",
+   "find": "Fishing licenses, live bait, food, drinks, fish-cleaning services, and other arrangements depend on your selected charter and will be confirmed before booking.",
+   "replace": "Fishing licenses (if applicable) and live bait are not included and are paid in cash at the marina. Fish cleaning and filleting are a paid service at the marina. Food and drinks depend on the selected boat.",
+   "why": "Aligned with the official inclusions used site-wide (FAQ, boat pages, owner rule 2026-12-02).",
+   "date": "2026-12-06"
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"
