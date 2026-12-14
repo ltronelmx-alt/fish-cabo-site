@@ -5,6 +5,7 @@
 // capacities (src/data/boats.json), inclusions, deposit/balance/payment methods (/book-now) and the weather rule (Terms §10).
 // No exact per-boat price: the exact price is only shown on /book-now after SHOW MY PRICE.
 // Rendered with the same components as every other content page (OriginalPage), so it looks native.
+import { entityScript } from '../lib/geo-ld';
 import Base from '../layouts/Base.astro';
 import OriginalPage from '../components/OriginalPage.astro';
 import showcase from '../data/boat-showcase.json';
@@ -84,6 +85,7 @@ const head = [
   ...(ogImg ? [`<meta property="og:image" content="${ogImg}"/>`, `<meta property="og:image:alt" content="${esc(HERO.alt)}"/>`, `<meta name="twitter:image" content="${ogImg}"/>`] : []),
   `<meta name="twitter:card" content="summary_large_image"/>`, `<meta name="twitter:title" content="${esc(TITLE)}"/>`, `<meta name="twitter:description" content="${esc(DESC)}"/>`,
   `<script type="application/ld+json">${JSON.stringify(ld)}</script>`,
+  entityScript('business'), // Fort Knox 2026-12-13: the single business entity is on every indexable page
 ];
 const page = { lang: 'en-US', head, bodyLd: [], sections: [
   { theme: 'black', bg: HERO, blocks: [{ kind: 'text' as const, html: '<h1>How Much Does a Fishing Charter Cost in San José del Cabo?</h1>', ga: [1, 2, 10, 26], dom: 0 }] },

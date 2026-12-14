@@ -254,6 +254,14 @@ export function customerWiseExpired(r: Res) {
 }
 
 /** Exceptions only (payment received for a date that is no longer available, etc.) — needs owner action. */
+/** A SECOND card payment arrived for a booking that is already CONFIRMED (two payment tabs, or a Stripe expiry that
+ * failed). The booking keeps its date and status; only the extra charge needs the owner's attention (Fort Knox, 2026-12-13). */
+export function ownerDuplicatePayment(r: Res, details: string, adminUrl = ADMIN_URL) {
+  const head = 'ACTION REQUIRED — a second card payment was received for a booking that is ALREADY CONFIRMED. The booking and its date are unchanged. No automatic refund was made: refund the extra payment in Stripe yourself.';
+  const rows: [string, string][] = [['CUSTOMER EMAIL', r.email || '(no email given)'], ['Status', `${r.status} — unchanged, date still held`], ['Original payment', r.stripe_payment_intent || r.payment_ref || '(see Stripe)'], ...tripRows(r), ...customerRows(r)];
+  return { subject: `${test(r)}⚠️ ACTION REQUIRED — duplicate payment on confirmed booking — ${r.ref}`, text: `${head}\n\n${details}\n\n${lines(rows)}\n\n${adminUrl}`, html: wrap('ACTION REQUIRED — duplicate payment', `<p style="padding:12px 14px;background:#fef3c7;border-left:5px solid #b45309;font-weight:700">${esc(head)}</p><p><strong>${esc(details)}</strong></p>${table(rows)}<p><a href="${esc(adminUrl)}">${esc(adminUrl)}</a></p>`) };
+}
+
 export function ownerException(r: Res, problem: string, adminUrl = ADMIN_URL) {
   const head = 'ACTION REQUIRED — money was received but this booking is NOT confirmed. The customer has NOT received a deposit receipt. No automatic refund was made: refund the customer or offer another date yourself.';
   const rows: [string, string][] = [['CUSTOMER EMAIL', r.email || '(no email given)'], ['Status', `${r.status} — NOT CONFIRMED`], ['Payment reference', r.payment_ref || r.stripe_payment_intent || '(see Stripe)'], ...tripRows(r), ...customerRows(r)];

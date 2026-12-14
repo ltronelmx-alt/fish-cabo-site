@@ -46,6 +46,8 @@ import REDIRECTS from '../src/data/redirects.json';
 import { publishNotify } from './notify';
 import { gscNotify } from './gsc-notify';
 import { apiAssist } from './booking/assist';
+import { db, type BEnv } from './booking/core';
+import { rateLimit } from './booking/util';
 import { apiBoats, apiAvailability, apiOptions, apiQuote, apiSummary, apiReserve, apiStatus, apiCancelCheckout, apiPay, apiStripeWebhook, cron, isProductionEnv, isStagingEnv, adminUrl, bookingOpen } from './booking/core';
 import { adminPage, adminApi } from './booking/admin';
 import { apiPaypalReturn, apiPaypalWebhook } from './booking/paypal';
@@ -105,6 +107,8 @@ async function contact(request: Request, env: Env) {
   let fd: FormData;
   try { fd = await request.formData(); } catch { return json({ ok: false, error: 'Invalid form' }, 400); }
   if ((fd.get('website') as string)?.length) return json({ ok: true }); // honeypot: silently ignore bots
+  // Fort Knox 2026-12-13: at most 5 contact messages per address per hour (Turnstile stays the main shield)
+  if (!(await rateLimit(await db(env as unknown as BEnv), `contact:${request.headers.get('cf-connecting-ip') || 'local'}`, 5, 3600))) return json({ ok: false, error: 'Too many messages. Please try again later or use the chat.' }, 429);
   const get = (k: string, max = 200) => String(fd.get(k) ?? '').trim().slice(0, max);
   const data = {
     firstName: get('fname', 80), lastName: get('lname', 80), email: get('email', 120), phone: get('phone', 40), date: get('date', 20),

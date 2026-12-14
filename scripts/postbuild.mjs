@@ -36,7 +36,7 @@ const headers = `/*
 ${isProd ? '' : '  X-Robots-Tag: noindex, nofollow\n'}
 /admin/*
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-eval' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.github.com https://github.com https://unpkg.com https://*.githubusercontent.com; frame-src 'self' blob:; font-src 'self' data: https://unpkg.com; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.github.com https://github.com https://unpkg.com https://*.githubusercontent.com; frame-src 'self' blob:; font-src 'self' data: https://unpkg.com; frame-ancestors 'none'
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
 
@@ -154,7 +154,8 @@ const sources = (p) => {
   if (p === '/book-now') return ['src/pages/book-now.astro'];
   if (p.startsWith('/fishing-reports')) return [];
   if (NEW_PAGES.includes(p)) return [`src/pages${p}.astro`];
-  return [`src/data/original${p}.json`];
+  // Fort Knox 2026-12-13: pages written as .astro files (the 3 guides) also get their real git date
+  return [`src/data/original${p}.json`, `src/pages${p}.astro`];
 };
 const lastmodOf = (p, orig) => {
   const d = [orig || ''];

@@ -27,6 +27,11 @@ const summaryApi = async (boat, hours) => { const r = await fetch(BASE + '/api/b
 const fmt = (d) => d.toISOString().slice(0, 10);
 const todayLocal = new Date(Date.now() - 7 * 3600e3).toISOString().slice(0, 10);
 const day = (k) => fmt(new Date(Date.parse(todayLocal + 'T00:00:00Z') + k * 864e5));
+// Fort Knox 2026-12-13: test dates never fall on a date blocked by the owner's imported manual bookings
+// (worker/booking/schema.ts MANUAL_BOOKINGS), whatever day the suite runs — the assertions themselves are unchanged.
+const MANUAL_BLOCKS = { 'boat-02': ['2026-11-21'], 'boat-04': ['2026-12-15'], 'boat-06': ['2027-01-19'] };
+const dayFor = (boat, k) => { let d = day(k); while ((MANUAL_BLOCKS[boat] || []).includes(d)) d = day(++k); return d; };
+
 const form = (o) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.set(k, String(v)); return f; };
 let ipN = 0;
 const reserve = async (boat, date, payment = 'paypal', hours = 6) => { const r = await fetch(BASE + '/api/booking/reserve', { method: 'POST', headers: { origin: BASE, 'cf-connecting-ip': `198.18.0.${++ipN % 250}` }, body: form({ fname: 'Pay', lname: 'Pal', email: 'pp@example.test', phone: '+1 555 010 2222', date, people: 2, duration: hours, boat, message: 'PayPal test', payment }) }); return [r.status, await r.json().catch(() => ({}))]; };
@@ -66,7 +71,7 @@ if (PHASE === 'off') {
   // ---------- server refuses any PayPal attempt ----------
   clearRL();
   const n0 = sql('SELECT COUNT(*) n FROM reservations')[0].n;
-  const [s, j] = await reserve('boat-04', day(40));
+  const [s, j] = await reserve('boat-04', dayFor('boat-04', 40));
   t('reserve with PayPal → 503 PAYPAL_UNAVAILABLE, no reservation, date stays available', s === 503 && j.code === 'PAYPAL_UNAVAILABLE' && sql('SELECT COUNT(*) n FROM reservations')[0].n === n0, JSON.stringify(j));
   const rp = await fetch(`${BASE}/api/booking/paypal/return?ref=EFC-AAAAAA&t=${'a'.repeat(48)}&token=X`, { redirect: 'manual' });
   t('PayPal return URL with a fake booking → redirect to "not found", nothing captured', rp.status === 303 && /m=notfound/.test(rp.headers.get('location') || ''));
@@ -219,7 +224,7 @@ if (PHASE === 'off') {
     [ws, wj] = await hook({ id: 'WH-EV-3', event_type: 'CHECKOUT.ORDER.APPROVED', resource: { id: o.id, status: 'APPROVED' } });
     t('customer approved then closed the browser → webhook CHECKOUT.ORDER.APPROVED captures and confirms', ws === 200 && wj.result === 'confirmed' && res(j.ref).status === 'CONFIRMED' && captures === 2, JSON.stringify({ ws, wj, captures }));
     // ---------- wrong amount ----------
-    [s, j] = await reserve('boat-02', day(53)); o = orderOf(j.redirect);
+    [s, j] = await reserve('boat-02', dayFor('boat-02', 53)); o = orderOf(j.redirect);
     mock.wrongAmount = { value: '1.00', currency_code: 'USD' };
     loc = await back(await approve(o.id)); mock.wrongAmount = null;
     t('captured amount ≠ expected → PAYMENT_EXCEPTION (owner alerted), date released, not confirmed', res(j.ref).status === 'PAYMENT_EXCEPTION' && res(j.ref).holds_slot === 0);

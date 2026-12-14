@@ -21,7 +21,7 @@ export async function gscNotify(request: Request, env: Env & { NOTIFY_TEST_JWKS?
   try {
     await verifyOidc((request.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''), jwks, { audience: AUDIENCE, workflow: WORKFLOW });
   } catch (e) {
-    return json({ ok: false, error: 'unauthorized', detail: (e as Error).message }, 401);
+    return json({ ok: false, error: 'unauthorized', ...(local ? { detail: (e as Error).message } : {}) }, 401); // no detail outside local tests
   }
   let body: { kind?: string; items?: { url?: string; title?: string; note?: string }[]; detail?: string; runUrl?: string; test?: boolean };
   try { body = await request.json(); } catch { return json({ ok: false, error: 'bad json' }, 400); }

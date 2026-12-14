@@ -54,6 +54,11 @@ const admin = async (p, body, extra = {}) => { const r = await fetch(BASE + '/ap
 const fmt = (d) => d.toISOString().slice(0, 10);
 const todayLocal = new Date(Date.now() - 7 * 3600e3).toISOString().slice(0, 10); // America/Mazatlan = UTC−7
 const day = (k) => fmt(new Date(Date.parse(todayLocal + 'T00:00:00Z') + k * 864e5));
+// Fort Knox 2026-12-13: test dates never fall on a date blocked by the owner's imported manual bookings
+// (worker/booking/schema.ts MANUAL_BOOKINGS), whatever day the suite runs — the assertions themselves are unchanged.
+const MANUAL_BLOCKS = { 'boat-02': ['2026-11-21'], 'boat-04': ['2026-12-15'], 'boat-06': ['2027-01-19'] };
+const dayFor = (boat, k) => { let d = day(k); while ((MANUAL_BLOCKS[boat] || []).includes(d)) d = day(++k); return d; };
+
 const form = (o) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.set(k, String(v)); return f; };
 const customer = (boat, date, duration = 6, payment = 'stripe', extra = {}) => ({ fname: 'Test', lname: 'Customer', email: 'customer@example.test', phone: '+1 555 010 0000', date, people: 2, duration, boat, message: 'Test booking', payment, ...extra });
 const quote = async (body, headers = { origin: BASE, 'x-efc-quote': '1' }, ip = '192.0.2.10') => { const r = await fetch(BASE + '/api/booking/quote', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip, ...headers }, body: JSON.stringify(body) }); return [r.status, await r.json().catch(() => ({}))]; };
@@ -92,13 +97,13 @@ try {
   t('19 quotes = approved total price (Wise) + card price = total + ceil(deposit / 0.925) − deposit (net deposit preserved), one combination per answer, no deposit/grid', qok, qinfo);
   [s, j] = await quote({ boat: 'boat-01', hours: 8, date: day(200) });
   t('Boat #1 8 hours → refused (not offered)', s === 409 && j.code === 'DURATION' && !('total' in j));
-  [s, j] = await quote({ boat: 'boat-02', hours: 7, date: day(200) });
+  [s, j] = await quote({ boat: 'boat-02', hours: 7, date: dayFor('boat-02', 200) });
   t('invalid duration → 400', s === 400);
-  [s, j] = await quote({ boat: 'boat-02', hours: 6, date: day(200) }, { origin: BASE });
+  [s, j] = await quote({ boat: 'boat-02', hours: 6, date: dayFor('boat-02', 200) }, { origin: BASE });
   t('quote without the page header → 403 (no plain API scraping)', s === 403);
-  [s, j] = await quote({ boat: 'boat-02', hours: 6, date: day(200) }, { origin: 'https://evil.example', 'x-efc-quote': '1' });
+  [s, j] = await quote({ boat: 'boat-02', hours: 6, date: dayFor('boat-02', 200) }, { origin: 'https://evil.example', 'x-efc-quote': '1' });
   t('cross-origin quote → 403', s === 403);
-  [s, j] = await quote({ boat: 'boat-02', hours: 6, date: day(0) });
+  [s, j] = await quote({ boat: 'boat-02', hours: 6, date: dayFor('boat-02', 0) });
   t('quote for today (booking deadline 15:00 the day before passed) → refused, no price', s === 409 && j.code === 'CUTOFF' && !('total' in j));
   let sumOk = true, sumInfo = '';
   for (const [id, h] of COMBOS) {
@@ -169,7 +174,7 @@ try {
   [s, j] = await admin('price', { boat: 'boat-01', field: 'price6', value: 12.5 });
   t('price validation (whole USD)', s === 400);
   await admin('price', { boat: 'boat-02', field: 'price6', value: 551 }); await admin('price', { boat: 'boat-02', field: 'price6', value: 550 });
-  t('price edits from the dashboard are recorded (history)', sql(`SELECT COUNT(*) n FROM price_history WHERE boat_id='boat-02'`)[0].n === 2 && (await quote({ boat: 'boat-02', hours: 6, date: day(201) }))[1].total === 550);
+  t('price edits from the dashboard are recorded (history)', sql(`SELECT COUNT(*) n FROM price_history WHERE boat_id='boat-02'`)[0].n === 2 && (await quote({ boat: 'boat-02', hours: 6, date: dayFor('boat-02', 201) }))[1].total === 550);
 
   // ---------------- validation & lead time ----------------
   section = 'Public calendar privacy';
@@ -179,7 +184,7 @@ try {
   [s, j] = await get(`/api/booking/availability?boat=boat-02&month=${todayLocal.slice(0, 7)}`);
   t('current month: no day before today is returned', s === 200 && Object.keys(j.days).every((k) => k >= todayLocal) && Object.keys(j.days)[0] === todayLocal);
   t('only "available" / "unavailable", no reason, no counts, no identities', Object.values(j.days).every((v) => v === 'available' || v === 'unavailable') && !/ref|status|name|email|booked|pending|blocked|too_soon|count|total/i.test(JSON.stringify(j.days)));
-  [s, j] = await get(`/api/booking/availability?boat=boat-02&month=${day(400).slice(0, 7)}`);
+  [s, j] = await get(`/api/booking/availability?boat=boat-02&month=${dayFor('boat-02', 400).slice(0, 7)}`);
   t('beyond the booking window → refused', s === 400);
   [s, j] = await get('/book-now');
   t('/book-now legend: Available / Unavailable only', /Available <i class="l-bk"><\/i>Unavailable/.test(j) && !/>Booked</.test(j));
@@ -287,14 +292,14 @@ try {
   t('unknown event types ignored safely', (await webhook('payment_intent.created', c1.sess))[1].result === 'ignored');
 
   // amount mismatch
-  [s, j] = await reserve(customer('boat-02', day(30)));
+  [s, j] = await reserve(customer('boat-02', dayFor('boat-02', 30)));
   let sx = sessionOf(j.redirect);
   [w1, wj] = await webhook('checkout.session.completed', sx, { amount_total: 100 });
   let stx = await status(sx.params.success_url);
   const exm = sql(`SELECT e.subject, e.body FROM email_log e JOIN reservations r ON r.id=e.reservation_id WHERE r.ref='${stx.ref}' AND e.kind='owner_exception'`)[0];
   t('exception email = clearly "ACTION REQUIRED … NOT confirmed", no receipt to the customer, no refund made', /ACTION REQUIRED — payment received, booking NOT confirmed/.test(exm.subject) && /NOT confirmed/.test(exm.body) && /No automatic refund/.test(exm.body) && emails(stx.ref, 'customer_deposit_receipt').length === 0 && sql(`SELECT COUNT(*) n FROM payments p JOIN reservations r ON r.id=p.reservation_id WHERE r.ref='${stx.ref}' AND p.status='paid'`)[0].n === 1);
   t('amount mismatch → PAYMENT_EXCEPTION, owner alerted, never "confirmed"', wj.result === 'payment_exception' && stx.status === 'PAYMENT_EXCEPTION' && emails(stx.ref, 'owner_exception').length === 1 && emails(stx.ref, 'owner_confirmed').length === 0);
-  t('exception releases the date', (await avail('boat-02', day(30))) === 'available');
+  t('exception releases the date', (await avail('boat-02', dayFor('boat-02', 30))) === 'available');
 
   section = 'Abandon / expiry / late payment';
   // customer leaves Stripe Checkout
@@ -307,17 +312,17 @@ try {
   [w1, wj] = await webhook('checkout.session.completed', sa);
   t('late payment, date still free → re-acquired and CONFIRMED (+ emails once)', wj.result === 'confirmed' && (await status(sa.params.success_url)).status === 'CONFIRMED' && emails(qa.ref, 'owner_confirmed').length === 1);
   // late payment while someone else took the date → exception
-  [s, j] = await reserve(customer('boat-04', day(32)));
+  [s, j] = await reserve(customer('boat-04', dayFor('boat-04', 32)));
   let sA = sessionOf(j.redirect); const qA = qs(sA.params.cancel_url);
   await fetch(BASE + '/api/booking/cancel-checkout', { method: 'POST', headers: { 'content-type': 'application/json', ...H }, body: JSON.stringify({ ref: qA.ref, t: qA.t }) });
-  [s, j] = await reserve(customer('boat-04', day(32), 8));
+  [s, j] = await reserve(customer('boat-04', dayFor('boat-04', 32), 8));
   let sB = sessionOf(j.redirect);
   [w1, wj] = await webhook('checkout.session.completed', sA);
   const stB = await status(sB.params.success_url);
   t('late payment, date taken meanwhile → PAYMENT_EXCEPTION, other customer keeps the date', wj.result === 'payment_exception' && stB.status === 'AWAITING_PAYMENT' && emails(qA.ref, 'owner_confirmed').length === 0 && emails(qA.ref, 'owner_exception').length === 1);
   // checkout.session.expired webhook
   [w1, wj] = await webhook('checkout.session.expired', sB);
-  t('checkout.session.expired → EXPIRED, date released, no email', wj.result === 'released' && (await status(sB.params.success_url)).status === 'EXPIRED' && (await avail('boat-04', day(32))) === 'available' && emails(stB.ref).length === 0);
+  t('checkout.session.expired → EXPIRED, date released, no email', wj.result === 'released' && (await status(sB.params.success_url)).status === 'EXPIRED' && (await avail('boat-04', dayFor('boat-04', 32))) === 'available' && emails(stB.ref).length === 0);
   // hold timeout (no webhook)
   [s, j] = await reserve(customer('boat-05', day(33)));
   let sH = sessionOf(j.redirect);
@@ -337,9 +342,9 @@ try {
   t('a paid checkout can never be canceled by a later retry (no double charge)', rr.status === 'CONFIRMED' && (await reserve(customer('boat-08', day(35))))[0] === 409);
 
   section = 'Concurrency';
-  const burst = await Promise.all(Array.from({ length: 8 }, (_, k) => reserve(customer('boat-06', day(40), k % 2 ? 8 : 6, k % 3 ? 'stripe' : 'wise'))));
+  const burst = await Promise.all(Array.from({ length: 8 }, (_, k) => reserve(customer('boat-06', dayFor('boat-06', 40), k % 2 ? 8 : 6, k % 3 ? 'stripe' : 'wise'))));
   t('8 simultaneous attempts, same boat/day → exactly 1 succeeds', burst.filter(([x]) => x === 200).length === 1 && burst.filter(([x, y]) => x === 409 && y.code === 'UNAVAILABLE').length === 7, JSON.stringify(burst.map(([x]) => x)));
-  t('database: one active reservation for that boat/day', sql(`SELECT COUNT(*) n FROM reservations WHERE boat_id='boat-06' AND date='${day(40)}' AND holds_slot=1`)[0].n === 1);
+  t('database: one active reservation for that boat/day', sql(`SELECT COUNT(*) n FROM reservations WHERE boat_id='boat-06' AND date='${dayFor('boat-06', 40)}' AND holds_slot=1`)[0].n === 1);
 
   section = 'Wise';
   [s, j] = await reserve(customer('boat-07', day(41), 8, 'wise'));
@@ -499,10 +504,10 @@ try {
   t('mark refunded', s === 200 && j.status === 'REFUNDED');
   const c4 = confirmed['boat-04'];
   const c4id = sql(`SELECT id FROM reservations WHERE ref='${c4.ref}'`)[0].id;
-  [s, j] = await admin('action', { id: c4id, action: 'move_date', date: confirmed['boat-04'].date === day(13) ? day(70) : day(70) });
-  t('move date to a free day', s === 200 && (await avail('boat-04', day(70))) === 'unavailable' && (await avail('boat-04', c4.date)) === 'available');
-  [s, j] = await admin('action', { id: c4id, action: 'move_date', date: day(32) === day(32) && confirmed['boat-04'] ? day(70) : day(70) });
-  [s, j] = await reserve(customer('boat-04', day(71)));
+  [s, j] = await admin('action', { id: c4id, action: 'move_date', date: confirmed['boat-04'].date === dayFor('boat-04', 13) ? dayFor('boat-04', 70) : dayFor('boat-04', 70) });
+  t('move date to a free day', s === 200 && (await avail('boat-04', dayFor('boat-04', 70))) === 'unavailable' && (await avail('boat-04', c4.date)) === 'available');
+  [s, j] = await admin('action', { id: c4id, action: 'move_date', date: dayFor('boat-04', 32) === dayFor('boat-04', 32) && confirmed['boat-04'] ? dayFor('boat-04', 70) : dayFor('boat-04', 70) });
+  [s, j] = await reserve(customer('boat-04', dayFor('boat-04', 71)));
   [s, j] = await admin('action', { id: c4id, action: 'move_date', date: day(71) });
   t('move onto a booked day → refused', s === 409);
   [s, j] = await admin('block', { boat: 'boat-01', date: day(80), block: true, reason: 'maintenance' });
@@ -552,9 +557,9 @@ try {
 
   section = 'Rate limit';
   let qlimited = false;
-  for (let k = 0; k < 45; k++) { const [x] = await quote({ boat: 'boat-02', hours: 6, date: day(200) }, undefined, '203.0.113.50'); if (x === 429) { qlimited = k >= 40; break; } }
+  for (let k = 0; k < 45; k++) { const [x] = await quote({ boat: 'boat-02', hours: 6, date: dayFor('boat-02', 200) }, undefined, '203.0.113.50'); if (x === 429) { qlimited = k >= 40; break; } }
   t('price quotes: 40 per hour per IP pass, then refused (bulk collection)', qlimited);
-  t('…a normal visitor on another IP is not affected', (await quote({ boat: 'boat-02', hours: 6, date: day(200) }, undefined, '203.0.113.51'))[0] === 200);
+  t('…a normal visitor on another IP is not affected', (await quote({ boat: 'boat-02', hours: 6, date: dayFor('boat-02', 200) }, undefined, '203.0.113.51'))[0] === 200);
   let limited = false;
   for (let k = 0; k < 12; k++) { const [x] = await reserve(customer('boat-01', day(90 + k), 6, 'stripe', { email: 'x' }), H, '203.0.113.9'); if (x === 429) { limited = true; break; } }
   t('reserve rate-limited per IP', limited);

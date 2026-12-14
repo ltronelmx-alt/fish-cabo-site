@@ -28,7 +28,7 @@ export async function verifyOidc(token: string, jwks?: { keys: JsonWebKey[] }, o
   if (!h || !p || !s) throw new Error('malformed token');
   const header = JSON.parse(new TextDecoder().decode(b64u(h)));
   if (header.alg !== 'RS256') throw new Error('bad alg');
-  const keys = jwks ?? (await fetch(`${ISSUER}/.well-known/jwks`).then((r) => r.json() as Promise<{ keys: (JsonWebKey & { kid: string })[] }>));
+  const keys = jwks ?? (await githubJwks());
   const jwk = (keys.keys as (JsonWebKey & { kid?: string })[]).find((k) => k.kid === header.kid);
   if (!jwk) throw new Error('unknown key');
   const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
@@ -44,6 +44,18 @@ export async function verifyOidc(token: string, jwks?: { keys: JsonWebKey[] }, o
   return c;
 }
 
+// Fort Knox 2026-12-13: GitHub's signing keys are cached for 10 minutes (an unauthenticated caller can no longer make
+// the Worker fetch them on every request).
+let jwksCache: { at: number; keys: Promise<{ keys: (JsonWebKey & { kid: string })[] }> } | null = null;
+function githubJwks() {
+  if (!jwksCache || Date.now() - jwksCache.at > 600_000) {
+    const keys = fetch(`${ISSUER}/.well-known/jwks`).then((r) => r.json() as Promise<{ keys: (JsonWebKey & { kid: string })[] }>);
+    keys.catch(() => { jwksCache = null; });
+    jwksCache = { at: Date.now(), keys };
+  }
+  return jwksCache.keys;
+}
+
 type DeployInfo = { commit: string; mode: string; reports: { slug: string; title: string; date: string; category: string }[] };
 
 export async function publishNotify(request: Request, env: Env & { NOTIFY_TEST_JWKS?: string }) {
@@ -56,7 +68,7 @@ export async function publishNotify(request: Request, env: Env & { NOTIFY_TEST_J
   try {
     claims = await verifyOidc((request.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''), jwks);
   } catch (e) {
-    return json({ ok: false, error: 'unauthorized', detail: (e as Error).message }, 401);
+    return json({ ok: false, error: 'unauthorized', ...(local ? { detail: (e as Error).message } : {}) }, 401); // no detail outside local tests
   }
   let body: { status?: string; slugs?: string[]; commit?: string; reason?: string; runUrl?: string; test?: boolean };
   try { body = await request.json(); } catch { return json({ ok: false, error: 'bad json' }, 400); }

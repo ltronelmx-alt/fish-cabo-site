@@ -2658,6 +2658,160 @@
    "replace": "At Exotic Fish Cabo, we follow a catch-and-release policy for roosterfish to help protect this iconic sportfish. For marlin and other billfish, release is strongly encouraged but not mandatory, within applicable regulations.",
    "why": "Owner decision 2026-12-07 (definitive): marlin release is strongly encouraged but not mandatory, within applicable regulations. Roosterfish policy unchanged.",
    "date": "2026-12-07"
+  },
+  {
+   "page": "cabo-fishing-faq",
+   "find": "Contact Exotic Fish Cabo to verify the applicable requirements and whether licenses are included with your selected charter.",
+   "replace": "Fishing licenses are not included in the charter price: they are paid in cash at the marina on the day of your trip.",
+   "why": "Fort Knox 2026-12-13 (owner rule, validated): fishing licenses are NOT included and are paid in cash at the marina. Harmonised everywhere.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "cabo-fishing-faq",
+   "find": "Yes. Mexican sportfishing regulations establish daily catch limits and specific restrictions for certain species.",
+   "replace": "Yes. Sportfishing in Mexican federal waters is regulated by the official standard <a href=\"https://platiica.economia.gob.mx/normalizacion/nom-017-pesc-1994/\" target=\"_blank\" rel=\"noopener\">NOM-017-PESC-1994</a> (Diario Oficial de la Federación, amended in 2013), which sets daily catch limits and specific rules for certain species.",
+   "why": "Fort Knox 2026-12-13, rule 19: the regulatory claim now cites the official Mexican standard (NOM-017-PESC-1994, Secretaría de Economía catalogue). No figures added.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "what-to-bring-fishing-cabo",
+   "find": "Do not assume that fishing licenses are included in the advertised charter price.",
+   "replace": "Fishing licenses are not included in the charter price.",
+   "why": "Fort Knox 2026-12-13 (owner rule, validated): fishing licenses are NOT included and are paid in cash at the marina. Harmonised everywhere.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "what-to-bring-fishing-cabo",
+   "find": "Our team can clarify whether the required licenses are included with your selected package or need to be arranged separately.",
+   "replace": "They are paid in cash at the marina on the day of your trip (there is no ATM at the marina).",
+   "why": "Fort Knox 2026-12-13 (owner rule, validated): fishing licenses are NOT included and are paid in cash at the marina. Harmonised everywhere.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "what-to-bring-fishing-cabo",
+   "find": "Whether fishing licenses are included",
+   "replace": "Cash for fishing licenses (not included, paid at the marina)",
+   "why": "Fort Knox 2026-12-13 (owner rule, validated): fishing licenses are NOT included and are paid in cash at the marina. Harmonised everywhere.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "what-to-bring-fishing-cabo",
+   "find": "This depends on the selected charter. Confirm the applicable requirements and whether licenses are included before departure.",
+   "replace": "No. Fishing licenses are not included in the charter price: they are paid in cash at the marina on the day of your trip.",
+   "why": "Fort Knox 2026-12-13 (owner rule, validated): fishing licenses are NOT included and are paid in cash at the marina. Harmonised everywhere.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "puerto-los-cabos-fishing",
+   "find": "Additional arrangements, including licenses, bait, food, and other beverages, can be confirmed when booking.",
+   "replace": "Fishing licenses and live bait are not included and are paid in cash at the marina; food and other beverages are not included.",
+   "why": "Fort Knox 2026-12-13 (owner rule, validated): fishing licenses are NOT included and are paid in cash at the marina. Harmonised everywhere.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "cabo-fishing",
+   "find": "Please confirm fishing licenses, live bait, food, and other services before departure.",
+   "replace": "Fishing licenses and live bait are not included and are paid in cash at the marina; please confirm food and other services before departure.",
+   "why": "Fort Knox 2026-12-13 (validated rule): fishing licenses and live bait are not included and are paid in cash at the marina — harmonised on every page.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "home",
+   "find": "Please confirm fishing licenses, live bait, food, and other services before departure.",
+   "replace": "Fishing licenses and live bait are not included and are paid in cash at the marina; please confirm food and other services before departure.",
+   "why": "Fort Knox 2026-12-13 (validated rule): fishing licenses and live bait are not included and are paid in cash at the marina — harmonised on every page.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "deep-sea-fishing-charters",
+   "find": "Please confirm how licenses will be arranged and whether they are included in your selected charter before departure.",
+   "replace": "Licenses are not included in the charter price: they are paid in cash at the marina on the day of your trip.",
+   "why": "Fort Knox 2026-12-13 (validated rule): fishing licenses and live bait are not included and are paid in cash at the marina — harmonised on every page.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "fishing-charters",
+   "find": "Fishing licenses, bait, food, and other beverages can be discussed or arranged when booking.",
+   "replace": "Fishing licenses and live bait are not included and are paid in cash at the marina; food and other beverages are not included.",
+   "why": "Fort Knox 2026-12-13 (validated rule): fishing licenses and live bait are not included and are paid in cash at the marina — harmonised on every page.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "dorado-fishing-cabo",
+   "find": "Fishing licenses, live bait, meals, transportation, fish-cleaning services, and any additional fees should be confirmed before booking.",
+   "replace": "Fishing licenses and live bait are not included and are paid in cash at the marina. Meals, transportation, fish-cleaning services, and any additional fees should be confirmed before booking.",
+   "why": "Fort Knox 2026-12-13 (validated rule): fishing licenses and live bait are not included and are paid in cash at the marina — harmonised on every page.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "tuna-fishing-cabo",
+   "find": "Fishing licenses, live bait, meals, transportation, fish-cleaning services, and any additional fees should be confirmed before booking.",
+   "replace": "Fishing licenses and live bait are not included and are paid in cash at the marina. Meals, transportation, fish-cleaning services, and any additional fees should be confirmed before booking.",
+   "why": "Fort Knox 2026-12-13 (validated rule): fishing licenses and live bait are not included and are paid in cash at the marina — harmonised on every page.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "wahoo-fishing-cabo",
+   "find": "Fishing licenses, live bait, meals, transportation, fish-cleaning services, and any additional fees should be confirmed before booking.",
+   "replace": "Fishing licenses and live bait are not included and are paid in cash at the marina. Meals, transportation, fish-cleaning services, and any additional fees should be confirmed before booking.",
+   "why": "Fort Knox 2026-12-13 (validated rule): fishing licenses and live bait are not included and are paid in cash at the marina — harmonised on every page.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "roosterfish-fishing-cabo",
+   "find": "Fishing licenses, live bait, meals, transportation, and additional services should be confirmed before booking.",
+   "replace": "Fishing licenses and live bait are not included and are paid in cash at the marina. Meals, transportation, and additional services should be confirmed before booking.",
+   "why": "Fort Knox 2026-12-13 (validated rule): fishing licenses and live bait are not included and are paid in cash at the marina — harmonised on every page.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "marlin-fishing-cabo",
+   "find": "Fishing licenses, bait, meals, transportation, and fish-cleaning services should be confirmed before booking.",
+   "replace": "Fishing licenses and live bait are not included and are paid in cash at the marina. Meals, transportation, and fish-cleaning services should be confirmed before booking.",
+   "why": "Fort Knox 2026-12-13 (validated rule): fishing licenses and live bait are not included and are paid in cash at the marina — harmonised on every page.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "fishing-boats/27ft-premium-center-console",
+   "find": "Fishing licenses, bait, meals, transportation, and fish-cleaning arrangements should be confirmed before departure.",
+   "replace": "Fishing licenses and live bait are not included and are paid in cash at the marina. Meals, transportation, and fish-cleaning arrangements should be confirmed before departure.",
+   "why": "Fort Knox 2026-12-13 (validated rule): fishing licenses and live bait are not included and are paid in cash at the marina — harmonised on every page.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "fishing-boats/29-ft-catamaran-center-console",
+   "find": "Fishing licenses, bait, meals, transportation, and other services should be confirmed before departure.",
+   "replace": "Fishing licenses and live bait are not included and are paid in cash at the marina. Meals, transportation, and other services should be confirmed before departure.",
+   "why": "Fort Knox 2026-12-13 (validated rule): fishing licenses and live bait are not included and are paid in cash at the marina — harmonised on every page.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "fishing-boats/30ft-cuddy-cabin",
+   "find": "Fishing licenses, bait, meals, transportation, and fish-cleaning arrangements should be confirmed before booking.",
+   "replace": "Fishing licenses and live bait are not included and are paid in cash at the marina. Meals, transportation, and fish-cleaning arrangements should be confirmed before booking.",
+   "why": "Fort Knox 2026-12-13 (validated rule): fishing licenses and live bait are not included and are paid in cash at the marina — harmonised on every page.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "fishing-boats/35ft-premium-cuddy-cabin",
+   "find": "Fishing licenses, bait, meals, transportation, and other services should be confirmed before booking.",
+   "replace": "Fishing licenses and live bait are not included and are paid in cash at the marina. Meals, transportation, and other services should be confirmed before booking.",
+   "why": "Fort Knox 2026-12-13 (validated rule): fishing licenses and live bait are not included and are paid in cash at the marina — harmonised on every page.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "fishing-boats/37ft-ultimate-fishing-machine",
+   "find": "Fishing licenses, bait, meals, transportation, and additional services should be confirmed before booking.",
+   "replace": "Fishing licenses and live bait are not included and are paid in cash at the marina. Meals, transportation, and additional services should be confirmed before booking.",
+   "why": "Fort Knox 2026-12-13 (validated rule): fishing licenses and live bait are not included and are paid in cash at the marina — harmonised on every page.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "fishing-boats/38ft-flybridge",
+   "find": "Fishing licenses, bait, meals, transportation, and other optional services should be confirmed before booking.",
+   "replace": "Fishing licenses and live bait are not included and are paid in cash at the marina. Meals, transportation, and other optional services should be confirmed before booking.",
+   "why": "Fort Knox 2026-12-13 (validated rule): fishing licenses and live bait are not included and are paid in cash at the marina — harmonised on every page.",
+   "date": "2026-12-13"
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"

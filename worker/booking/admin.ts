@@ -23,9 +23,31 @@ const SETTING_RANGES: Record<string, [number, number]> = {
   stripe_hold_minutes: [31, 120], wise_hold_hours: [1, 168], override_hold_hours: [1, 336],
 };
 
-// session key = password + 2FA epoch: enabling/disabling 2FA (or changing the password) signs every open session out
-const key = async (env: BEnv, d: D1Database) => sha256Hex(`${env.ADMIN_PASSWORD}|efc-admin-session-v1|${epochOf(await get2fa(d))}`);
-const twoFaBypassed = (env: BEnv) => (env as { ADMIN_2FA_DISABLED?: string }).ADMIN_2FA_DISABLED === 'yes'; // emergency only (Cloudflare variable)
+// session key = password + 2FA epoch + session generation: enabling/disabling 2FA, changing the password or SIGNING OUT
+// (Fort Knox 2026-12-13: the generation is bumped on logout) signs every open session out — a copied cookie dies with logout.
+async function sessionGen(d: D1Database) { return (await d.prepare(`SELECT v FROM meta WHERE k = 'admin_session_gen'`).first<{ v: string }>())?.v || '0'; }
+async function bumpSessionGen(d: D1Database) { await d.prepare(`INSERT INTO meta (k, v) VALUES ('admin_session_gen', ?1) ON CONFLICT(k) DO UPDATE SET v = ?1`).bind(String(Date.now())).run(); }
+const key = async (env: BEnv, d: D1Database) => sha256Hex(`${env.ADMIN_PASSWORD}|efc-admin-session-v2|${epochOf(await get2fa(d))}|${await sessionGen(d)}`);
+const isProd = (env: BEnv) => (env as { SITE_ENV?: string }).SITE_ENV === 'production';
+// Emergency bypass (Cloudflare variable). Fort Knox 2026-12-13: NEVER honoured in production — 2FA is mandatory there;
+// the recovery codes are the way back in if the phone is lost.
+const twoFaBypassed = (env: BEnv) => !isProd(env) && (env as { ADMIN_2FA_DISABLED?: string }).ADMIN_2FA_DISABLED === 'yes';
+// Fort Knox 2026-12-13: distributed password guessing. Failures from ALL addresses are counted together; past the cap,
+// logins pause for everyone for the rest of the window and the owner gets one alert email per hour. With 2FA mandatory in
+// production, a password alone never opens the dashboard.
+const GLOBAL_FAIL_MAX = 40, GLOBAL_WINDOW = 900;
+async function globalFails(d: D1Database) {
+  const now = Math.floor(Date.now() / 1000);
+  const r = await d.prepare(`SELECT n, window_start FROM rate_limits WHERE k = 'loginfail:global'`).first<{ n: number; window_start: number }>();
+  return r && r.window_start > now - GLOBAL_WINDOW ? r.n : 0;
+}
+async function noteGlobalFail(env: BEnv, d: D1Database) {
+  await rateLimit(d, 'loginfail:global', GLOBAL_FAIL_MAX, GLOBAL_WINDOW);
+  if ((await globalFails(d)) >= GLOBAL_FAIL_MAX && env.CONTACT_TO && (await rateLimit(d, 'loginfail:alert', 1, 3600))) {
+    const text = `Security alert: ${GLOBAL_FAIL_MAX} or more wrong passwords were tried on the booking dashboard in the last 15 minutes, from several addresses. Sign-in is paused for 15 minutes. Two-factor authentication still protects the dashboard. No action is needed unless this keeps happening.`;
+    await sendLogged(env, d, null, 'owner_login_alert', env.CONTACT_TO, { subject: '⚠️ Booking dashboard — many failed sign-ins', text, html: `<p>${text}</p>` });
+  }
+}
 async function sessionOk(request: Request, env: BEnv, d: D1Database) {
   if (!env.ADMIN_PASSWORD) return false;
   const c = (request.headers.get('cookie') || '').split(/;\s*/).find((x) => x.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1) || '';
@@ -41,9 +63,18 @@ const PAGE_HEADERS = {
   'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
 };
 
+// Fort Knox 2026-12-13: no 'unsafe-inline' for scripts — the single inline script of the dashboard is allowed by its hash.
+let scriptHash: Promise<string> | null = null;
+const inlineScriptHash = () => scriptHash ??= (async () => {
+  const src = (ADMIN_HTML.match(/<script>([\s\S]*?)<\/script>/) || [])[1] || '';
+  const dg = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(src)));
+  return `'sha256-${btoa(String.fromCharCode(...dg))}'`;
+})();
+
 export async function adminPage(request: Request, env: BEnv) {
   if (!env.ADMIN_PASSWORD) return new Response('Booking dashboard not configured yet (ADMIN_PASSWORD secret missing).', { status: 503, headers: { 'x-robots-tag': 'noindex, nofollow', 'cache-control': 'no-store' } });
-  return new Response(ADMIN_HTML, { headers: PAGE_HEADERS });
+  const csp = PAGE_HEADERS['content-security-policy'].replace("script-src 'self' 'unsafe-inline'", `script-src 'self' ${await inlineScriptHash()}`);
+  return new Response(ADMIN_HTML, { headers: { ...PAGE_HEADERS, 'content-security-policy': csp, 'strict-transport-security': 'max-age=31536000; includeSubDomains' } });
 }
 
 export async function adminApi(request: Request, env: BEnv): Promise<Response> {
@@ -58,22 +89,32 @@ export async function adminApi(request: Request, env: BEnv): Promise<Response> {
   if (path === 'login' && request.method === 'POST') {
     const ip = request.headers.get('cf-connecting-ip') || 'local';
     if (!(await rateLimit(d, `login:${ip}`, 8, 900))) return json({ ok: false, error: 'Too many attempts. Wait 15 minutes.' }, 429);
+    if ((await globalFails(d)) >= GLOBAL_FAIL_MAX) return json({ ok: false, error: 'Too many attempts. Wait 15 minutes.' }, 429);
     const { password = '', code = '' } = (await request.json().catch(() => ({}))) as { password?: string; code?: string };
     const good = safeEqual(await sha256Hex(String(password)), await sha256Hex(env.ADMIN_PASSWORD));
     const ipm = ip.replace(/\d+$/, 'x');
-    if (!good) { await audit(d, 'admin', 'login_failed', null, { ip: ipm }).run(); return json({ ok: false, error: 'Wrong password' }, 401); }
+    if (!good) { await audit(d, 'admin', 'login_failed', null, { ip: ipm }).run(); await noteGlobalFail(env, d); return json({ ok: false, error: 'Wrong password' }, 401); }
     // second factor (Google Authenticator) once the owner has enabled it
     if (twoFaOn(await get2fa(d)) && !twoFaBypassed(env)) {
       if (!String(code).trim()) return json({ ok: false, need2fa: true, error: 'Enter the 6-digit code from Google Authenticator.' }, 401);
       const v = await verifyLogin(d, String(code));
-      if (!v.ok) { await audit(d, 'admin', 'login_2fa_failed', null, { ip: ipm }).run(); return json({ ok: false, need2fa: true, error: 'Wrong or already used code. Wait for the next code and try again.' }, 401); }
+      if (!v.ok) { await audit(d, 'admin', 'login_2fa_failed', null, { ip: ipm }).run(); await noteGlobalFail(env, d); return json({ ok: false, need2fa: true, error: 'Wrong or already used code. Wait for the next code and try again.' }, 401); }
       await audit(d, 'admin', 'login', null, { ip: ipm, factor: v.via, ...(v.via === 'recovery' ? { recoveryLeft: v.recoveryLeft } : {}) }).run();
     } else await audit(d, 'admin', twoFaBypassed(env) ? 'login_2fa_bypassed' : 'login', null, { ip: ipm }).run();
     const exp = Math.floor(Date.now() / 1000) + TTL;
     return json({ ok: true }, 200, { 'set-cookie': `${COOKIE}=${exp}.${await hmacHex(await key(env, d), `admin|${exp}`)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${TTL}${secure(request)}` });
   }
   if (!(await sessionOk(request, env, d))) return json({ ok: false, error: 'Not signed in' }, 401);
-  if (path === 'logout') return json({ ok: true }, 200, { 'set-cookie': `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${secure(request)}` });
+  if (path === 'logout') {
+    // Fort Knox 2026-12-13: POST only (CSRF-checked above) and server-side revocation of every open session
+    if (request.method !== 'POST') return json({ ok: false, error: 'Method not allowed' }, 405);
+    await bumpSessionGen(d);
+    await audit(d, 'admin', 'logout', null).run();
+    return json({ ok: true }, 200, { 'set-cookie': `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${secure(request)}` });
+  }
+  // Fort Knox 2026-12-13: in production, 2FA is mandatory. Until it is on, a session can only set it up.
+  if (isProd(env) && !twoFaOn(await get2fa(d)) && !['2fa-status', '2fa-setup', '2fa-enable'].includes(path))
+    return json({ ok: false, need2faSetup: true, error: 'Two-factor authentication is required. Set it up in Settings first.' }, 403);
   await runSweep(d);
 
   if (path === 'overview' && request.method === 'GET') {
@@ -174,6 +215,33 @@ export async function adminApi(request: Request, env: BEnv): Promise<Response> {
   if (path === 'audit' && request.method === 'GET') {
     const { results } = await d.prepare(`SELECT a.at, a.actor, a.action, a.details, r.ref FROM audit_log a LEFT JOIN reservations r ON r.id = a.reservation_id ORDER BY a.id DESC LIMIT 300`).all();
     return json({ ok: true, audit: results });
+  }
+  // Fort Knox 2026-12-13: complete ENCRYPTED backup of the booking database, downloaded by the owner only (session + 2FA
+  // in production). AES-256-GCM, key derived from the owner's passphrase (PBKDF2-SHA-256, 100 000 iterations — the
+  // Workers maximum). The passphrase is never stored or logged; without it the file is unreadable. Restore (isolated):
+  // node scripts/restore-backup.mjs <file> --persist-to <dir>   (see docs/fort-knox/BACKUP-RESTORE.md)
+  if (path === 'backup' && request.method === 'POST') {
+    const pass = String(((await request.clone().json().catch(() => ({}))) as { passphrase?: unknown }).passphrase || '');
+    if (pass.length < 12) return json({ ok: false, error: 'Choose a passphrase of at least 12 characters (keep it in your password manager).' }, 400);
+    if (!(await rateLimit(d, 'admin:backup', 10, 3600))) return json({ ok: false, error: 'Too many backups. Try again later.' }, 429);
+    const { results: tbls } = await d.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name NOT LIKE 'd1_%' ORDER BY name`).all<{ name: string }>();
+    const tables: Record<string, { columns: string[]; rows: unknown[][] }> = {};
+    for (const { name } of tbls) {
+      if (!/^[a-z0-9_]+$/i.test(name)) continue;
+      const r = await d.prepare(`SELECT * FROM "${name}"`).raw({ columnNames: true }) as unknown[][];
+      const [columns, ...rows] = r as [string[], ...unknown[][]];
+      tables[name] = { columns: columns || [], rows };
+    }
+    const schema = (await d.prepare(`SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name NOT LIKE 'd1_%' ORDER BY CASE type WHEN 'table' THEN 0 ELSE 1 END, name`).all()).results;
+    const plain = new TextEncoder().encode(JSON.stringify({ app: 'fish-cabo-bookings', createdAt: nowIso(), schema, tables }));
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 100000 }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, plain));
+    const b64 = (u: Uint8Array) => { let x = ''; for (let i = 0; i < u.length; i += 0x8000) x += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(x); };
+    await audit(d, 'admin', 'backup_exported', null, { tables: Object.keys(tables).length, rows: Object.values(tables).reduce((a, t) => a + t.rows.length, 0) }).run();
+    return new Response(JSON.stringify({ format: 'efc-backup-v1', kdf: { name: 'PBKDF2', hash: 'SHA-256', iterations: 100000, salt: b64(salt) }, cipher: { name: 'AES-GCM', iv: b64(iv) }, data: b64(ct) }), {
+      headers: { 'content-type': 'application/octet-stream', 'content-disposition': `attachment; filename="fish-cabo-bookings-${localToday()}.efcbackup"`, 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
   }
   if (path === 'export.csv' && request.method === 'GET') {
     const { results } = await d.prepare(`SELECT r.ref, b.number boat_number, b.name boat, r.date, r.hours, r.slot, r.status, r.payment_method, r.total_usd, r.deposit_usd, r.balance_usd,

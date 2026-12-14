@@ -111,9 +111,11 @@ export function parse(text: string, today: string): Parsed {
 
 /* ------------------------------------------------------------------ understanding (AI, free quota, capped) ------------------------------------------------------------------ */
 export const diag: { ai?: string } = {};
-async function aiParse(env: AiEnv, d: D1Database, text: string, today: string): Promise<Parsed | null> {
+async function aiParse(env: AiEnv, d: D1Database, text: string, today: string, ip = 'local'): Promise<Parsed | null> {
   if (!env.AI || env.ASSIST_AI === 'off') { diag.ai = 'no binding'; return null; }
   const max = Number(env.ASSIST_AI_DAILY_MAX || 120);
+  // Fort Knox 2026-12-13: one visitor cannot use up everybody's free AI quota (20 AI parses per address per day)
+  if (!(await rateLimit(d, `assist:ai:ip:${ip}:${today}`, 20, 86400))) { diag.ai = 'visitor cap'; return null; }
   if (!(await rateLimit(d, `assist:ai:${today}`, max, 86400))) { diag.ai = 'daily cap'; return null; } // daily cap: back to rules, never a bill
   const instructions = `Extract a fishing-charter booking request. Today is ${today} (Los Cabos). Reply with ONE minified JSON object only, keys:
 date (YYYY-MM-DD or null), date_choices (array of 2 candidate dates when ambiguous, else null), hours (6, 8 or null — trip DURATION, "full day"=8, "3/4 day"/"half day"=6, never a clock time), people (integer or null — the TOTAL aboard, counting the writer: "me and my 3 friends" = 4, "my wife and I" = 2), boat (1-10 or null), price (true if they ask a price), handoff ("tournament","custom","human","today" or null).`;
@@ -196,7 +198,7 @@ export async function answer(env: AiEnv, d: D1Database, text: string, prev: Ctx,
   // the AI only fills what the rules could not read ("mes trois potes" = 4 people, "le jour de Noël" = 25 Dec…)
   const partial = !p.handoff && !p.status && (!(p.date || p.choices || p.pastDate) || p.people == null) && text.split(/\s+/).length >= 4;
   if (!understood(p) || partial) {
-    const a = await aiParse(env, d, text, today);
+    const a = await aiParse(env, d, text, today, ip);
     if (a && understood(a)) {
       const before = understood(p);
       for (const k of ['hours', 'people', 'boat', 'handoff'] as const) if (p[k] == null && a[k] != null) (p as Record<string, unknown>)[k] = a[k];
@@ -301,6 +303,9 @@ export async function answer(env: AiEnv, d: D1Database, text: string, prev: Ctx,
 
 /** POST /api/chat/assist {text, ctx} → {ok, reply} | {ok:false} (the chat then keeps its own answer). */
 export async function apiAssist(request: Request, env: BEnv) {
+  // Fort Knox 2026-12-13: only our own pages may call the assistant (browsers always send Origin on a POST)
+  const o = request.headers.get('origin');
+  if (!o || new URL(o).host !== new URL(request.url).host) return json({ ok: false, error: 'Forbidden' }, 403);
   const body = (await request.json().catch(() => ({}))) as { text?: unknown; ctx?: Record<string, unknown> };
   const text = String(body.text ?? '').slice(0, 500).trim();
   if (!text) return json({ ok: false }, 400);

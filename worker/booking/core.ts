@@ -291,9 +291,11 @@ async function human(request: Request, env: BEnv, token: string) {
   return !!r.success;
 }
 
+// Fort Knox 2026-12-13: an Origin header is REQUIRED (every browser sends it on a POST; its absence means a script).
 function sameOrigin(request: Request) {
   const o = request.headers.get('origin');
-  return !o || new URL(o).host === new URL(request.url).host;
+  if (!o) return false;
+  try { return new URL(o).host === new URL(request.url).host; } catch { return false; }
 }
 
 export const chargeCents = cardChargeCents;
@@ -450,11 +452,16 @@ export async function createCheckout(env: BEnv, d: D1Database, r: Res, origin: s
   }, `${r.id}-${Date.now() >> 16}`);
   if (!res.ok || !res.body.id || !res.body.url) return { ok: false, status: res.status };
   const hold = new Date(Math.max(Date.parse(r.hold_expires_at || nowIso()), (expires + 5 * 60) * 1000)).toISOString();
-  await d.batch([
-    d.prepare(`UPDATE reservations SET stripe_session_id = ?, status = 'AWAITING_PAYMENT', hold_expires_at = ?, updated_at = ? WHERE id = ? AND status IN ('HELD','AWAITING_PAYMENT')`)
-      .bind(res.body.id, hold, nowIso(), r.id),
-    audit(d, 'system', 'stripe_session_created', r.id, { session: res.body.id }),
-  ]);
+  // Fort Knox 2026-12-13: the new session is linked ONLY if the booking is still payable; otherwise it is expired at once
+  // and no payment URL is returned (no second payment can start on a booking that changed meanwhile).
+  const linked = await d.prepare(`UPDATE reservations SET stripe_session_id = ?, status = 'AWAITING_PAYMENT', hold_expires_at = ?, updated_at = ? WHERE id = ? AND holds_slot = 1 AND status IN ('HELD','AWAITING_PAYMENT') RETURNING id`)
+    .bind(res.body.id, hold, nowIso(), r.id).first();
+  if (!linked) {
+    await stripe(env, origin, `/v1/checkout/sessions/${res.body.id}/expire`, {});
+    await audit(d, 'system', 'stripe_session_discarded', r.id, { session: res.body.id }).run();
+    return { ok: false, status: 409 };
+  }
+  await audit(d, 'system', 'stripe_session_created', r.id, { session: res.body.id }).run();
   return { ok: true, url: res.body.url };
 }
 
@@ -521,6 +528,14 @@ async function handleStripeEvent(env: BEnv, d: D1Database, ev: { type: string; l
   await d.prepare(`INSERT INTO payments (reservation_id, provider, amount_cents, currency, status, external_id, created_at) VALUES (?, 'stripe', ?, ?, 'paid', ?, ?)`)
     .bind(r.id, o.amount_total, o.currency, o.payment_intent || o.id, now).run();
 
+  // Fort Knox 2026-12-13: a booking that is already settled (CONFIRMED / refund in progress / refunded) is NEVER downgraded
+  // by a second payment: it keeps its status, its date (holds_slot) and its original Stripe session/payment. The extra
+  // charge is recorded above and the owner is alerted to refund it.
+  if (['CONFIRMED', 'REFUND_PENDING', 'REFUNDED'].includes(r.status)) {
+    await audit(d, 'stripe', 'duplicate_payment', r.id, { session: o.id, payment_intent: o.payment_intent, amount_total: o.amount_total }).run();
+    if (env.CONTACT_TO) await sendOnce(env, d, r, `owner_duplicate_${o.payment_intent || o.id}`, env.CONTACT_TO, M.ownerDuplicatePayment(r, `Extra payment ${o.payment_intent || o.id}: ${(Number(o.amount_total) / 100).toFixed(2)} ${String(o.currency).toUpperCase()} (Checkout session ${o.id}).`, adminUrl(env)), r.email || undefined);
+    return { result: 'duplicate_payment', reservationId: r.id };
+  }
   const problem = (msg: string) => markException(env, d, r, msg, { session: o.id, payment_intent: o.payment_intent, amount_total: o.amount_total });
   if (o.amount_total !== r.charge_cents || String(o.currency).toLowerCase() !== 'usd') return problem(`Amount mismatch: received ${o.amount_total} ${o.currency}, expected ${r.charge_cents} usd.`);
   if (r.stripe_session_id !== o.id) await d.prepare(`UPDATE reservations SET stripe_session_id = ? WHERE id = ?`).bind(o.id, r.id).run();
@@ -671,7 +686,13 @@ export async function apiPay(request: Request, env: BEnv) {
   const m = stripeMode(env);
   if (m === 'off' || m === 'blocked' || !cardEnabled(env)) return back('unavailable');
   if (!(await rateLimit(d, `pay:${r.id}`, 10, 3600))) return back('later');
-  if (r.stripe_session_id) await stripe(env, u.origin, `/v1/checkout/sessions/${r.stripe_session_id}/expire`, {}); // only one open session at a time
+  if (r.stripe_session_id) {
+    // only one open session at a time. Fort Knox 2026-12-13: if the old session cannot be expired (already paid, or
+    // Stripe unreachable), NO new session is created — that is what made a second payment possible.
+    const x = await stripe(env, u.origin, `/v1/checkout/sessions/${r.stripe_session_id}/expire`, {});
+    if (!x.ok && !/only.*open|expired|status.*expired/i.test(String(x.body?.error?.message || ''))) return back('later');
+    if (!x.ok && /complete/i.test(String(x.body?.error?.message || ''))) return back('later');
+  }
   const s = await createCheckout(env, d, r, u.origin);
   return s.ok ? Response.redirect(s.url!, 303) : back('unavailable');
 }
