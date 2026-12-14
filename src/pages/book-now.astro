@@ -781,9 +781,10 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
   .bk-legal { font-family: var(--font-ui); font-size: 14px; margin: 12px 0 0; }
   #s-price { display: grid; gap: 4px; }
   #s-price[hidden] { display: none; }
-  .bk-help { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 18px; font-family: var(--font-ui); font-size: 13px; color: var(--muted); }
+  .bk-help { display: flex; flex-wrap: wrap; align-items: stretch; /* 2026-12-14: equal heights when a translated label wraps */ gap: 8px 10px; margin-top: 18px; font-family: var(--font-ui); font-size: 13px; color: var(--muted); }
   .bk-help a { display: inline-flex; align-items: center; justify-content: center; width: 150px; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--white); color: var(--ink); font-weight: 700; letter-spacing: .04em; text-decoration: none; }
   .bk-help a:hover { border-color: var(--orange); }
+  .bk-help span { align-self: center; }
   @media (max-width: 640px) { .bk-help span { flex-basis: 100%; } .bk-help a { flex: 1 1 0; width: auto; } }
   .bk-alts { margin-top: 12px; padding: 14px 16px; background: #fff7ef; border-left: 4px solid var(--orange); border-radius: var(--radius-sm); font-family: var(--font-ui); display: flex; flex-wrap: wrap; gap: 8px; }
   .bk-alts[hidden], .bk-lmsg[hidden] { display: none; }

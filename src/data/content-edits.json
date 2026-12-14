@@ -2907,6 +2907,24 @@
    "_note": "Balance payment policy (owner rule 2026-12-14): ONE new clause, added after section 10 (no change to the existing cancellation/refund clauses). The last sentence is the owner's exact wording. REQUIRES THE OWNER'S LAWYER REVIEW (Mexican consumer law / PROFECO) before production.",
    "find": "In cases of <strong>exceptional</strong> rescheduling, the trip must absolutely be completed within the same fiscal year.</p>",
    "replace": "In cases of <strong>exceptional</strong> rescheduling, the trip must absolutely be completed within the same fiscal year.</p><p><strong>Payment of the remaining balance.</strong> Online payments by Stripe or Wise are for the deposit only. The remaining balance is payable in cash directly to the captain on the day of the fishing trip. No additional payment may be sent via Wise, Stripe, credit card or bank transfer without the prior written approval of EXOTIC FISH CABO. Unauthorized payments of the remaining balance may result in the cancellation of the fishing trip.</p>"
+  },
+  {
+   "page": "fishing-guide-for-newbies",
+   "find": "<p>- The Mexican fishing license (legally required for anyone over 12 on board, whether they're actively fishing or not), around 20 USD.</p>",
+   "replace": "<p>- The Mexican fishing license (if applicable): not included, paid in cash at the marina.</p>",
+   "note": "2026-12-14 owner order: no licence/bait amounts (obsolete pricing risk); only the validated rule 'not included, paid in cash at the marina'; balance paid in cash directly to the captain (balance policy)."
+  },
+  {
+   "page": "fishing-guide-for-newbies",
+   "find": "<p>- Live bait, between 20 and 40 USD depending on the target species.</p>",
+   "replace": "<p>- Live bait: not included, paid in cash at the marina.</p>",
+   "note": "2026-12-14 owner order: no licence/bait amounts (obsolete pricing risk); only the validated rule 'not included, paid in cash at the marina'; balance paid in cash directly to the captain (balance policy)."
+  },
+  {
+   "page": "fishing-guide-for-newbies",
+   "find": " Bring cash to settle the balance before you head out.",
+   "replace": " Bring enough cash: the balance is paid in cash directly to your captain on the day of your trip.",
+   "note": "2026-12-14 owner order: no licence/bait amounts (obsolete pricing risk); only the validated rule 'not included, paid in cash at the marina'; balance paid in cash directly to the captain (balance policy)."
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"
