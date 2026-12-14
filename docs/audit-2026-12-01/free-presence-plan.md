@@ -71,4 +71,4 @@ Instagram @exoticfishcabo, YouTube @Exoticpechemexiquechannel, Facebook /pecheme
 
 ## What I did NOT do and why
 - I created no account and submitted no listing. That is for you only.
-- No FishingBooker, Captain Experiences, GetMyBoat, Viator or similar. Those are marketplaces with commissions, and using them is your decision alone (audit rule).
+- No booking marketplaces or commission-based listing platforms. Using them is your decision alone (audit rule).

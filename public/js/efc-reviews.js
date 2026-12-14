@@ -8,6 +8,10 @@
   if (!section) return;
   section.classList.add('rv-on');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // EXOTIC International (2026-12-13): text made here follows the page language (#efc-i18n map on /fr/ /de/ /zh/ /hi/ /ja/;
+  // English pages have no map). Strings passed to t('…') are collected by scripts/i18n/js-strings.mjs.
+  var I18 = (function () { try { var el = document.getElementById('efc-i18n'); var j = el ? JSON.parse(el.textContent || '{}') : null; return j && j.t && typeof j.t === 'object' ? j.t : {}; } catch (e) { return {}; } })();
+  function t(s, vars) { var out = (typeof I18[s] === 'string' && I18[s]) || s; return vars ? out.replace(/\{(\w+)\}/g, function (m, k) { return k in vars ? String(vars[k]) : m; }) : out; }
 
   function Carousel(root) {
     var vp = root.querySelector('.rv-viewport');
@@ -17,7 +21,8 @@
     var btnPrev = root.querySelector('[data-prev]');
     var btnNext = root.querySelector('[data-next]');
     var btnPlay = root.querySelector('[data-play]');
-    var name = (root.getAttribute('aria-label') || '').replace(/ reviews$/, '');
+    // platform name from the class (the region's aria-label is translated on translated pages)
+    var name = /\brv-tripadvisor\b/.test(root.className) ? 'Tripadvisor' : /\brv-google\b/.test(root.className) ? 'Google' : (root.getAttribute('aria-label') || '').replace(/ reviews$/, '');
     var pv = 1, idx = 0, loop = false, timer = null, busy = false;
     var reasons = {}; // why autoplay is paused
     if (reduce.matches) reasons.user = true;
@@ -92,7 +97,7 @@
       var userPaused = !!reasons.user;
       if (btnPlay) {
         btnPlay.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
-        btnPlay.setAttribute('aria-label', (userPaused ? 'Play ' : 'Pause ') + name + ' reviews');
+        btnPlay.setAttribute('aria-label', userPaused ? t('Play {name} reviews', { name: name }) : t('Pause {name} reviews', { name: name }));
       }
       vp.setAttribute('aria-live', paused() ? 'polite' : 'off');
       if (loop && !paused()) timer = setInterval(function () { go(1); }, DELAY);
@@ -161,7 +166,7 @@
       b.addEventListener('click', function () {
         var open = card.classList.toggle('open');
         b.setAttribute('aria-expanded', open ? 'true' : 'false');
-        b.textContent = open ? 'Show less' : 'Read more';
+        b.textContent = open ? t('Show less') : t('Read more');
         set('open', real.some(function (c) { return c.classList.contains('open'); }));
       });
     });

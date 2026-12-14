@@ -98,3 +98,6 @@ export const firstBookableDate = (now = clockNow()) => { const t = localToday(no
 /** Exact customer wording (owner 2026-12-01, §4). */
 export const CUTOFF_MSG = 'Bookings for tomorrow are now closed. Our daily booking deadline is 3:00 PM, Los Cabos local time. Please select the following day or another available date. We look forward to taking you fishing!';
 export const CUTOFF_RULE = 'Bookings close at 3:00 PM (Los Cabos local time) the day before your fishing trip.';
+
+/** Host of an Origin/URL string; '' when it cannot be parsed (e.g. `Origin: null`) — Fort Knox 2026-12-14. */
+export const hostOf = (s: string | null | undefined) => { try { return s ? new URL(s).host : ''; } catch { return ''; } };

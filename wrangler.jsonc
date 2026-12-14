@@ -11,7 +11,9 @@
     // Free plan: only pages and /api go through the Worker (staging lock, redirects, www → apex, forms).
     // Images, fonts, scripts and styles are served directly as static assets: free, unlimited, never counted
     // in the 100,000 requests/day Worker limit.
-    "run_worker_first": ["/*", "!/media/*", "!/_astro/*", "!/fonts/*", "!/og/*", "!/js/*", "!/cms/*", "!/favicon.ico"]
+    // Quota standard 2026-12-14: static pages and files are served directly by Workers Static Assets (free, unlimited,
+    // _headers/_redirects applied); the Worker runs only for the dynamic routes below.
+    "run_worker_first": ["/api/*", "/booking-admin", "/booking-admin/*", "/fishing-reports", "/robots.txt"]
   },
   "observability": { "enabled": true },
   // Booking system: Cloudflare D1 (free plan: 5 GB, 5M reads + 100k writes per day). Wrangler creates the database

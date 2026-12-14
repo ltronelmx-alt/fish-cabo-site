@@ -2035,8 +2035,8 @@
   {
    "page": "cabo-fishing-faq",
    "find": "<p>All our fishing trips depart from Puerto Los Cabos Marina in San José del Cabo, Mexico.</p><h3>Booking and Private Fishing Charters</h3>",
-   "replace": "<p>All our fishing trips depart from Puerto Los Cabos Marina in San José del Cabo, Mexico.</p><h3>Quick Answers</h3><ul><li><p><strong>Departure:</strong> Puerto Los Cabos Marina, San José del Cabo, normally at 6:30 AM.</p></li><li><p><strong>Trips:</strong> private 6-hour or 8-hour charters, depending on the boat; the boat is reserved for your group only.</p></li><li><p><strong>Prices:</strong> 6-hour charters from $350 and 8-hour charters from $600; your exact price is shown on our <a href=\"/book-now\">Book Now</a> page.</p></li><li><p><strong>Booking:</strong> online until 3:00 PM (Los Cabos local time) the day before your trip; the deposit is paid online and the balance in cash on the day at the marina (no ATM at the marina).</p></li><li><p><strong>Included:</strong> captain and crew, rods, reels and basic tackle, bottled water and soft drinks. Fishing licenses (if applicable) and live bait are not included.</p></li><li><p><strong>Bad weather:</strong> the trip is rescheduled; if rescheduling is not possible, a voucher is issued for a future trip.</p></li></ul><p><em>Last reviewed: <time datetime=\"2026-12-01\">December 1, 2026</time>.</em></p><h3>Booking and Private Fishing Charters</h3>",
-   "note": "2026-12-01 GEO round 2 (agent 02): answer-first summary + last reviewed date (validated facts only, no distance figure)"
+   "replace": "<p>All our fishing trips depart from Puerto Los Cabos Marina in San José del Cabo, Mexico.</p><h3>Quick Answers</h3><ul><li><p><strong>Departure:</strong> Puerto Los Cabos Marina, San José del Cabo, normally at 6:30 AM.</p></li><li><p><strong>Trips:</strong> private 6-hour or 8-hour charters, depending on the boat; the boat is reserved for your group only.</p></li><li><p><strong>Prices:</strong> 6-hour charters from $350 and 8-hour charters from $600; your exact price is shown on our <a href=\"/book-now\">Book Now</a> page.</p></li><li><p><strong>Booking:</strong> online until 3:00 PM (Los Cabos local time) the day before your trip; the deposit is paid online and the remaining balance in cash, directly to your captain, on the day at the marina (no ATM at the marina).</p></li><li><p><strong>Included:</strong> captain and crew, rods, reels and basic tackle, bottled water and soft drinks. Fishing licenses (if applicable) and live bait are not included.</p></li><li><p><strong>Bad weather:</strong> the trip is rescheduled; if rescheduling is not possible, a voucher is issued for a future trip.</p></li></ul><p><em>Last reviewed: <time datetime=\"2026-12-01\">December 1, 2026</time>.</em></p><h3>Booking and Private Fishing Charters</h3>",
+   "note": "2026-12-01 GEO round 2 (agent 02): answer-first summary + last reviewed date (validated facts only, no distance figure) Owner 2026-12-14: balance in cash directly to the captain."
   },
   {
    "page": "cabo-san-lucas-fishing-charters",
@@ -2094,9 +2094,9 @@
   },
   {
    "page": "cabo-fishing-faq",
-   "_note": "Audit 2026-12-01 agent 02 (GEO): GEO-008 direct answer: booking lead time, deposit methods, cash balance (validated booking facts). Pricing rule 2026-12-01 (owner): +6% card fee wording replaced (card price incl. 7.5% provision on the deposit).",
+   "_note": "Audit 2026-12-01 agent 02 (GEO): GEO-008 direct answer: booking lead time, deposit methods, cash balance (validated booking facts). Pricing rule 2026-12-01 (owner): +6% card fee wording replaced (card price incl. 7.5% provision on the deposit). Balance payment policy (owner 2026-12-14): balance payable in cash directly to the captain; no additional payment without prior written approval.",
    "find": "<h4>What is included in a private fishing charter?</h4>",
-   "replace": "<h4>How far ahead should we book, and how do we pay?</h4><p>Book online; availability is shown in real time. Bookings close at 3:00 PM (Los Cabos local time) the day before your fishing trip.</p><p>The deposit is paid online: card, Apple Pay or Google Pay through Stripe (card price), or Wise bank transfer (lower price, no card processing).</p><p>The balance is paid in cash on the day, at the marina. There is no ATM at the marina, so please bring cash.</p><h4>What is included in a private fishing charter?</h4>"
+   "replace": "<h4>How far ahead should we book, and how do we pay?</h4><p>Book online; availability is shown in real time. Bookings close at 3:00 PM (Los Cabos local time) the day before your fishing trip.</p><p>The deposit is paid online: card, Apple Pay or Google Pay through Stripe (card price), or Wise bank transfer (lower price, no card processing).</p><p>The remaining balance is payable in cash directly to your captain on the day of your trip, at the marina. There is no ATM at the marina, so please bring enough cash.</p><p>Please do not send additional payments via Wise, Stripe or bank transfer without our prior written approval.</p><h4>What is included in a private fishing charter?</h4>"
   },
   {
    "page": "fishing-boats/23ft-panga",
@@ -2812,6 +2812,101 @@
    "replace": "Fishing licenses and live bait are not included and are paid in cash at the marina. Meals, transportation, and other optional services should be confirmed before booking.",
    "why": "Fort Knox 2026-12-13 (validated rule): fishing licenses and live bait are not included and are paid in cash at the marina — harmonised on every page.",
    "date": "2026-12-13"
+  },
+  {
+   "page": "terms-conditions",
+   "find": "govern all bookings and participation in fishing charters and related tours",
+   "replace": "govern all <a href=\"/book-now\">bookings</a> and participation in <a href=\"/fishing-charters\">fishing charters</a> and related tours",
+   "why": "Masterplan 2026-12-13 (owner-validated strategy): direct, natural internal links from the legal pages to the strategic pages. The legal text itself is unchanged — only existing words become links.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "terms-conditions",
+   "find": "including the use of boats and fishing equipment",
+   "replace": "including the use of <a href=\"/fishing-boats\">boats</a> and fishing equipment",
+   "why": "Masterplan 2026-12-13 (owner-validated strategy): direct, natural internal links from the legal pages to the strategic pages. The legal text itself is unchanged — only existing words become links.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "privacy-policy",
+   "find": "book fishing charters and related tours in Los Cabos",
+   "replace": "book <a href=\"/fishing-charters\">fishing charters</a> and related tours in Los Cabos",
+   "why": "Masterplan 2026-12-13 (owner-validated strategy): direct, natural internal links from the legal pages to the strategic pages. The legal text itself is unchanged — only existing words become links.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "privacy-policy",
+   "find": "through the contact details provided on our website (contact form, email, or phone)",
+   "replace": "through the contact details provided on our website (<a href=\"/contact\">contact form</a>, email, or phone)",
+   "why": "Masterplan 2026-12-13 (owner-validated strategy): direct, natural internal links from the legal pages to the strategic pages. The legal text itself is unchanged — only existing words become links.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "privacy-policy",
+   "find": "(see also our Terms and Conditions)",
+   "replace": "(see also our <a href=\"/terms-conditions\">Terms and Conditions</a>)",
+   "why": "Masterplan 2026-12-13 (owner-validated strategy): direct, natural internal links from the legal pages to the strategic pages. The legal text itself is unchanged — only existing words become links.",
+   "date": "2026-12-13"
+  },
+  {
+   "page": "cabo-fishing-videos/v/thrilling-rooster-fish-catch-on-canadian-tv-fishing-show",
+   "find": "\" Raul shouted, gunning",
+   "replace": "\" the captain shouted, gunning",
+   "note": "2026-12-14 owner order: no captain/crew names (decision 2026-12-02); only exception can-tv-fishing-show-1."
+  },
+  {
+   "page": "fishing-guide-for-newbies",
+   "find": "<p>My name is Loïc. I'm based in San José del Cabo, captain and owner of Exotic Fish Cabo.",
+   "replace": "<p>I'm based in San José del Cabo, captain and owner of Exotic Fish Cabo.",
+   "note": "2026-12-14 owner order: no individual identification of captains/crew and never the founder's first name (Bible rule 2); only exception can-tv-fishing-show-1."
+  },
+  {
+   "page": "fishing-guide-for-newbies",
+   "find": "<p>Loïc — CEO</p>",
+   "replace": "<p>Exotic Fish Cabo</p>",
+   "note": "2026-12-14 owner order: no individual identification of captains/crew and never the founder's first name (Bible rule 2); only exception can-tv-fishing-show-1."
+  },
+  {
+   "page": "fishing-guide-for-newbies",
+   "find": "practical tips from Captain Loïc,",
+   "replace": "practical tips from our captain,",
+   "note": "2026-12-14 owner order: no individual identification of captains/crew and never the founder's first name (Bible rule 2); only exception can-tv-fishing-show-1."
+  },
+  {
+   "page": "contact",
+   "find": "Fishing licenses, live bait, food, other beverages (bottled water and soft drinks are included), transportation, and fish-cleaning services vary depending on the selected charter",
+   "replace": "Fishing licenses (if applicable) and live bait are not included and are paid in cash at the marina. Food, other beverages (bottled water and soft drinks are included), transportation, and fish-cleaning services vary depending on the selected charter",
+   "note": "2026-12-14 owner MASTERPLAN: licences and live bait harmonised everywhere as 'not included, paid in cash at the marina' (contradictions found by the independent translation review)."
+  },
+  {
+   "page": "deep-sea-fishing-charters",
+   "find": "Fishing licenses, live bait, food, other beverages (bottled water and soft drinks are included), transportation, and fish-cleaning services vary depending on the selected charter",
+   "replace": "Fishing licenses (if applicable) and live bait are not included and are paid in cash at the marina. Food, other beverages (bottled water and soft drinks are included), transportation, and fish-cleaning services vary depending on the selected charter",
+   "note": "2026-12-14 owner MASTERPLAN: licences and live bait harmonised everywhere as 'not included, paid in cash at the marina' (contradictions found by the independent translation review)."
+  },
+  {
+   "page": "cabo-fishing-faq",
+   "find": "Live bait costs and inclusions depend on the selected charter.",
+   "replace": "Live bait is not included and is paid in cash at the marina.",
+   "note": "2026-12-14 owner MASTERPLAN: licences and live bait harmonised everywhere as 'not included, paid in cash at the marina' (contradictions found by the independent translation review)."
+  },
+  {
+   "page": "what-to-bring-fishing-cabo",
+   "find": "Live bait and additional specialized equipment may vary by package.",
+   "replace": "Live bait is not included and is paid in cash at the marina; additional specialized equipment may vary by package.",
+   "note": "2026-12-14 owner MASTERPLAN: licences and live bait harmonised everywhere as 'not included, paid in cash at the marina' (contradictions found by the independent translation review)."
+  },
+  {
+   "page": "fishing-boats/26ft-super-panga",
+   "find": "Fishing licenses, bait, food, other beverages (bottled water and soft drinks are included), transportation, and fish-cleaning services vary depending on the selected trip",
+   "replace": "Fishing licenses (if applicable) and live bait are not included and are paid in cash at the marina. Food, other beverages (bottled water and soft drinks are included), transportation, and fish-cleaning services vary depending on the selected trip",
+   "note": "2026-12-14 owner MASTERPLAN: licences and live bait harmonised everywhere as 'not included, paid in cash at the marina'."
+  },
+  {
+   "page": "terms-conditions",
+   "_note": "Balance payment policy (owner rule 2026-12-14): ONE new clause, added after section 10 (no change to the existing cancellation/refund clauses). The last sentence is the owner's exact wording. REQUIRES THE OWNER'S LAWYER REVIEW (Mexican consumer law / PROFECO) before production.",
+   "find": "In cases of <strong>exceptional</strong> rescheduling, the trip must absolutely be completed within the same fiscal year.</p>",
+   "replace": "In cases of <strong>exceptional</strong> rescheduling, the trip must absolutely be completed within the same fiscal year.</p><p><strong>Payment of the remaining balance.</strong> Online payments by Stripe or Wise are for the deposit only. The remaining balance is payable in cash directly to the captain on the day of the fishing trip. No additional payment may be sent via Wise, Stripe, credit card or bank transfer without the prior written approval of EXOTIC FISH CABO. Unauthorized payments of the remaining balance may result in the cancellation of the fishing trip.</p>"
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"

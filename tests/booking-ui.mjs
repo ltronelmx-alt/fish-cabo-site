@@ -7,6 +7,9 @@ const BASE = process.argv[2] || 'http://127.0.0.1:8787';
 const SHOTS = process.env.SHOTS || '/tmp/bk-shots';
 const results = []; const t = (name, ok, info = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${!ok && info ? ' — ' + info : ''}`); };
 import { execFileSync } from 'node:child_process';
+// 2026-12-14 (balance payment policy, owner rule): the deposit button stays disabled until the separate cash-balance checkbox is
+// ticked — ticked here right before each click, only because the new mandatory checkbox made these clicks fail.
+const tickPolicy = async (p) => { const c = p.locator('#bpol-ok'); if (await c.count() && !(await c.isChecked())) await c.check(); };
 try { execFileSync('npx', ['wrangler', 'd1', 'execute', 'fish-cabo-bookings', '--local', '--persist-to', process.env.PERSIST || '/tmp/wpb', '--command', 'DELETE FROM rate_limits'], { stdio: 'ignore' }); } catch {} // one local IP for every browser request
 const browser = await chromium.launch();
 
@@ -60,9 +63,9 @@ async function run(label, ctxOpts, boatId, number, hours, total, deposit) {
   sum = await p.locator('#sum').innerText();
   t(`${label}: Wise summary — Wise price ${$(total)}, deposit ${$(deposit)}, paid online now = deposit, same balance, no provision`, sn().includes(`Total charter price (Wise price) ${$(total)} USD Deposit ${$(deposit)} USD Paid online now ${$(deposit)}.00 USD Balance in cash on the day ${$(total - deposit)} USD Payment method Wise`) && !/fee|6 ?%/i.test(sum) && !sum.includes($(cardTotal)), sum);
   const legal = await p.locator('.bk-legal').innerText();
-  t(`${label}: legal statement next to the pay button, no checkbox`, legal.startsWith('By completing your booking, you agree to our Terms & Conditions and acknowledge our Privacy Policy.') && (await p.locator('input[type=checkbox]').count()) === 0);
+  t(`${label}: legal statement next to the pay button, no checkbox`, legal.startsWith('By completing your booking, you agree to our Terms & Conditions and acknowledge our Privacy Policy.') && (await p.locator('input[type=checkbox]:not([name=balance_policy])').count()) === 0); // 2026-12-14: the only checkbox allowed is the separate cash-balance acceptance (owner rule) — still no Terms checkbox
   if (ctxOpts.isMobile) await p.screenshot({ path: `${SHOTS}/${label}-summary.png`, fullPage: false });
-  await p.locator('.bk-go').click(); await p.waitForURL(/\/book-now\/confirmation/, { timeout: 15000 });
+  await tickPolicy(p); await p.locator('.bk-go').click(); await p.waitForURL(/\/book-now\/confirmation/, { timeout: 15000 });
   // wait for the real status heading, not the loading one ("Checking your booking…") — avoids a timing race
   await p.waitForFunction(() => { const h = document.querySelector('main h1'); return h && !/checking your booking/i.test(h.textContent || ''); }, null, { timeout: 15000 }); const conf = await p.locator('main').innerText();
   t(`${label}: Wise booking → confirmation page (awaiting verification, not "confirmed")`, /Wise/i.test(conf) && !/booking is confirmed/i.test(conf), conf.slice(0, 200));

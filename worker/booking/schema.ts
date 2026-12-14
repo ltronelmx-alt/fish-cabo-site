@@ -64,7 +64,20 @@ CREATE INDEX IF NOT EXISTS email_res ON email_log (reservation_id);
 CREATE TABLE IF NOT EXISTS rate_limits (k TEXT PRIMARY KEY, n INTEGER NOT NULL, window_start INTEGER NOT NULL);
 `;
 
-const MIGRATIONS = [M1];
+/* Balance payment policy (owner rule 2026-12-14): proof that the customer accepted, for THIS reservation, that the
+ * remaining balance is paid in cash directly to the captain (Stripe / Wise = deposit only). One row per reservation,
+ * written in the same atomic batch as the reservation (or when the customer accepts on the status page before paying
+ * a deposit link sent by the owner). Data minimisation: no IP address, no user agent. Old reservations are NEVER
+ * backfilled: no row = "not recorded (booking before 2026-12-14)". A separate table, so the one-time PayPal rebuild of
+ * `reservations` (ensurePaypalSchema) never touches it. */
+const M2 = `
+CREATE TABLE IF NOT EXISTS balance_policy_acceptances (
+  reservation_id TEXT PRIMARY KEY, accepted INTEGER NOT NULL CHECK (accepted = 1), accepted_at TEXT NOT NULL,
+  lang TEXT NOT NULL, clause_version TEXT NOT NULL, text_sha256 TEXT NOT NULL, via TEXT NOT NULL DEFAULT 'booking_form'
+);
+`;
+
+const MIGRATIONS = [M1, M2];
 
 const DEFAULT_SETTINGS: Record<string, string> = {
   min_lead_hours: '24', // UNUSED since 2026-12-01 (kept for old databases): the deadline is 15:00 the day before (util.ts cutoffPassed), not editable

@@ -87,6 +87,12 @@
   display: flex;
   gap: 4px;
 }
+/* 2026-12-14: seven languages — the language buttons get their own row under the title (same pills), so they fit the
+   360-px window and a 375-px phone without overflow and never sit under the close button */
+#efc-header { flex-wrap: wrap; row-gap: 8px; }
+#efc-header-text { flex: 1 1 0; min-width: 0; }
+#efc-lang-selector { order: 1; flex: 1 0 100%; margin-left: 0; justify-content: flex-end; flex-wrap: wrap; }
+#efc-lang-selector button { line-height: 1.25; min-width: 30px; min-height: 24px; }
 #efc-lang-selector button {
   background: rgba(255,255,255,0.2);
   border: none;

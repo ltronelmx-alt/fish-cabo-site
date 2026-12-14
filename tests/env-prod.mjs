@@ -25,7 +25,7 @@ const adminPost = (cookie, path) => fetch(BASE + '/api/admin/' + path, { method:
 const day = (n) => { const d = new Date(Date.now() + n * 864e5); return d.toISOString().slice(0, 10); };
 function reserveForm() {
   const f = new FormData();
-  for (const [k, v] of Object.entries({ fname: 'Env', lname: 'Test', email: 'env@example.test', phone: '+1 555 010 0000', date: day(60), people: '2', duration: '6', boat: 'boat-03', payment: 'wise', message: 'env test', 'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX' })) f.append(k, v);
+  for (const [k, v] of Object.entries({ fname: 'Env', lname: 'Test', email: 'env@example.test', phone: '+1 555 010 0000', date: day(60), people: '2', duration: '6', boat: 'boat-03', payment: 'wise', message: 'env test', 'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX' , balance_policy: 'accepted', balance_policy_version: 'balance-cash-2026-12-14b' /* 2026-12-14: new mandatory cash-balance acceptance (owner rule) */ })) f.append(k, v);
   return f;
 }
 const reserve = () => fetch(BASE + '/api/booking/reserve', { method: 'POST', headers: { origin: BASE }, body: reserveForm() }).then(async (r) => [r.status, await r.json().catch(() => ({}))]);

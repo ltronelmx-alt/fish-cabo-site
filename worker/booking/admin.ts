@@ -9,11 +9,12 @@ import { paypalEnabled } from './envmode';
 import { json, nowIso, newId, newRef, newToken, hmacHex, sha256Hex, safeEqual, rateLimit, isDate, localToday, addDays, cutoffPassed } from './util';
 /** Owner rule 2026-12-01: no manual last-minute booking either — the 15:00-day-before deadline applies in /booking-admin too. */
 const ADMIN_CUTOFF = 'Booking deadline passed: bookings close at 3:00 PM (Los Cabos time) the day before the trip — no manual last-minute booking (owner rule 2026-12-01).';
-import { db, boats, audit, loadRes, runSweep, cron, isProductionEnv, isStagingEnv, adminUrl, bookingOpen, cardPaymentsOn, cardEnabled, stripeMode as stripeModeOf, notifyConfirmed, sendLogged, sendOnce, findOptions, parseSel, chargeCents, dayStates, priceOf, durationsOf, BOOKED_MSG, TERMS_VERSION, type BEnv, type Boat } from './core';
+import { db, boats, audit, loadRes, runSweep, cron, isProductionEnv, isStagingEnv, adminUrl, bookingOpen, cardPaymentsOn, cardEnabled, stripeMode as stripeModeOf, notifyConfirmed, sendLogged, sendOnce, findOptions, parseSel, chargeCents, dayStates, priceOf, durationsOf, BOOKED_MSG, TERMS_VERSION, policyOf, type BEnv, type Boat } from './core';
 import * as M from './emails';
 import type { Res } from './emails';
 import { ADMIN_HTML } from './admin-page';
 import { ownerAlertMode, ntfyPush, ownerAlertDiag, type AlertEnv } from './owner-alert';
+import { quotaSnapshot } from '../quota-watch';
 
 const COOKIE = 'efc_admin';
 const TTL = 12 * 3600;
@@ -59,7 +60,7 @@ const secure = (request: Request) => (new URL(request.url).protocol === 'https:'
 
 const PAGE_HEADERS = {
   'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow',
-  'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer',
+  'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()',
   'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
 };
 
@@ -136,15 +137,17 @@ export async function adminApi(request: Request, env: BEnv): Promise<Response> {
   if (path === 'booking' && request.method === 'GET') {
     const r = await loadRes(d, 'r.id = ?', u.searchParams.get('id'));
     if (!r) return json({ ok: false, error: 'Not found' }, 404);
-    const [a, e, p] = await Promise.all([
+    const [a, e, p, bp] = await Promise.all([
       d.prepare(`SELECT at, actor, action, details FROM audit_log WHERE reservation_id = ? ORDER BY id`).bind(r.id).all(),
       d.prepare(`SELECT kind, recipient, subject, status, at, body FROM email_log WHERE reservation_id = ? ORDER BY id`).bind(r.id).all(),
       d.prepare(`SELECT provider, amount_cents, currency, status, external_id, created_at FROM payments WHERE reservation_id = ? ORDER BY id`).bind(r.id).all(),
+      policyOf(d, r.id), // balance payment policy acceptance (owner 2026-12-14) — read-only, never backfilled
     ]);
     const { token, ...safe } = r; void token;
     // the owner's official confirmation, pre-filled for copy/paste (never sent automatically)
     const official = r.status === 'CONFIRMED' ? M.customerConfirmed(r) : null;
-    return json({ ok: true, booking: safe, audit: a.results, emails: e.results, payments: p.results, official: official && { subject: official.subject.replace(/^\[TEST\] /, ''), text: official.text } });
+    return json({ ok: true, booking: safe, audit: a.results, emails: e.results, payments: p.results,
+      balancePolicy: bp ? { acceptedAt: bp.accepted_at, lang: bp.lang, version: bp.clause_version, textSha256: bp.text_sha256, via: bp.via } : null, official: official && { subject: official.subject.replace(/^\[TEST\] /, ''), text: official.text } });
   }
   // "Needs action" (2026-11-27): one short list built from the real statuses and the email log — each line opens the booking.
   if (path === 'todo' && request.method === 'GET') {
@@ -261,6 +264,8 @@ export async function adminApi(request: Request, env: BEnv): Promise<Response> {
     // Read-only: no email, no payment; the Stripe calls are GET /v1/account and GET /v1/webhook_endpoints.
     return json({ ok: true, readiness: await readiness(env, d, u) });
   }
+  // Cloudflare free-quota snapshot (read-only; written by the hourly job, worker/quota-watch.ts). Admin session only.
+  if (path === 'quota' && request.method === 'GET') return json({ ok: true, snapshot: await quotaSnapshot(d) });
   if (request.method !== 'POST') return json({ ok: false, error: 'Not found' }, 404);
   const body = (await request.json().catch(() => ({}))) as Record<string, any>;
 
@@ -486,7 +491,7 @@ async function secondTrip(request: Request, env: BEnv, d: D1Database, b: Record<
   const payUrl = `${u.origin}/api/booking/pay?ref=${ref}&t=${token}`;
   // Wise second trip: the Wise instructions (a card payment link would be wrong for a Wise booking)
   const sent = b.notify === false ? false : b.payment === 'wise'
-    ? (await sendOnce(env, d, r, 'customer_wise_pending', r.email, M.customerWisePending(r), env.CONTACT_TO)) === 'sent'
+    ? (await sendOnce(env, d, r, 'customer_wise_pending', r.email, M.customerWisePending(r, `${u.origin}/book-now/confirmation?ref=${ref}&t=${token}`), env.CONTACT_TO)) === 'sent'
     : await sendLogged(env, d, r, 'customer_payment_request', r.email, M.customerPaymentRequest(r, payUrl), env.CONTACT_TO);
   return json({ ok: true, id, ref, slot, status: r.status, payUrl, emailSent: sent, statusUrl: `${u.origin}/book-now/confirmation?ref=${ref}&t=${token}` });
 }
@@ -555,14 +560,14 @@ async function phoneBooking(request: Request, env: BEnv, d: D1Database, b: Recor
     await notifyConfirmed(env, d, id); // owner record + customer confirmation (if an email was given)
     emailSent = !!f.email;
   } else if (method === 'stripe') emailSent = await sendLogged(env, d, r, 'customer_payment_request', r.email, M.customerPaymentRequest(r, payUrl), env.CONTACT_TO);
-  else emailSent = (await sendOnce(env, d, r, 'customer_wise_pending', r.email, M.customerWisePending(r), env.CONTACT_TO)) === 'sent';
+  else emailSent = (await sendOnce(env, d, r, 'customer_wise_pending', r.email, M.customerWisePending(r, `${u.origin}/book-now/confirmation?ref=${ref}&t=${token}`), env.CONTACT_TO)) === 'sent';
   return json({ ok: true, id, ref, status, total, deposit: boat.deposit_usd, balance: total - boat.deposit_usd, payUrl: method === 'stripe' ? payUrl : null, emailSent });
 }
 
 async function readiness(env: BEnv, d: D1Database, u: URL) {
   const e = env as BEnv & { TURNSTILE_SECRET?: string; SITE_ENV?: string; BOOKING_LIVE?: string };
   const tables = (await d.prepare(`SELECT name FROM sqlite_master WHERE type IN ('table','index') ORDER BY name`).all<{ name: string }>()).results.map((r) => r.name);
-  const need = ['meta', 'boats', 'prices', 'settings', 'blocked_dates', 'reservations', 'payments', 'payment_events', 'audit_log', 'email_log', 'rate_limits', 'res_active_slot', 'res_stripe_session'];
+  const need = ['meta', 'boats', 'prices', 'settings', 'blocked_dates', 'reservations', 'payments', 'payment_events', 'audit_log', 'email_log', 'rate_limits', 'res_active_slot', 'res_stripe_session', 'balance_policy_acceptances'];
   const blocks = (await d.prepare(`SELECT boat_id, date, reason FROM blocked_dates WHERE reason LIKE 'MANUAL BOOKING%' ORDER BY date`).all<{ boat_id: string; date: string; reason: string }>()).results;
   const counts = await d.prepare(`SELECT (SELECT COUNT(*) FROM reservations) reservations, (SELECT COUNT(*) FROM payments) payments, (SELECT COUNT(*) FROM reservations WHERE is_test = 1) test_reservations`).first();
   const prices = (await d.prepare(`SELECT b.number n, p.hours h, p.price_usd price, b.deposit_usd deposit FROM prices p JOIN boats b ON b.id = p.boat_id WHERE p.price_usd IS NOT NULL ORDER BY b.number, p.hours`).all<{ n: number; h: number; price: number; deposit: number }>()).results;

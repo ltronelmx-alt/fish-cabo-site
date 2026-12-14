@@ -1,8 +1,10 @@
 ---
 import { createHash } from 'node:crypto';
-import { readFileSync as rfs } from 'node:fs';
-const V = createHash('sha1').update(rfs('public/js/efc-chat.js')).digest('hex').slice(0, 8); // cache-busting version
-// Original multilingual chat assistant (EN/ES/FR + WhatsApp handoff), ported verbatim from fish-cabo.com.
+import { readFileSync as rfs, existsSync } from 'node:fs';
+// cache-busting version of the chat script and of its on-demand dictionaries /js/chat/<lang>.json (2026-12-14: the
+// translations of i18n/<lang>.json are part of the version, so a new translation is never hidden by a cached file)
+const V = createHash('sha1').update(rfs('public/js/efc-chat.js')).update(['de', 'zh', 'hi', 'ja'].map((l) => (existsSync(`i18n/${l}.json`) ? rfs(`i18n/${l}.json`, 'utf8') : '')).join('|')).digest('hex').slice(0, 8);
+// Original multilingual chat assistant (EN/ES/FR + WhatsApp handoff), ported verbatim from fish-cabo.com; DE/ZH/HI/JA added 2026-12-14.
 import '../styles/chat.css';
 ---
 <div aria-label="Open chat" id="efc-chat-bubble" role="button" tabindex="0">
@@ -15,10 +17,14 @@ import '../styles/chat.css';
 <h3>Exotic Fish Cabo</h3>
 <p id="efc-status">🎣 Fishing Assistant • Online</p>
 </div>
-<div id="efc-lang-selector">
+<div id="efc-lang-selector" translate="no">
 <button id="btn-en" type="button" lang="en" aria-label="English">EN</button>
 <button id="btn-es" type="button" lang="es" aria-label="Español">ES</button>
 <button id="btn-fr" type="button" lang="fr" aria-label="Français">FR</button>
+<button id="btn-de" type="button" lang="de" aria-label="Deutsch">DE</button>
+<button id="btn-zh" type="button" lang="zh-Hans" aria-label="中文">中文</button>
+<button id="btn-hi" type="button" lang="hi" aria-label="हिन्दी">हिं</button>
+<button id="btn-ja" type="button" lang="ja" aria-label="日本語">日本</button>
 </div>
 <button id="efc-close" type="button" aria-label="Close chat">×</button>
 </div>

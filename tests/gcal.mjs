@@ -50,7 +50,7 @@ let ipN = 0; const D0 = 150 + Math.floor(Math.random() * 120);
 const dayStr = (k) => new Date(Date.now() + k * 864e5).toISOString().slice(0, 10);
 async function bookWise(boat, k, hours = 6, name = ['Dennis', 'Flavin']) {
   const f = new FormData();
-  for (const [a, v] of Object.entries({ fname: name[0], lname: name[1], email: 'dennis@example.test', phone: '+1 555 010 4444', date: dayStr(k), people: '3', duration: String(hours), boat, payment: 'wise', message: 'gcal test', 'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX' })) f.set(a, v);
+  for (const [a, v] of Object.entries({ fname: name[0], lname: name[1], email: 'dennis@example.test', phone: '+1 555 010 4444', date: dayStr(k), people: '3', duration: String(hours), boat, payment: 'wise', message: 'gcal test', 'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX' , balance_policy: 'accepted', balance_policy_version: 'balance-cash-2026-12-14b' /* 2026-12-14: new mandatory cash-balance acceptance (owner rule) */ })) f.set(a, v);
   const r = await fetch(BASE + '/api/booking/reserve', { method: 'POST', body: f, headers: { origin: BASE, 'cf-connecting-ip': `198.51.100.${++ipN}` } });
   const j = await r.json(); const ref = j.ref || new URL(j.redirect, BASE).searchParams.get('ref');
   return { ref, id: sql(`SELECT id FROM reservations WHERE ref='${ref}'`)[0].id, status: r.status };

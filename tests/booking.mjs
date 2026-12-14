@@ -59,7 +59,9 @@ const day = (k) => fmt(new Date(Date.parse(todayLocal + 'T00:00:00Z') + k * 864e
 const MANUAL_BLOCKS = { 'boat-02': ['2026-11-21'], 'boat-04': ['2026-12-15'], 'boat-06': ['2027-01-19'] };
 const dayFor = (boat, k) => { let d = day(k); while ((MANUAL_BLOCKS[boat] || []).includes(d)) d = day(++k); return d; };
 
-const form = (o) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.set(k, String(v)); return f; };
+// 2026-12-14 (balance payment policy, owner rule): every deposit request now needs the separate cash-balance acceptance (server-checked);
+// added by default here only because the new mandatory field made these requests fail — the suite's assertions are unchanged.
+const form = (o) => { const f = new FormData(); for (const [k, v] of Object.entries({ balance_policy: 'accepted', balance_policy_version: 'balance-cash-2026-12-14b', ...o })) f.set(k, String(v)); return f; };
 const customer = (boat, date, duration = 6, payment = 'stripe', extra = {}) => ({ fname: 'Test', lname: 'Customer', email: 'customer@example.test', phone: '+1 555 010 0000', date, people: 2, duration, boat, message: 'Test booking', payment, ...extra });
 const quote = async (body, headers = { origin: BASE, 'x-efc-quote': '1' }, ip = '192.0.2.10') => { const r = await fetch(BASE + '/api/booking/quote', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip, ...headers }, body: JSON.stringify(body) }); return [r.status, await r.json().catch(() => ({}))]; };
 const summaryApi = async (body) => { const r = await fetch(BASE + '/api/booking/summary', { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-efc-quote': '1', 'cf-connecting-ip': '192.0.2.11' }, body: JSON.stringify(body) }); return [r.status, await r.json().catch(() => ({}))]; };
@@ -389,7 +391,7 @@ try {
   [s, j] = await reserve(customer('boat-08', day(42), 6, 'wise'));
   const wq2 = qs(j.redirect);
   sql(`UPDATE reservations SET hold_expires_at = '2000-01-01T00:00:00.000Z' WHERE ref = '${wq2.ref}'`);
-  await fetch(BASE + '/__scheduled?cron=17+*+*+*+*'); await fetch(BASE + '/__scheduled?cron=17+*+*+*+*');
+  await fetch(BASE + '/cdn-cgi/handler/scheduled?cron=17+*+*+*+*'); await fetch(BASE + '/cdn-cgi/handler/scheduled?cron=17+*+*+*+*');
   t('Wise not paid in 24 h → EXPIRED by the hourly job, customer told once, owner "WISE — EXPIRED" once, no CONFIRMED email', (await status(j.redirect)).status === 'EXPIRED' && emails(wq2.ref, 'customer_wise_expired').length === 1 && emails(wq2.ref, 'owner_wise_expired').length === 1 && emails(wq2.ref, 'owner_wise_expired')[0].recipient === 'owner@example.test' && emails(wq2.ref, 'owner_confirmed').length === 0);
   {
     const oe = sql(`SELECT e.subject, e.body FROM email_log e JOIN reservations r ON r.id=e.reservation_id WHERE r.ref='${wq2.ref}' AND e.kind='owner_wise_expired'`)[0] || {};
@@ -441,6 +443,9 @@ try {
   t('customer gets a payment request; owner gets no confirmation yet', emails(ov.ref, 'customer_payment_request').length === 1 && emails(ov.ref, 'owner_confirmed').length === 0);
   t('audit log records the override', sql(`SELECT COUNT(*) n FROM audit_log a JOIN reservations r ON r.id=a.reservation_id WHERE r.ref='${ov.ref}' AND a.action='second_trip_override' AND a.actor='admin'`)[0].n === 1);
   t('public availability for that day still unavailable (no automatic second trip)', (await avail('boat-09', c9.date)) === 'unavailable' && (await reserve(customer('boat-09', c9.date)))[0] === 409);
+  // 2026-12-14 (balance payment policy, owner rule): a deposit link sent by the owner now opens Stripe only once the customer has
+  // accepted the cash-balance rule on the status page (POST /api/booking/accept-policy) — done here first; assertions unchanged.
+  { const pu = new URL(ov.payUrl); await fetch(BASE + '/api/booking/accept-policy', { method: 'POST', headers: { origin: BASE, 'content-type': 'application/json' }, body: JSON.stringify({ ref: pu.searchParams.get('ref'), t: pu.searchParams.get('t'), balance_policy: 'accepted', balance_policy_version: 'balance-cash-2026-12-14b' }) }); }
   let [pst, , phd] = await get(new URL(ov.payUrl).pathname + new URL(ov.payUrl).search);
   const so = sessions.get((phd.get('location') || '').split('/pay/')[1]);
   t('payment link → Stripe Checkout for the card deposit = ceil($500 / 0.925) = $541 ($41 provision, net deposit preserved) = 54100 ¢; payment-request email has no fee wording', pst === 303 && so && so.amount_total === 54100 && sql(`SELECT fee_cents, charge_cents, balance_usd FROM reservations WHERE ref='${ov.ref}'`)[0].charge_cents === 54100 && sql(`SELECT balance_usd FROM reservations WHERE ref='${ov.ref}'`)[0].balance_usd === 3000 && (() => { const b = sql(`SELECT e.body FROM email_log e JOIN reservations r ON r.id = e.reservation_id WHERE r.ref = '${ov.ref}' AND e.kind = 'customer_payment_request'`)[0].body; return b.includes('Pay your $541.00 USD deposit by card (Apple Pay & Google Pay accepted)') && !/6 ?%|card fee|processing fee/i.test(b); })());

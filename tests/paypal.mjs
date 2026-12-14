@@ -9,6 +9,9 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
+// 2026-12-14 (balance payment policy, owner rule): the deposit button stays disabled until the separate cash-balance checkbox is
+// ticked — ticked here right before each click, only because the new mandatory checkbox made these clicks fail.
+const tickPolicy = async (p) => { const c = p.locator('#bpol-ok'); if (await c.count() && !(await c.isChecked())) await c.check(); };
 { const f0 = globalThis.fetch; globalThis.fetch = async (...a) => { try { return await f0(...a); } catch (e) { if (e?.cause?.code === 'UND_ERR_SOCKET') return f0(...a); throw e; } }; }
 
 const BASE = 'http://127.0.0.1:8787';
@@ -32,7 +35,9 @@ const day = (k) => fmt(new Date(Date.parse(todayLocal + 'T00:00:00Z') + k * 864e
 const MANUAL_BLOCKS = { 'boat-02': ['2026-11-21'], 'boat-04': ['2026-12-15'], 'boat-06': ['2027-01-19'] };
 const dayFor = (boat, k) => { let d = day(k); while ((MANUAL_BLOCKS[boat] || []).includes(d)) d = day(++k); return d; };
 
-const form = (o) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.set(k, String(v)); return f; };
+// 2026-12-14 (balance payment policy, owner rule): every deposit request now needs the separate cash-balance acceptance (server-checked);
+// added by default here only because the new mandatory field made these requests fail — the suite's assertions are unchanged.
+const form = (o) => { const f = new FormData(); for (const [k, v] of Object.entries({ balance_policy: 'accepted', balance_policy_version: 'balance-cash-2026-12-14b', ...o })) f.set(k, String(v)); return f; };
 let ipN = 0;
 const reserve = async (boat, date, payment = 'paypal', hours = 6) => { const r = await fetch(BASE + '/api/booking/reserve', { method: 'POST', headers: { origin: BASE, 'cf-connecting-ip': `198.18.0.${++ipN % 250}` }, body: form({ fname: 'Pay', lname: 'Pal', email: 'pp@example.test', phone: '+1 555 010 2222', date, people: 2, duration: hours, boat, message: 'PayPal test', payment }) }); return [r.status, await r.json().catch(() => ({}))]; };
 const qs = (u) => Object.fromEntries(new URL(u, BASE).searchParams);
@@ -101,7 +106,7 @@ if (PHASE === 'off') {
     t(`${label}: PayPal summary (not connected) — total ${money(total)}, deposit ${money(dep)}, "PayPal is currently unavailable", balance ${money(total - dep)} (unchanged), no fee wording`, want.every((w) => sum.includes(w)) && !/fee|6 ?%/i.test(sum) && !sum.includes(cents(charge)), sum);
     t(`${label}: "PayPal checkout is not yet available" note shown, with Stripe and Wise choices`, (await p.locator('#paypal-note').isVisible()) && (await p.locator('#paypal-note [data-paywith=stripe]').isVisible()) && (await p.locator('#paypal-note [data-paywith=wise]').isVisible()));
     await p.screenshot({ path: `${SHOTS}/paypal-${label}-pay.png`, fullPage: false });
-    await p.locator('.bk-go').click(); await p.waitForTimeout(600);
+    await tickPolicy(p); await p.locator('.bk-go').click(); await p.waitForTimeout(600);
     const msg = await p.locator('#pmsg').innerText();
     t(`${label}: PAY DEPOSIT & BOOK with PayPal → clear message, no reservation request, still on the payment step`, /PayPal checkout is not yet available/.test(msg) && reserveCalls.length === 0 && (await p.locator('#s-pay').isVisible()));
     t(`${label}: booking progress kept (name, email, boat, date, price)`, (await p.inputValue('input[name=fname]')) === 'Paula' && (await p.inputValue('input[name=email]')) === 'paula@example.test' && (await p.locator(`input[name=boat][value=${boat}]`).isChecked()) && (await p.locator('#quote').isVisible()));
@@ -249,7 +254,7 @@ if (PHASE === 'off') {
     await toPayStep(p, 'boat-06', 8);
     await p.locator('input[name=payment][value=paypal]').check(); await p.waitForTimeout(200);
     t('browser (connected): no "not yet available" note', await p.locator('#paypal-note').isHidden());
-    await p.locator('.bk-go').click();
+    await tickPolicy(p); await p.locator('.bk-go').click();
     await p.waitForURL(/\/book-now\/confirmation/, { timeout: 20000 }).catch(() => {});
     await p.waitForSelector('#bs h1:has-text("Deposit received")', { timeout: 20000 }).catch(() => {});
     const conf = await p.locator('#bs').innerText();

@@ -34,7 +34,9 @@ const srv = http.createServer((req, res) => {
 }).listen(SPORT);
 
 const H = { origin: BASE };
-const form = (o) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.append(k, String(v)); return f; };
+// 2026-12-14 (balance payment policy, owner rule): every deposit request now needs the separate cash-balance acceptance (server-checked);
+// added by default here only because the new mandatory field made these requests fail — the suite's assertions are unchanged.
+const form = (o) => { const f = new FormData(); for (const [k, v] of Object.entries({ balance_policy: 'accepted', balance_policy_version: 'balance-cash-2026-12-14b', ...o })) f.append(k, String(v)); return f; };
 const day = (k) => { const d = new Date(Date.now() + k * 864e5); return d.toISOString().slice(0, 10); };
 const reserve = async (boat, date, ip, extra = {}) => {
   const r = await fetch(`${BASE}/api/booking/reserve`, { method: 'POST', headers: { ...H, 'cf-connecting-ip': ip }, body: form({ fname: 'Fort', lname: 'Knox', email: 'fk@example.test', phone: '+1 555 010 0000', date, people: 2, duration: 6, boat, message: 'test', payment: 'stripe', ...extra }) });

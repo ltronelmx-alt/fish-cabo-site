@@ -65,7 +65,7 @@ async function chatBookLink() {
   const hrefs = await p.locator('#efc-messages .efc-bot').last().locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   await b.close(); return { txt, hrefs };
 }
-const reserveForm = () => { const f = new FormData(); for (const [k, v] of Object.entries({ fname: 'L', lname: 'T', email: 'l@example.test', phone: '+1 555 010 0000', date: new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10), people: '2', duration: '6', boat: 'boat-03', payment: 'stripe', 'cf-turnstile-response': 'x' })) f.append(k, v); return f; };
+const reserveForm = () => { const f = new FormData(); for (const [k, v] of Object.entries({ fname: 'L', lname: 'T', email: 'l@example.test', phone: '+1 555 010 0000', date: new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10), people: '2', duration: '6', boat: 'boat-03', payment: 'stripe', 'cf-turnstile-response': 'x' , balance_policy: 'accepted', balance_policy_version: 'balance-cash-2026-12-14b' /* 2026-12-14: new mandatory cash-balance acceptance (owner rule) */ })) f.append(k, v); return f; };
 
 try {
   // ---------------- switch OFF (state of production until the owner-authorised launch)

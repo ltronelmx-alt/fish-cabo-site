@@ -19,7 +19,7 @@ const id = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
     <label class="cf-row"><span class="cf-lbl">{f.title}{f.required && <span class="req" aria-hidden="true"> *</span>}</span>
       <select name={id(f.title)} required={f.required}>
         <option value="">{f.placeholder || 'Select an option'}</option>
-        {(f.options || []).map((o) => <option>{o.trim()}</option>)}
+        {(f.options || []).map((o) => <option value={o.trim()}>{o.trim()}</option>)}
       </select>
     </label>
   ) : f.type === 'textarea' ? (
@@ -38,6 +38,7 @@ const id = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
 <script is:inline src="/js/efc-turnstile.js" defer></script>
 <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
 <script>
+  import { t } from '../lib/t';
   const f = document.getElementById('contact-form') as HTMLFormElement | null;
   const msg = f?.querySelector('.cf-msg') as HTMLElement | null;
   // pre-fill from /book-now "REQUEST AVAILABILITY" (boat already booked that day, or price on request)
@@ -58,21 +59,22 @@ const id = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
     if (date) set('date', date);
     if (dur) pick('duration', dur);
     if (boat && q.get('request') === 'second-trip' && !(f.elements.namedItem('message') as HTMLTextAreaElement).value)
+      // owner decision 2026-12-14: this pre-filled message reaches the owner, so it stays in English in every language
       set('message', `Availability request: ${norm(boat)}${date ? ' on ' + date : ''}${dur ? ', ' + dur : ''}. The online booking shows this date as already booked (or price on request) — is a trip possible?`);
   }
   // a11y 2026-12-01 (UX-005): one clear message under each field that needs attention (aria-invalid + aria-describedby);
   // same validation rules as before (the browser's required / type checks), nothing else changes.
   type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
-  const NEED: Record<string, string> = { fname: 'Please enter your first name.', lname: 'Please enter your last name.', email: 'Please enter your email address.', phone: 'Please enter your phone number.', date: 'Please choose your fishing date.', message: 'Please write your message.' };
+  const NEED: Record<string, string> = { fname: t('Please enter your first name.'), lname: t('Please enter your last name.'), email: t('Please enter your email address.'), phone: t('Please enter your phone number.'), date: t('Please choose your fishing date.'), message: t('Please write your message.') };
   const nameOf = (el: Field) => { const l = el.closest('label'); const t = l?.querySelector('.cf-lbl')?.textContent ?? [...(l?.childNodes || [])].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(''); return (t || el.name).replace(/\*/g, '').trim(); };
-  const why = (el: Field) => el.validity.typeMismatch && el.type === 'email' ? 'Please enter a valid email address, for example name@example.com.'
-    : el.validity.badInput ? `Please enter a valid ${nameOf(el).toLowerCase()}.`
-    : el instanceof HTMLSelectElement ? `Please choose an option for “${nameOf(el)}”.` : (NEED[el.name] || `Please fill in “${nameOf(el)}”.`);
+  const why = (el: Field) => el.validity.typeMismatch && el.type === 'email' ? t('Please enter a valid email address, for example name@example.com.')
+    : el.validity.badInput ? t('Please enter a valid {field}.', { field: nameOf(el).toLowerCase() })
+    : el instanceof HTMLSelectElement ? t('Please choose an option for “{field}”.', { field: nameOf(el) }) : (NEED[el.name] || t('Please fill in “{field}”.', { field: nameOf(el) }));
   const clearErr = (el: Field) => { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); document.getElementById('err-' + el.name)?.remove(); };
   const markErr = (el: Field) => {
     clearErr(el);
-    const t = document.createElement('span'); t.className = 'cf-err'; t.id = 'err-' + el.name; t.setAttribute('aria-hidden', 'true'); t.textContent = why(el);
-    el.after(t); el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', t.id);
+    const e = document.createElement('span'); e.className = 'cf-err'; e.id = 'err-' + el.name; e.setAttribute('aria-hidden', 'true'); e.textContent = why(el);
+    el.after(e); el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', e.id);
   };
   const fieldsOf = () => f ? ([...f.elements].filter((x) => (x as Field).willValidate && (x as Field).name !== 'website') as Field[]) : [];
   f?.addEventListener('input', (e) => { const el = e.target as Field; if (el.getAttribute('aria-invalid') === 'true' && el.checkValidity()) clearErr(el); });
@@ -82,19 +84,21 @@ const id = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
     if (!f.checkValidity()) {
       const bad = fieldsOf().filter((el) => { if (el.checkValidity()) { clearErr(el); return false; } markErr(el); return true; });
       bad[0]?.focus();
-      const names = bad.map(nameOf).join(', '), s = bad.length > 1 ? 's' : '';
-      if (msg) msg.textContent = bad.some((el) => el.validity.valueMissing) ? `Please complete the required field${s} highlighted below: ${names}.` : `Please check the highlighted field${s}: ${names}.`;
+      const names = bad.map(nameOf).join(', '), many = bad.length > 1;
+      if (msg) msg.textContent = bad.some((el) => el.validity.valueMissing)
+        ? (many ? t('Please complete the required fields highlighted below: {list}.', { list: names }) : t('Please complete the required field highlighted below: {list}.', { list: names }))
+        : (many ? t('Please check the highlighted fields: {list}.', { list: names }) : t('Please check the highlighted field: {list}.', { list: names }));
       return;
     }
     fieldsOf().forEach(clearErr);
     const btn = f.querySelector('button[type=submit]') as HTMLButtonElement; btn.disabled = true;
-    if (msg) msg.textContent = 'Sending…';
+    if (msg) msg.textContent = t('Sending…');
     try {
       const res = await fetch('/api/contact', { method: 'POST', body: new FormData(f) });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
         f.reset(); (window as any).turnstile?.reset?.();
-        if (msg) msg.textContent = data.test ? 'Thank you! (staging test mode — no email was sent)' : 'Thank you!';
+        if (msg) msg.textContent = data.test ? t('Thank you! (staging test mode — no email was sent)') : t('Thank you!');
         navigator.sendBeacon?.('/api/event', new Blob([JSON.stringify({ event: 'contact_sent', page: location.pathname })], { type: 'application/json' }));
         // CCK popup only after confirmed real delivery; preserve existing submit/Turnstile behavior.
         if (!data.test) document.dispatchEvent(new CustomEvent('efc:contact-success'));
@@ -102,9 +106,9 @@ const id = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
         // 2026-12-01: the Turnstile token is single-use and was consumed by this attempt (refused or not) — get a fresh one
         // so the visitor can correct the form and send again without reloading the page.
         (window as any).turnstile?.reset?.();
-        if (msg) msg.textContent = (data.error || 'Sorry, the message could not be sent. Please try again or use the chat on this page.') + (data.codes ? ` [${data.codes.join(', ') || 'no code'} · token ${data.tokenLength}]` : '');
+        if (msg) msg.textContent = (data.error ? t(data.error) : t('Sorry, the message could not be sent. Please try again or use the chat on this page.')) + (data.codes ? ` [${data.codes.join(', ') || 'no code'} · token ${data.tokenLength}]` : '');
       }
-    } catch { (window as any).turnstile?.reset?.(); if (msg) msg.textContent = 'Network error. Please try again.'; }
+    } catch { (window as any).turnstile?.reset?.(); if (msg) msg.textContent = t('Network error. Please try again.'); }
     btn.disabled = false;
   });
 </script>

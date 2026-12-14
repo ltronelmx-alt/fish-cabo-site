@@ -12,13 +12,15 @@
 // - Owner email ONLY once the deposit is verified and the booking CONFIRMED (deduplicated).
 // Concurrency: the unique index (boat_id, date, slot) WHERE holds_slot = 1 guarantees one holder per slot.
 import { ensureSchema, getSettings } from './schema';
-import { json, nowIso, newId, newRef, newToken, hmacHex, safeEqual, rateLimit, localToday, localTs, isDate, addDays, cutoffPassed, firstBookableDate, CUTOFF_MSG, CUTOFF_RULE } from './util';
+import { json, nowIso, newId, newRef, newToken, hmacHex, sha256Hex, safeEqual, rateLimit, localToday, localTs, isDate, addDays, cutoffPassed, firstBookableDate, CUTOFF_MSG, CUTOFF_RULE, hostOf } from './util';
 import { cardChargeCents, cardProvisionUsd } from './pricing';
 import { ensurePaypalSchema } from './schema';
 import { paypalMode, paypalPaymentsOn, paypalChargeCents, createPaypalOrder, cancelPaypal, wirePaypal, type PayPalEnv } from './paypal';
 import * as M from './emails';
+import { tl, pathIn, langOf } from './i18n';
 import { notifyOwnerWhatsApp, OWNER_ALERT_KIND, type AlertEnv } from './owner-alert';
 import type { Res } from './emails';
+import { BALANCE_POLICY_VERSION, BALANCE_POLICY_CLAUSE } from '../../src/lib/balance-policy';
 
 export interface BEnv extends PayPalEnv, AlertEnv {
   DB?: D1Database;
@@ -133,7 +135,7 @@ export async function apiBoats(env: BEnv) {
 export async function apiQuote(request: Request, env: BEnv) {
   if (request.method !== 'POST') return json({ ok: false, error: 'Method not allowed' }, 405);
   const o = request.headers.get('origin');
-  if (!o || new URL(o).host !== new URL(request.url).host || request.headers.get('x-efc-quote') !== '1') return json({ ok: false, error: 'Forbidden' }, 403);
+  if (!o || hostOf(o) !== new URL(request.url).host || request.headers.get('x-efc-quote') !== '1') return json({ ok: false, error: 'Forbidden' }, 403);
   const body = (await request.json().catch(() => ({}))) as { boat?: string; hours?: number | string; date?: string };
   const boatId = String(body.boat || ''), hours = Number(body.hours), date = String(body.date || '');
   if (!/^boat-\d{2}$/.test(boatId) || (hours !== 6 && hours !== 8) || !isDate(date)) return json({ ok: false, error: 'Please choose a boat, a trip duration and a date.' }, 400);
@@ -160,7 +162,7 @@ export async function apiQuote(request: Request, env: BEnv) {
 export async function apiSummary(request: Request, env: BEnv) {
   if (request.method !== 'POST') return json({ ok: false, error: 'Method not allowed' }, 405);
   const o = request.headers.get('origin');
-  if (!o || new URL(o).host !== new URL(request.url).host || request.headers.get('x-efc-quote') !== '1') return json({ ok: false, error: 'Forbidden' }, 403);
+  if (!o || hostOf(o) !== new URL(request.url).host || request.headers.get('x-efc-quote') !== '1') return json({ ok: false, error: 'Forbidden' }, 403);
   const body = (await request.json().catch(() => ({}))) as { boat?: string; hours?: number | string };
   const d = await db(env);
   const ip = request.headers.get('cf-connecting-ip') || 'local';
@@ -274,7 +276,22 @@ export const cutoffJson = (date: string, field?: string) => { const c = cutoffIn
 /** Public wording for any date that cannot be booked online (never says why). */
 export const UNAVAILABLE_MSG = 'This date is not available online for this boat. A trip may still be possible upon request — please contact us to check availability.';
 export const PAYPAL_UNAVAILABLE_MSG = 'PayPal checkout is not yet available. Please choose Card via Stripe or Wise to pay your deposit — your booking details are kept.';
+/** Balance payment policy (owner rule 2026-12-14): the checkbox of the payment step was not ticked (or an old page sent another version). */
+export const BALANCE_POLICY_MSG = 'Please confirm that you will pay the remaining balance in cash directly to your captain on the day of your fishing trip: tick the box just above the payment button.';
 export const BOOKED_MSG = 'This boat already has a booking on your selected date. A second trip may be possible upon request. Please contact us to check availability.';
+
+// ---------- balance payment policy (owner rule 2026-12-14) ----------
+/** The request carries the explicit acceptance of the CURRENT clause (checkbox balance_policy=accepted + its version id). */
+export const policyAccepted = (v: { get(k: string): unknown }) => String(v.get('balance_policy') ?? '') === 'accepted' && String(v.get('balance_policy_version') ?? '') === BALANCE_POLICY_VERSION;
+/** Proof of acceptance (no IP, no user agent): reservation, UTC time, language, clause version, SHA-256 of the English clause. */
+export async function policyStmt(d: D1Database, reservationId: string, lang: string, via: 'booking_form' | 'status_page', at = nowIso()) {
+  return d.prepare(`INSERT INTO balance_policy_acceptances (reservation_id, accepted, accepted_at, lang, clause_version, text_sha256, via) VALUES (?, 1, ?, ?, ?, ?, ?) ON CONFLICT(reservation_id) DO NOTHING`)
+    .bind(reservationId, at, langOf(lang), BALANCE_POLICY_VERSION, await sha256Hex(BALANCE_POLICY_CLAUSE), via);
+}
+export type PolicyRow = { accepted: number; accepted_at: string; lang: string; clause_version: string; text_sha256: string; via: string };
+export const policyOf = (d: D1Database, reservationId: string) =>
+  d.prepare(`SELECT accepted, accepted_at, lang, clause_version, text_sha256, via FROM balance_policy_acceptances WHERE reservation_id = ? AND accepted = 1`).bind(reservationId).first<PolicyRow>();
+const policyRefused = () => json({ ok: false, code: 'BALANCE_POLICY', field: 'balance_policy', error: BALANCE_POLICY_MSG }, 400);
 
 // ---------- reservation ----------
 /** Turnstile (final booking step only, never before the price). fish-cabo.com: the real secret is REQUIRED.
@@ -327,7 +344,7 @@ export async function apiReserve(request: Request, env: BEnv) {
   const f = {
     firstName: get('fname', 80), lastName: get('lname', 80), email: get('email', 120).toLowerCase() /* new bookings only */, phone: get('phone', 40), date: get('date', 10),
     people: Number(get('people', 3)), hours: Number(get('duration', 2)), boatId: get('boat', 10), message: get('message', 5000),
-    payment: get('payment', 10), lang: get('lang', 5) || 'en',
+    payment: get('payment', 10), lang: langOf(get('lang', 5)), // only a supported language code is stored (EXOTIC International 2026-12-13)
   };
   const err = (error: string, field?: string, status = 400) => json({ ok: false, error, field }, status);
   if (!f.firstName || !f.lastName) return err('Please enter your first and last name.', 'fname');
@@ -340,6 +357,9 @@ export async function apiReserve(request: Request, env: BEnv) {
   if (f.payment === 'paypal' && !paypalPaymentsOn(env)) return json({ ok: false, code: 'PAYPAL_UNAVAILABLE', field: 'payment', error: PAYPAL_UNAVAILABLE_MSG }, 503);
   // No checkbox (owner, 2026-11-08): the statement next to the pay button says completing the booking = acceptance.
   // The accepted versions and the time are recorded with the reservation (terms_version, consent_at).
+  // Balance payment policy (owner rule 2026-12-14): the separate, mandatory checkbox must be ticked for EVERY deposit
+  // method. Checked before Turnstile and before anything is written: no hold, no Stripe session, no Wise instructions.
+  if (!policyAccepted(fd)) return policyRefused();
   if (!(await human(request, env, String(fd.get('cf-turnstile-response') ?? '')))) return err('Verification failed. Please try again.', undefined, 403);
 
   const boat = (await boats(d)).find((b) => b.id === f.boatId);
@@ -371,7 +391,8 @@ export async function apiReserve(request: Request, env: BEnv) {
         is_test, source, created_at, updated_at) VALUES (?,?,?,?,?,?,0,1,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'online',?,?)`)
         .bind(id, ref, token, boat.id, f.date, f.hours, new Date(Date.now() + holdMs).toISOString(), f.payment === 'wise' ? 'AWAITING_PAYMENT_VERIFICATION' : 'HELD', f.payment,
           total, boat.deposit_usd, total - boat.deposit_usd, fee, boat.deposit_usd * 100 + fee, f.firstName, f.lastName, f.email, f.phone, f.people, f.message, now, TERMS_VERSION, f.lang, isTest, now, now),
-      audit(d, 'customer', 'reserve', id, { payment: f.payment, boat: boat.id, date: f.date, hours: f.hours, terms_accepted: TERMS_VERSION }),
+      audit(d, 'customer', 'reserve', id, { payment: f.payment, boat: boat.id, date: f.date, hours: f.hours, terms_accepted: TERMS_VERSION, balance_policy: BALANCE_POLICY_VERSION }),
+      await policyStmt(d, id, f.lang, 'booking_form', now), // same atomic batch: no reservation without its proof of acceptance
     ]);
   } catch (e) {
     if (/UNIQUE/i.test(String(e))) return json({ ok: false, code: 'UNAVAILABLE', field: 'date', error: UNAVAILABLE_MSG }, 409);
@@ -423,6 +444,15 @@ async function stripe(env: BEnv, origin: string, path: string, params: Record<st
 
 /** Creates a Stripe Checkout session for the card deposit (deposit + payment provision = r.charge_cents) and links it to the reservation (status AWAITING_PAYMENT). */
 export async function createCheckout(env: BEnv, d: D1Database, r: Res, origin: string): Promise<{ ok: boolean; url?: string; status?: number }> {
+  // Balance payment policy (owner 2026-12-14) / Fort Knox: a session is only ever created for the DEPOSIT of a booking that
+  // is still payable — never once the deposit is confirmed (CONFIRMED / REFUND_PENDING / REFUNDED / …), never once any
+  // payment is recorded for it, never without the customer's acceptance of the cash-balance rule. Checked BEFORE Stripe is called.
+  if (!['HELD', 'AWAITING_PAYMENT'].includes(r.status) || !r.holds_slot || r.payment_method !== 'stripe') return { ok: false, status: 409 };
+  if (await d.prepare(`SELECT 1 FROM payments WHERE reservation_id = ? AND status IN ('paid', 'verified') LIMIT 1`).bind(r.id).first()) {
+    await audit(d, 'system', 'stripe_session_refused', r.id, { reason: 'payment already recorded' }).run();
+    return { ok: false, status: 409 };
+  }
+  if (!(await policyOf(d, r.id))) return { ok: false, status: 400 };
   const s = await getSettings(d);
   const expires = Math.floor(Date.now() / 1000) + Math.max(30, s.stripe_hold_minutes - 4) * 60; // Stripe minimum: 30 min
   const back = `ref=${r.ref}&t=${r.token}`;
@@ -432,8 +462,12 @@ export async function createCheckout(env: BEnv, d: D1Database, r: Res, origin: s
     'line_items[0][quantity]': '1',
     'line_items[0][price_data][currency]': 'usd',
     'line_items[0][price_data][unit_amount]': String(r.charge_cents),
-    'line_items[0][price_data][product_data][name]': `Deposit — ${boatLabel(r)}, ${r.date}, ${r.hours}-hour trip — ${r.ref}`,
-    'line_items[0][price_data][product_data][description]': `Deposit for your private charter (card price) — balance $${r.balance_usd} in cash on the fishing day`,
+    'line_items[0][price_data][product_data][name]': tl(r.lang, 'Deposit — {boat}, {date}, {h}-hour trip — {ref}', { boat: boatLabel(r), date: r.date, h: r.hours, ref: r.ref }),
+    'line_items[0][price_data][product_data][description]': tl(r.lang, 'Deposit only, for your private charter (card price). Remaining balance {amount}: payable in cash directly to your captain on the day of your trip.', { amount: `$${r.balance_usd} USD` }),
+    // owner rule 2026-12-14: the same information next to Stripe's pay button (custom_text.submit.message, max 1200 characters)
+    'custom_text[submit][message]': `${tl(r.lang, 'Online payments by Stripe or Wise are for the deposit only.')} ${tl(r.lang, 'Your deposit secures your fishing trip. The remaining balance is payable in cash directly to your captain on the day of your trip.')} ${tl(r.lang, 'Please do not send additional payments via Wise, Stripe or bank transfer without our prior written approval.')}`,
+    // EXOTIC International 2026-12-13: Stripe Checkout in the customer's language (Hindi is not offered by Stripe → auto)
+    ...(langOf(r.lang) !== 'en' ? { locale: ({ fr: 'fr', de: 'de', zh: 'zh', ja: 'ja' } as Record<string, string>)[langOf(r.lang)] || 'auto' } : {}),
     customer_email: r.email,
     client_reference_id: r.ref,
     'metadata[ref]': r.ref,
@@ -446,16 +480,16 @@ export async function createCheckout(env: BEnv, d: D1Database, r: Res, origin: s
     'payment_intent_data[metadata][boat]': `Boat #${r.boat_number}`,
     'payment_intent_data[metadata][fishing_date]': r.date,
     'payment_intent_data[description]': `Exotic Fish Cabo deposit ${r.ref}`,
-    success_url: `${origin}/book-now/confirmation?${back}`,
-    cancel_url: `${origin}/book-now/canceled?${back}`,
+    success_url: `${origin}${pathIn(r.lang, '/book-now/confirmation')}?${back}`,
+    cancel_url: `${origin}${pathIn(r.lang, '/book-now/canceled')}?${back}`,
     expires_at: String(expires),
   }, `${r.id}-${Date.now() >> 16}`);
   if (!res.ok || !res.body.id || !res.body.url) return { ok: false, status: res.status };
   const hold = new Date(Math.max(Date.parse(r.hold_expires_at || nowIso()), (expires + 5 * 60) * 1000)).toISOString();
   // Fort Knox 2026-12-13: the new session is linked ONLY if the booking is still payable; otherwise it is expired at once
   // and no payment URL is returned (no second payment can start on a booking that changed meanwhile).
-  const linked = await d.prepare(`UPDATE reservations SET stripe_session_id = ?, status = 'AWAITING_PAYMENT', hold_expires_at = ?, updated_at = ? WHERE id = ? AND holds_slot = 1 AND status IN ('HELD','AWAITING_PAYMENT') RETURNING id`)
-    .bind(res.body.id, hold, nowIso(), r.id).first();
+  const linked = await d.prepare(`UPDATE reservations SET stripe_session_id = ?, status = 'AWAITING_PAYMENT', hold_expires_at = ?, updated_at = ? WHERE id = ? AND holds_slot = 1 AND status IN ('HELD','AWAITING_PAYMENT') AND stripe_session_id IS ? RETURNING id`) // 2026-12-14: a parallel /pay cannot replace a session linked meanwhile
+    .bind(res.body.id, hold, nowIso(), r.id, r.stripe_session_id ?? null).first();
   if (!linked) {
     await stripe(env, origin, `/v1/checkout/sessions/${res.body.id}/expire`, {});
     await audit(d, 'system', 'stripe_session_discarded', r.id, { session: res.body.id }).run();
@@ -531,7 +565,7 @@ async function handleStripeEvent(env: BEnv, d: D1Database, ev: { type: string; l
   // Fort Knox 2026-12-13: a booking that is already settled (CONFIRMED / refund in progress / refunded) is NEVER downgraded
   // by a second payment: it keeps its status, its date (holds_slot) and its original Stripe session/payment. The extra
   // charge is recorded above and the owner is alerted to refund it.
-  if (['CONFIRMED', 'REFUND_PENDING', 'REFUNDED'].includes(r.status)) {
+  if (['CONFIRMED', 'REFUND_PENDING', 'REFUNDED', 'PAYMENT_EXCEPTION'].includes(r.status)) { // 2026-12-14: + PAYMENT_EXCEPTION (one alert per extra payment)
     await audit(d, 'stripe', 'duplicate_payment', r.id, { session: o.id, payment_intent: o.payment_intent, amount_total: o.amount_total }).run();
     if (env.CONTACT_TO) await sendOnce(env, d, r, `owner_duplicate_${o.payment_intent || o.id}`, env.CONTACT_TO, M.ownerDuplicatePayment(r, `Extra payment ${o.payment_intent || o.id}: ${(Number(o.amount_total) / 100).toFixed(2)} ${String(o.currency).toUpperCase()} (Checkout session ${o.id}).`, adminUrl(env)), r.email || undefined);
     return { result: 'duplicate_payment', reservationId: r.id };
@@ -565,10 +599,17 @@ async function handleStripeEvent(env: BEnv, d: D1Database, ev: { type: string; l
 }
 
 async function markException(env: BEnv, d: D1Database, r: Res, problem: string, details: unknown) {
-  await d.batch([
-    d.prepare(`UPDATE reservations SET status = 'PAYMENT_EXCEPTION', holds_slot = 0, updated_at = ? WHERE id = ?`).bind(nowIso(), r.id),
-    audit(d, 'system', 'payment_exception', r.id, { problem, details }),
-  ]);
+  // 2026-12-14 (SECURITY MASTER P1): a booking confirmed meanwhile by a concurrent webhook is NEVER downgraded or released:
+  // the payment is treated as an extra payment (owner alert, nothing changed automatically).
+  const changed = await d.prepare(`UPDATE reservations SET status = 'PAYMENT_EXCEPTION', holds_slot = 0, updated_at = ? WHERE id = ? AND status NOT IN ('CONFIRMED','REFUND_PENDING','REFUNDED') RETURNING id`).bind(nowIso(), r.id).first();
+  if (!changed) {
+    const cur = (await loadRes(d, 'r.id = ?', r.id))!;
+    const x = (details || {}) as { payment_intent?: string; session?: string; amount_total?: number };
+    await audit(d, 'stripe', 'duplicate_payment', r.id, { problem, details }).run();
+    if (env.CONTACT_TO) await sendOnce(env, d, cur, `owner_duplicate_${x.payment_intent || x.session || 'unknown'}`, env.CONTACT_TO, M.ownerDuplicatePayment(cur, `Extra payment ${x.payment_intent || x.session || ''}: ${problem}`, adminUrl(env)), cur.email || undefined);
+    return { result: 'duplicate_payment', reservationId: r.id };
+  }
+  await audit(d, 'system', 'payment_exception', r.id, { problem, details }).run();
   const fresh = (await loadRes(d, 'r.id = ?', r.id))!;
   if (env.CONTACT_TO) await sendOnce(env, d, fresh, 'owner_exception', env.CONTACT_TO, M.ownerException(fresh, problem, adminUrl(env)), fresh.email || undefined);
   return { result: 'payment_exception', reservationId: r.id };
@@ -641,12 +682,16 @@ export async function apiStatus(request: Request, env: BEnv) {
   await runSweep(d);
   const r = await byRefToken(d, u.searchParams.get('ref') || '', u.searchParams.get('t') || '');
   if (!r) return json({ ok: false, error: 'Booking not found' }, 404);
+  const policy = await policyOf(d, r.id);
+  // Wise payment details only while the Wise DEPOSIT is awaited, and only once the cash-balance rule is accepted (never for a
+  // confirmed / refunded / expired booking: owner rule 2026-12-14 — a guest had paid his balance to the Wise account)
+  const wiseOpen = r.payment_method === 'wise' && r.status === 'AWAITING_PAYMENT_VERIFICATION' && !!policy;
   return json({
-    ok: true, ref: r.ref, status: r.status, boat: boatLabel(r), date: r.date, hours: r.hours, people: r.people, firstName: r.first_name,
+    ok: true, ref: r.ref, status: r.status, policyAccepted: !!policy, policyVersion: BALANCE_POLICY_VERSION, boat: boatLabel(r), date: r.date, hours: r.hours, people: r.people, firstName: r.first_name,
     total: r.total_usd, deposit: r.deposit_usd, balance: r.balance_usd, chargeCents: r.charge_cents, feeCents: r.fee_cents, payment: r.payment_method,
     price: r.payment_method === 'stripe' ? r.total_usd + r.fee_cents / 100 : r.total_usd, // the customer's price: card price (provision included) or Wise price
-    instructionsEmailed: r.payment_method === 'wise' ? !!(await d.prepare(`SELECT 1 FROM email_log WHERE reservation_id = ? AND kind IN ('customer_wise_pending','customer_wise_pending_resend') AND status = 'sent'`).bind(r.id).first()) : null,
-    holdExpiresAt: r.hold_expires_at, wiseUrl: r.payment_method === 'wise' ? M.WISE_PAY_URL : null, test: !!r.is_test,
+    instructionsEmailed: wiseOpen ? !!(await d.prepare(`SELECT 1 FROM email_log WHERE reservation_id = ? AND kind IN ('customer_wise_pending','customer_wise_pending_resend') AND status = 'sent'`).bind(r.id).first()) : null,
+    holdExpiresAt: r.hold_expires_at, wiseUrl: wiseOpen ? M.WISE_PAY_URL : null, test: !!r.is_test,
     canPay: r.payment_method === 'stripe' && r.status === 'AWAITING_PAYMENT' && !!r.hold_expires_at && Date.parse(r.hold_expires_at) > Date.now() && !cutoffPassed(r.date),
   });
 }
@@ -682,6 +727,9 @@ export async function apiPay(request: Request, env: BEnv) {
   const back = (msg: string) => Response.redirect(`${u.origin}/book-now/confirmation?ref=${encodeURIComponent(u.searchParams.get('ref') || '')}&t=${encodeURIComponent(u.searchParams.get('t') || '')}&m=${msg}`, 303);
   if (!r) return back('notfound');
   if (r.payment_method !== 'stripe' || r.status !== 'AWAITING_PAYMENT' || !r.holds_slot) return back('nopay');
+  // owner rule 2026-12-14: no payment link without the customer's acceptance of the cash-balance rule — the status page
+  // shows the rule and the checkbox first (POST /api/booking/accept-policy), then comes back here. No session is created.
+  if (!(await policyOf(d, r.id))) return back('policy');
   if (cutoffPassed(r.date)) return back('closed'); // no NEW payment session after the deadline (an open one may still finish before it expires)
   const m = stripeMode(env);
   if (m === 'off' || m === 'blocked' || !cardEnabled(env)) return back('unavailable');
@@ -695,6 +743,26 @@ export async function apiPay(request: Request, env: BEnv) {
   }
   const s = await createCheckout(env, d, r, u.origin);
   return s.ok ? Response.redirect(s.url!, 303) : back('unavailable');
+}
+
+/** POST /api/booking/accept-policy {ref, t, balance_policy: 'accepted', balance_policy_version, lang} — the customer of a
+ * booking that has no acceptance yet (deposit link or Wise instructions sent by the owner for a phone booking / second trip)
+ * accepts the cash-balance rule on the status page, before any deposit payment. Only while the deposit is still awaited;
+ * never changes the booking itself. Idempotent (the first acceptance is kept). */
+export async function apiAcceptPolicy(request: Request, env: BEnv) {
+  if (request.method !== 'POST') return json({ ok: false, error: 'Method not allowed' }, 405);
+  if (!sameOrigin(request)) return json({ ok: false, error: 'Forbidden' }, 403);
+  const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  const get = { get: (k: string) => b[k] };
+  if (!policyAccepted(get)) return policyRefused();
+  const d = await db(env);
+  const ip = request.headers.get('cf-connecting-ip') || 'local';
+  if (!(await rateLimit(d, `policy:${ip}`, 20, 3600))) return json({ ok: false, error: 'Too many attempts. Please try again later.' }, 429);
+  const r = await byRefToken(d, String(b.ref || ''), String(b.t || ''));
+  if (!r) return json({ ok: false, error: 'Booking not found' }, 404);
+  if (!r.holds_slot || !['HELD', 'AWAITING_PAYMENT', 'AWAITING_PAYMENT_VERIFICATION'].includes(r.status)) return json({ ok: false, code: 'NOT_PAYABLE', error: 'This booking does not need a deposit payment.' }, 409);
+  if (!(await policyOf(d, r.id))) await d.batch([await policyStmt(d, r.id, String(b.lang || r.lang || 'en'), 'status_page'), audit(d, 'customer', 'balance_policy_accepted', r.id, { version: BALANCE_POLICY_VERSION, via: 'status_page' })]);
+  return json({ ok: true });
 }
 
 // ---------- cron ----------

@@ -12,6 +12,7 @@ import { media } from '../lib/media';
 import BookingHelp from '../components/BookingHelp.astro';
 import BookingReassurance from '../components/BookingReassurance.astro';
 import { BOOKING_CARD } from '../lib/launch';
+import { BALANCE_POLICY_VERSION, BALANCE_POLICY_CLAUSE, BALANCE_POLICY_TITLE, BALANCE_POLICY_CASH, BALANCE_POLICY_NO_EXTRA, BALANCE_POLICY_DEPOSIT_ONLY } from '../lib/balance-policy';
 
 const title = 'Book a Fishing Charter in San Jose del Cabo | Exotic Fish Cabo';
 const description = `Book your private fishing charter from Puerto Los Cabos Marina online: choose your boat, date and 6 or 8 hour trip, and pay the deposit by ${BOOKING_CARD ? 'card or Wise' : 'Wise'}.`;
@@ -39,7 +40,7 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
       <p class="bk-lead">Choose your boat, your trip and your fishing date, then tap SHOW MY PRICE. Every charter is private and leaves from Puerto Los Cabos Marina in San José del Cabo.</p>
       <ul class="bk-facts">
         <li><b>One private trip per boat per day</b> — the boat is yours.</li>
-        <li><b>See your price before giving any personal details.</b> A deposit secures your date; the balance is paid in cash on the fishing day.</li>
+        <li><b>See your price before giving any personal details.</b> A deposit secures your date; the remaining balance is payable in cash directly to your captain on the day of your trip.</li>
         {BOOKING_CARD ? <li><b>Deposit by card</b> (Stripe — Apple Pay &amp; Google Pay accepted) <b>or Wise</b> bank transfer (lower price, no card processing). PayPal is currently unavailable.</li> : <li><b>Deposit by Wise</b> bank transfer (no card processing). Card payments are temporarily unavailable; PayPal is currently unavailable.</li>}
         <li><b>Bookings close at 3:00 PM (Los Cabos local time) the day before your fishing trip.</b></li>
       </ul>
@@ -60,7 +61,7 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
               <label class="bk-boat" data-id={b.id}>
                 <input type="radio" name="boat" value={b.id} required />
                 {b.img && <img src={b.img} srcset={b.srcset || undefined} sizes={b.srcset ? boatSizes : undefined} style={boatFocus[b.id] ? `object-position:${boatFocus[b.id]} 50%` : undefined} alt={b.alt} loading="lazy" decoding="async" width="400" height="300" />}
-                <span class="bk-bn">#{b.number} · {b.name}</span>
+                <span class="bk-bn" translate="no">#{b.number} · {b.name}</span>
                 <span class="bk-bm">Up to {b.capacity} {b.capacity === 1 ? 'person' : 'people'}</span>
                 {b.tier > 0 && <span class="bk-bt" aria-label={`Price range ${'$'.repeat(b.tier)} out of $$$$, ${b.tierLabel}`}><b>{'$'.repeat(b.tier)}</b><i aria-hidden="true">{'$'.repeat(4 - b.tier)}</i> {b.tierLabel}</span>}
                 <span class="bk-bp" data-durs></span>
@@ -145,20 +146,32 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
             <p>Wise deposits may take up to 24 hours to be received and verified. Your booking will only be confirmed once your deposit has been verified.</p>
             <p>Bookings close at 3:00 PM (Los Cabos local time) the day before your fishing trip.</p>
           </div>
+          <p class="bk-wise" id="wise-dep" hidden role="note">{BALANCE_POLICY_DEPOSIT_ONLY}</p>{/* owner rule 2026-12-14: the Wise transfer is for the deposit only */}
           <div class="bk-sum" id="sum"></div>
           <BookingReassurance />
           <div class="bk-cond">
             <p><b>Booking and cancellation conditions</b></p>
             <ul>
               <li>Once your deposit has been verified, your date is reserved and you receive a deposit receipt by email. Our team will then personally send your official booking confirmation, including your departure time, meeting point and marina directions.</li>
-              <li>The remaining balance is paid in cash on the fishing day (there is no ATM at the marina).</li>
+              <li>The remaining balance is payable in cash directly to your captain on the day of your trip (there is no ATM at the marina).</li>
               <li>Deposits are not refunded if you cancel or do not show up. If bad weather or a port closure prevents your trip, it is rescheduled, or you receive a voucher for a future trip if rescheduling is not possible (<a href="/terms-conditions" target="_blank" rel="noopener">Terms &amp; Conditions</a>, section 10).</li>
             </ul>
           </div>
           <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
           <div class="cf-turnstile" data-sitekey={siteKey}></div>
           <p class="bk-legal">By completing your booking, you agree to our <a href="/terms-conditions" target="_blank" rel="noopener">Terms &amp; Conditions</a> and acknowledge our <a href="/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
-          <button class="btn btn-primary no-arrow bk-go" type="submit">PAY DEPOSIT &amp; BOOK</button>
+          {/* Balance payment policy (owner rule 2026-12-14, calm wording): payment information + a SEPARATE mandatory checkbox
+              (never pre-checked, not saved in the tab), checked again by the server (balance_policy + version) for every method. */}
+          <section class="bk-bpol" id="bpol" aria-labelledby="bpol-h">
+            <p class="bk-bpol-h" id="bpol-h">{BALANCE_POLICY_TITLE}</p>
+            <p id="bpol-cash">{BALANCE_POLICY_CASH}</p>
+            <p class="bk-bpol-amt" id="bpol-amt" aria-live="polite"></p>
+            <p id="bpol-extra">{BALANCE_POLICY_NO_EXTRA}</p>
+          </section>
+          <label class="bk-bpchk"><input type="checkbox" name="balance_policy" value="accepted" id="bpol-ok" autocomplete="off" aria-describedby="bpol-cash bpol-amt bpol-extra" /> <span>{BALANCE_POLICY_CLAUSE}</span></label>
+          <input type="hidden" name="balance_policy_version" value={BALANCE_POLICY_VERSION} />
+          <button class="btn btn-primary no-arrow bk-go" type="submit" disabled aria-describedby="bpol-need">PAY DEPOSIT &amp; BOOK</button>
+          <p class="bk-hint" id="bpol-need">Tick the box above to continue to the deposit payment.</p>
           <p class="bk-msg" id="pmsg" role="status" aria-live="polite"></p>
           <div class="bk-alts" id="palts" hidden></div>
           {!isProd && <p class="bk-test">Staging: test mode — no real payment is taken.</p>}
@@ -171,6 +184,7 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
 <script is:inline src="/js/efc-turnstile.js" defer></script>
 <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
 <script>
+  import { t, lang, locale } from '../lib/t';
   type B = { id: string; number: number; sizeFt: number; capacity: number; durations: number[]; bookable: boolean };
   type Q = { boat: string; hours: number; date: string; total: number; cardTotal: number; cardProvisionPct: number };
   type S = { total: number; deposit: number; balance: number; cardProvisionPct: number; cardProvisionCents: number; cardTotal: number; cardDeposit: number; cardChargeCents: number; wiseChargeCents: number; paypalFeePct: number; paypalFeeCents: number; paypalChargeCents: number; paypalPayments?: boolean };
@@ -179,12 +193,12 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
   const show = (id: string, on: boolean) => { const el = document.getElementById(id); if (el) el.hidden = !on; };
   const money = (n: number) => '$' + n.toLocaleString('en-US') + ' USD';
   const cents = (c: number) => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USD';
-  const longDate = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+  const longDate = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString(locale(), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
   const POST = (url: string, body: unknown) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-efc-quote': '1' }, body: JSON.stringify(body) }).then(async (r) => [r.status, await r.json().catch(() => ({}))] as const);
-  const UNAVAILABLE = 'This date is not available online for this boat. A trip may still be possible upon request — please contact us to check availability.';
+  const UNAVAILABLE = t('This date is not available online for this boat. A trip may still be possible upon request — please contact us to check availability.');
   // booking deadline (owner 2026-12-01): 3:00 PM Los Cabos time the day before — decided by the SERVER clock (firstBookable)
-  const CUTOFF = 'Bookings for tomorrow are now closed. Our daily booking deadline is 3:00 PM, Los Cabos local time. Please select the following day or another available date. We look forward to taking you fishing!';
-  const CUTOFF_TODAY = 'Bookings for today are closed: bookings close at 3:00 PM (Los Cabos local time) the day before your fishing trip. Please select another available date. We look forward to taking you fishing!';
+  const CUTOFF = t('Bookings for tomorrow are now closed. Our daily booking deadline is 3:00 PM, Los Cabos local time. Please select the following day or another available date. We look forward to taking you fishing!');
+  const CUTOFF_TODAY = t('Bookings for today are closed: bookings close at 3:00 PM (Los Cabos local time) the day before your fishing trip. Please select another available date. We look forward to taking you fishing!');
   let boats: B[] = [], today = '', month = '', lastMonth = '', days: Record<string, string> = {}, firstBookable = '';
   let quote: Q | null = null, sum: S | null = null, restoring = false, keepAfterAlt = { details: false, pay: false };
   const q = new URLSearchParams(location.search);
@@ -245,7 +259,7 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
     const c = f.querySelector<HTMLInputElement>('input[name=payment][value="stripe"]');
     const l = f.querySelector<HTMLElement>('label[data-card]');
     if (c) { c.checked = false; c.disabled = true; c.required = false; }
-    if (l && !l.classList.contains('bk-off')) { l.classList.add('bk-off'); l.setAttribute('aria-disabled', 'true'); l.querySelector('span')!.innerHTML = '<b>Card via Stripe</b> — Card payments temporarily unavailable'; }
+    if (l && !l.classList.contains('bk-off')) { l.classList.add('bk-off'); l.setAttribute('aria-disabled', 'true'); l.querySelector('span')!.innerHTML = `<b>${t('Card via Stripe')}</b> — ${t('Card payments temporarily unavailable')}`; }
     const w = f.querySelector<HTMLInputElement>('input[name=payment][value="wise"]'); if (w) w.required = true;
   }
   let cardOn = document.documentElement.dataset.card !== 'off';
@@ -262,14 +276,14 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
       if (paypalOn) document.querySelectorAll('.bk-ppoff').forEach((e) => e.remove()); // PayPal connected: plain "PayPal" label
     } catch {
       const m = document.createElement('p'); m.className = 'bk-msg';
-      m.innerHTML = 'Online booking is not available right now. Please <a href="/contact">contact us</a>.';
+      m.innerHTML = t('Online booking is not available right now. Please <a href="/contact">contact us</a>.');
       f.prepend(m); return;
     }
     f.querySelectorAll<HTMLElement>('.bk-boat').forEach((el) => {
       const b = boats.find((x) => x.id === el.dataset.id);
       const p = el.querySelector('[data-durs]')!;
-      if (!b || !b.bookable) { el.classList.add('off'); (el.querySelector('input') as HTMLInputElement).disabled = true; p.textContent = 'Not available online'; return; }
-      p.textContent = b.durations.length === 2 ? '6-hour or 8-hour trips' : `${b.durations[0]}-hour trips only`;
+      if (!b || !b.bookable) { el.classList.add('off'); (el.querySelector('input') as HTMLInputElement).disabled = true; p.textContent = t('Not available online'); return; }
+      p.textContent = b.durations.length === 2 ? t('6-hour or 8-hour trips') : t('{h}-hour trips only', { h: b.durations[0] });
     });
     // ?boat=boat-03 (boat page buttons) or ?boat=3 (short link the owner can send); otherwise resume this tab's booking
     const raw = q.get('boat') || ''; const pre = /^\d{1,2}$/.test(raw) ? `boat-${raw.padStart(2, '0')}` : raw;
@@ -286,33 +300,33 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
     let date = '', hours = 0, people = 0;
     if (rawD) {
       const ok = /^\d{4}-\d{2}-\d{2}$/.test(rawD) && new Date(rawD + 'T00:00:00Z').toISOString().slice(0, 10) === rawD;
-      if (!ok) notes.push('The date in your link is not valid — please pick your date in the calendar.');
-      else if (rawD < today) notes.push(`${longDate(rawD)} has already passed — please pick another date.`);
+      if (!ok) notes.push(t('The date in your link is not valid — please pick your date in the calendar.'));
+      else if (rawD < today) notes.push(t('{date} has already passed — please pick another date.', { date: longDate(rawD) }));
       else if (firstBookable && rawD < firstBookable) { if (!pre) notes.push(rawD === today ? CUTOFF_TODAY : CUTOFF); date = rawD; } // old link / URL edit: closing message (in the date box when a boat is chosen) + first open dates
-      else if (lastMonth && rawD.slice(0, 7) > lastMonth) notes.push(`${longDate(rawD)} is too far ahead to book online — please pick another date or contact us.`);
+      else if (lastMonth && rawD.slice(0, 7) > lastMonth) notes.push(t('{date} is too far ahead to book online — please pick another date or contact us.', { date: longDate(rawD) }));
       else date = rawD;
     }
-    if (rawH) { if (rawH === '6' || rawH === '8') hours = Number(rawH); else notes.push('Trips last 6 or 8 hours — please choose your trip duration.'); }
-    if (rawP) { const n = Number(rawP); if (Number.isInteger(n) && n >= 1 && n <= 10) people = n; else notes.push('Our boats take 1 to 10 people — please choose the number of people aboard.'); }
+    if (rawH) { if (rawH === '6' || rawH === '8') hours = Number(rawH); else notes.push(t('Trips last 6 or 8 hours — please choose your trip duration.')); }
+    if (rawP) { const n = Number(rawP); if (Number.isInteger(n) && n >= 1 && n <= 10) people = n; else notes.push(t('Our boats take 1 to 10 people — please choose the number of people aboard.')); }
     restoring = true;
     try {
       for (const k of FIELDS) setVal(k, String((load() as Saved)[k] ?? '')); // contact details typed earlier in this tab, never from the link
       const r = pre ? f.querySelector<HTMLInputElement>(`input[name=boat][value="${CSS.escape(pre)}"]`) : null;
-      if (pre && (!r || r.disabled)) notes.push('The boat in your link cannot be booked online — please choose a boat.');
+      if (pre && (!r || r.disabled)) notes.push(t('The boat in your link cannot be booked online — please choose a boat.'));
       if (!r || r.disabled) { lmsg(notes); if (date && hours) await linkOptions(date, hours, people); return; }
       r.checked = true; await pickBoat();
       const b = boat()!;
       if (people) linkPeople = people;
-      if (people) { if (people > Math.min(b.capacity, 10)) { notes.push(`Boat #${b.number} takes up to ${Math.min(b.capacity, 10)} people.`); people = 0; } else setVal('people', String(people)); }
+      if (people) { if (people > Math.min(b.capacity, 10)) { notes.push(t('Boat #{n} takes up to {max} people.', { n: b.number, max: Math.min(b.capacity, 10) })); people = 0; } else setVal('people', String(people)); }
       if (hours) {
         if (b.durations.includes(hours)) { (f.querySelector(`input[name=duration][value="${hours}"]`) as HTMLInputElement).checked = true; await onDuration(); }
-        else notes.push(`Boat #${b.number} offers ${b.durations.join(' or ')}-hour trips only — please choose the trip duration.`);
+        else notes.push(b.durations.length === 2 ? t('Boat #{n} offers {a} or {b}-hour trips only — please choose the trip duration.', { n: b.number, a: b.durations[0], b: b.durations[1] }) : t('Boat #{n} offers {h}-hour trips only — please choose the trip duration.', { n: b.number, h: b.durations.join(' or ') }));
       }
       if (date && dur()) {
         month = date.slice(0, 7); await loadMonth();
         if (days[date] === 'available') { pickDay(date, false); }
-        else { pickDay(date, false); if (!(firstBookable && date < firstBookable)) notes.push(`${longDate(date)} is not available online for Boat #${b.number}.`); }
-      } else if (date) { (f.elements.namedItem('date') as HTMLInputElement).value = ''; if (!dur()) notes.push(`Choose a trip duration to check ${longDate(date)}.`); pending = date; }
+        else { pickDay(date, false); if (!(firstBookable && date < firstBookable)) notes.push(t('{date} is not available online for Boat #{n}.', { date: longDate(date), n: b.number })); }
+      } else if (date) { (f.elements.namedItem('date') as HTMLInputElement).value = ''; if (!dur()) notes.push(t('Choose a trip duration to check {date}.', { date: longDate(date) })); pending = date; }
       if (rawP && !people && boat()) { /* invalid people: the select stays empty */ }
       lmsg(notes);
       const last = ['s-price', 's-date', 's-dur'].find((id) => !document.getElementById(id)!.hidden);
@@ -327,8 +341,8 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
     const j = await fetch(`/api/booking/options?${new URLSearchParams({ date, hours: String(hours), ...(people ? { people: String(people) } : {}) })}`).then((r) => r.json()).catch(() => ({ ok: false }));
     if (!j.ok) return;
     box.innerHTML = j.boats.length
-      ? `<p>Boats available on ${longDate(date)} for a ${hours}-hour trip${people ? ` (${people} ${people > 1 ? 'people' : 'person'})` : ''}:</p>` + j.boats.map((x: { id: string; number: number; capacity: number }) => `<button type="button" class="bk-alt" data-ob="${x.id}" data-obd="${date}" data-obh="${hours}">Boat #${x.number} · up to ${Math.min(x.capacity, 10)}</button>`).join('')
-      : `<p>No boat is available online on ${longDate(date)} for a ${hours}-hour trip. Choose a boat below to see its calendar, or <a href="/contact" data-efc-chat-open aria-haspopup="dialog" data-track="link_no_boat_chat">ask our chat assistant</a>.</p>`;
+      ? `<p>${people ? (people > 1 ? t('Boats available on {date} for a {h}-hour trip ({n} people):', { date: longDate(date), h: hours, n: people }) : t('Boats available on {date} for a {h}-hour trip ({n} person):', { date: longDate(date), h: hours, n: people })) : t('Boats available on {date} for a {h}-hour trip:', { date: longDate(date), h: hours })}</p>` + j.boats.map((x: { id: string; number: number; capacity: number }) => `<button type="button" class="bk-alt" data-ob="${x.id}" data-obd="${date}" data-obh="${hours}">${t('Boat #{n} · up to {max}', { n: x.number, max: Math.min(x.capacity, 10) })}</button>`).join('')
+      : `<p>${t('No boat is available online on {date} for a {h}-hour trip. Choose a boat below to see its calendar, or <a href="/contact" data-efc-chat-open aria-haspopup="dialog" data-track="link_no_boat_chat">ask our chat assistant</a>.', { date: longDate(date), h: hours })}</p>`;
     box.hidden = false;
     if (people) linkPeople = people;
   }
@@ -342,7 +356,7 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
     if (s.pending) {
       const c = await fetch('/api/booking/cancel-checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(s.pending) }).then((r) => r.json()).catch(() => ({}));
       if (c.status === 'CONFIRMED' || c.pending) { location.replace(`/book-now/confirmation?ref=${encodeURIComponent(s.pending.ref)}&t=${encodeURIComponent(s.pending.t)}`); return; }
-      note = 'Your previous payment was not completed (no deposit was taken). You can pay again below — your details are kept.';
+      note = t('Your previous payment was not completed (no deposit was taken). You can pay again below — your details are kept.');
       try { sessionStorage.setItem(KEY, JSON.stringify({ ...s, pending: null })); } catch {}
     }
     restoring = true;
@@ -377,7 +391,7 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
     if (b.durations.length === 1) (f.querySelector(`input[name=duration][value="${b.durations[0]}"]`) as HTMLInputElement).checked = true;
     show('only6', b.durations.length === 1 && b.durations[0] === 6);
     const sel = $('select[name=people]') as HTMLSelectElement; const cur = sel.value;
-    sel.innerHTML = '<option value="">Select an option</option>' + Array.from({ length: Math.min(b.capacity, 10) }, (_, i) => `<option value="${i + 1}">${i + 1} ${i ? 'people' : 'person'}</option>`).join('');
+    sel.innerHTML = `<option value="">${t('Select an option')}</option>` + Array.from({ length: Math.min(b.capacity, 10) }, (_, i) => `<option value="${i + 1}">${i ? t('{n} people', { n: i + 1 }) : t('{n} person', { n: i + 1 })}</option>`).join('');
     if (+cur <= b.capacity) sel.value = cur;
     (f.elements.namedItem('date') as HTMLInputElement).value = ''; show('booked', false);
     resetQuote(); await onDuration(false);
@@ -398,18 +412,18 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
     const grid = document.getElementById('cal-grid')!; grid.setAttribute('aria-busy', 'true');
     days = await fetchMonth(b, month);
     const [y, m] = month.split('-').map(Number);
-    document.getElementById('cal-month')!.textContent = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    document.getElementById('cal-month')!.textContent = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString(locale(), { month: 'long', year: 'numeric', timeZone: 'UTC' });
     const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
     const dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
     // public calendar: only Available / Unavailable, never a past day (the server returns nothing before today)
     let cells = '';
     for (let k = 1; k <= dim; k++) {
       const d = `${month}-${String(k).padStart(2, '0')}`, s = days[d];
-      const label = new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
-      cells += !s ? `<button type="button" class="day s-past" disabled aria-label="${label}: not available">${k}</button>`
-        : `<button type="button" class="day s-${s}${d === val('date') ? ' sel' : ''}" data-d="${d}" aria-label="${label}: ${s === 'available' ? 'available' : 'not available online'}">${k}</button>`;
+      const label = new Date(d + 'T12:00:00Z').toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+      cells += !s ? `<button type="button" class="day s-past" disabled aria-label="${t('{date}: not available', { date: label })}">${k}</button>`
+        : `<button type="button" class="day s-${s}${d === val('date') ? ' sel' : ''}" data-d="${d}" aria-label="${s === 'available' ? t('{date}: available', { date: label }) : t('{date}: not available online', { date: label })}">${k}</button>`;
     }
-    grid.innerHTML = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => `<span class="dow">${d}</span>`).join('') + '<span></span>'.repeat(lead) + cells;
+    grid.innerHTML = [t('Mo'), t('Tu'), t('We'), t('Th'), t('Fr'), t('Sa'), t('Su')].map((d) => `<span class="dow">${d}</span>`).join('') + '<span></span>'.repeat(lead) + cells;
     grid.removeAttribute('aria-busy');
     (f.querySelector('.bk-nav[data-m="-1"]') as HTMLButtonElement).disabled = month <= today.slice(0, 7);
     (f.querySelector('.bk-nav[data-m="1"]') as HTMLButtonElement).disabled = !!lastMonth && month >= lastMonth;
@@ -444,7 +458,7 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
       const [y, mm] = m.split('-').map(Number); m = new Date(Date.UTC(y, mm, 1)).toISOString().slice(0, 7);
     }
     out = [...new Set(out)].slice(0, 4).sort();
-    box.innerHTML = out.length ? `<p>Other available dates for Boat #${b.number}:</p>${out.map((d) => `<button type="button" class="bk-alt" data-alt="${d}">${longDate(d)}</button>`).join('')}<p><small>Your details are kept — choose a date and continue.</small></p>` : '<p>No other date is available online soon for this boat. Please contact us — we will help you find a trip.</p>';
+    box.innerHTML = out.length ? `<p>${t('Other available dates for Boat #{n}:', { n: b.number })}</p>${out.map((d) => `<button type="button" class="bk-alt" data-alt="${d}">${longDate(d)}</button>`).join('')}<p><small>${t('Your details are kept — choose a date and continue.')}</small></p>` : `<p>${t('No other date is available online soon for this boat. Please contact us — we will help you find a trip.')}</p>`;
     box.hidden = false;
   }
   /** Alternatives that can really be booked (2026-11-27): other boats on the same date, same duration and group size
@@ -454,13 +468,13 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
     keepAfterAlt = keep;
     const people = Number(val('people')) || linkPeople || 0;
     if (!people) {
-      box.innerHTML = `<p>Other boats may be free on ${longDate(d)}. How many people will be aboard?</p><select data-altp aria-label="People aboard">${Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}">${i + 1} ${i ? 'people' : 'person'}</option>`).join('')}</select><button type="button" class="bk-alt" data-altgo="${boxId}" data-altd="${d}">SHOW OTHER BOATS</button><p><small>Or pick another date for Boat #${b.number}:</small></p>`;
+      box.innerHTML = `<p>${t('Other boats may be free on {date}. How many people will be aboard?', { date: longDate(d) })}</p><select data-altp aria-label="${t('People aboard')}">${Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}">${i ? t('{n} people', { n: i + 1 }) : t('{n} person', { n: i + 1 })}</option>`).join('')}</select><button type="button" class="bk-alt" data-altgo="${boxId}" data-altd="${d}">${t('SHOW OTHER BOATS')}</button><p><small>${t('Or pick another date for Boat #{n}:', { n: b.number })}</small></p>`;
       box.hidden = false; await sameBoatDates(box, d); return;
     }
     const j = await fetch(`/api/booking/options?${new URLSearchParams({ date: d, hours: String(h), people: String(people), boat: b.id })}`).then((r) => r.json()).catch(() => ({ ok: false }));
     const others = j.ok ? (j.boats as { id: string; number: number; capacity: number }[]).filter((x) => x.id !== b.id) : [];
     if (others.length) {
-      box.innerHTML = `<p>Available on ${longDate(d)} for ${people} ${people > 1 ? 'people' : 'person'}, ${h} hours:</p>` + others.map((x) => `<button type="button" class="bk-alt" data-ob="${x.id}" data-obd="${d}" data-obh="${h}">Boat #${x.number} · up to ${Math.min(x.capacity, 10)}</button>`).join('') + `<p><small>Your details are kept — choose a boat and check its price.</small></p>`;
+      box.innerHTML = `<p>${people > 1 ? t('Available on {date} for {n} people, {h} hours:', { date: longDate(d), n: people, h }) : t('Available on {date} for {n} person, {h} hours:', { date: longDate(d), n: people, h })}</p>` + others.map((x) => `<button type="button" class="bk-alt" data-ob="${x.id}" data-obd="${d}" data-obh="${h}">${t('Boat #{n} · up to {max}', { n: x.number, max: Math.min(x.capacity, 10) })}</button>`).join('') + `<p><small>${t('Your details are kept — choose a boat and check its price.')}</small></p>`;
       box.hidden = false; return;
     }
     await alternatives(boxId, d, keep); // none: the next available dates for this boat
@@ -475,7 +489,7 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
       ds.push(...Object.entries(x).filter(([k, v]) => v === 'available' && k > d).map(([k]) => k).sort());
       const [y, mm] = m.split('-').map(Number); m = new Date(Date.UTC(y, mm, 1)).toISOString().slice(0, 7);
     }
-    box.insertAdjacentHTML('beforeend', ds.slice(0, 3).map((x) => `<button type="button" class="bk-alt" data-alt="${x}">${longDate(x)}</button>`).join('') || '<p><small>No other date is open online soon — tap REQUEST AVAILABILITY.</small></p>');
+    box.insertAdjacentHTML('beforeend', ds.slice(0, 3).map((x) => `<button type="button" class="bk-alt" data-alt="${x}">${longDate(x)}</button>`).join('') || `<p><small>${t('No other date is open online soon — tap REQUEST AVAILABILITY.')}</small></p>`);
   }
   /** Customer picked another boat for the same date and duration: everything already entered is kept, the price is checked again. */
   async function useBoat(id: string, d: string, h: number) {
@@ -506,28 +520,28 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
     if (keepDetails) details(false);
     if (keepPay) await toPay(false);
     ['qalts', 'dalts', 'palts'].forEach((id) => show(id, false));
-    $('#pmsg').textContent = `New date: ${longDate(d)} — available. Please review and pay your deposit.`;
+    $('#pmsg').textContent = t('New date: {date} — available. Please review and pay your deposit.', { date: longDate(d) });
     goTo(keepPay ? 's-pay' : keepDetails ? 's-details' : 's-price');
   }
 
   async function showPrice() {
     const b = boat(), h = dur(), d = val('date'); if (!b || !h || !d) return;
-    const btn = $('#show-price') as HTMLButtonElement; btn.disabled = true; $('#qmsg').textContent = 'Checking your price…';
+    const btn = $('#show-price') as HTMLButtonElement; btn.disabled = true; $('#qmsg').textContent = t('Checking your price…');
     const [, j] = await POST('/api/booking/quote', { boat: b.id, hours: h, date: d }).catch(() => [0, {}] as const);
     btn.disabled = false;
     // the selection may have changed while waiting: ignore a stale answer
     if (b !== boat() || h !== dur() || d !== val('date')) return;
     if (!j.ok) {
-      $('#qmsg').textContent = j.error || 'Sorry, the price could not be loaded. Please try again.';
+      $('#qmsg').textContent = j.error ? t(j.error) : t('Sorry, the price could not be loaded. Please try again.');
       if (j.code === 'CUTOFF') { if (j.firstBookable) firstBookable = j.firstBookable; await loadMonth(); pickDay(d, true); return; }
       if (j.code === 'UNAVAILABLE') { await loadMonth(); pickDay(d, false, false); $('#qmsg').textContent = UNAVAILABLE; show('s-price', true); await offerAlternatives(altBox(), d); }
       return;
     }
     quote = j as Q; $('#qmsg').textContent = '';
-    $('#quote').innerHTML = `<p class="bk-qline">Boat #${b.number} · ${h}-hour trip · ${longDate(d)} · <span class="bk-ok">Available ✓</span></p>
-      <p class="bk-total">Total charter price: <b>${money(cardOn ? quote.cardTotal : quote.total)}</b>${cardOn ? ` <span class="bk-wprice">· or ${money(quote.total)} by Wise bank transfer (no card processing)</span>` : ''}</p>
-      <p class="bk-qnote">Private charter price for the boat. A deposit secures your date and the remaining balance is paid in cash on the fishing day. ${cardOn ? 'Card price (Stripe — Apple Pay &amp; Google Pay accepted); paying the deposit by Wise bank transfer gives the lower Wise price.' : 'The deposit is paid by Wise bank transfer (no card processing).'} You will see every amount before you pay.</p>
-      <div class="bk-qbtns"><button type="button" class="btn btn-primary no-arrow" id="continue">CONTINUE TO BOOKING</button><button type="button" class="btn no-arrow" id="change">CHANGE MY SELECTION</button></div>`;
+    $('#quote').innerHTML = `<p class="bk-qline">${t('Boat #{n}', { n: b.number })} · ${t('{h}-hour trip', { h })} · ${longDate(d)} · <span class="bk-ok">${t('Available ✓')}</span></p>
+      <p class="bk-total">${t('Total charter price:')} <b>${money(cardOn ? quote.cardTotal : quote.total)}</b>${cardOn ? ` <span class="bk-wprice">· ${t('or {price} by Wise bank transfer (no card processing)', { price: money(quote.total) })}</span>` : ''}</p>
+      <p class="bk-qnote">${t('Private charter price for the boat. A deposit secures your date and the remaining balance is payable in cash directly to your captain on the day of your trip.')} ${cardOn ? t('Card price (Stripe — Apple Pay &amp; Google Pay accepted); paying the deposit by Wise bank transfer gives the lower Wise price.') : t('The deposit is paid by Wise bank transfer (no card processing).')} ${t('You will see every amount before you pay.')}</p>
+      <div class="bk-qbtns"><button type="button" class="btn btn-primary no-arrow" id="continue">${t('CONTINUE TO BOOKING')}</button><button type="button" class="btn no-arrow" id="change">${t('CHANGE MY SELECTION')}</button></div>`;
     show('quote', true); save();
     goTo('quote'); // 4. SHOW MY PRICE → the price
   }
@@ -537,28 +551,30 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
   // a11y 2026-12-01 (UX-005): a clear message under each contact field that needs attention (aria-invalid + aria-describedby).
   // Presentation only: the same browser checks (required, email) decide, exactly as before.
   type Fld = HTMLInputElement | HTMLSelectElement;
-  const NEED: Record<string, string> = { fname: 'Please enter your first name.', lname: 'Please enter your last name.', email: 'Please enter your email address.', phone: 'Please enter your phone number.', people: 'Please choose how many people will be aboard.' };
+  const NEED: Record<string, string> = { fname: t('Please enter your first name.'), lname: t('Please enter your last name.'), email: t('Please enter your email address.'), phone: t('Please enter your phone number.'), people: t('Please choose how many people will be aboard.') };
   const fldName = (el: Fld) => [...(el.closest('label')?.childNodes || [])].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').replace(/\*/g, '').trim() || el.name;
   const clearErr = (el: Fld) => { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); document.getElementById('bkerr-' + el.name)?.remove(); };
   const markErr = (el: Fld) => {
     clearErr(el);
-    const t = document.createElement('span'); t.className = 'bk-err'; t.id = 'bkerr-' + el.name; t.setAttribute('aria-hidden', 'true');
-    t.textContent = el.validity.typeMismatch && el.type === 'email' ? 'Please enter a valid email address, for example name@example.com.' : (NEED[el.name] || `Please fill in “${fldName(el)}”.`);
-    el.after(t); el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', t.id);
+    const e = document.createElement('span'); e.className = 'bk-err'; e.id = 'bkerr-' + el.name; e.setAttribute('aria-hidden', 'true');
+    e.textContent = el.validity.typeMismatch && el.type === 'email' ? t('Please enter a valid email address, for example name@example.com.') : (NEED[el.name] || t('Please fill in “{field}”.', { field: fldName(el) }));
+    el.after(e); el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', e.id);
   };
   const showErrs = (names: string[]) => {
     const all = names.map((n) => f.elements.namedItem(n) as Fld | null).filter((el): el is Fld => !!el && 'validity' in el);
     const bad = all.filter((el) => { if (el.checkValidity()) { clearErr(el); return false; } markErr(el); return true; });
     if (!bad.length) return '';
     bad[0].focus();
-    const list = bad.map(fldName).join(', '), s = bad.length > 1 ? 's' : '';
-    return bad.some((el) => el.validity.valueMissing) ? `Please complete the required field${s} highlighted above: ${list}.` : `Please check the highlighted field${s}: ${list}.`;
+    const list = bad.map(fldName).join(', '), many = bad.length > 1;
+    return bad.some((el) => el.validity.valueMissing)
+      ? (many ? t('Please complete the required fields highlighted above: {list}.', { list }) : t('Please complete the required field highlighted above: {list}.', { list }))
+      : (many ? t('Please check the highlighted fields: {list}.', { list }) : t('Please check the highlighted field: {list}.', { list }));
   };
   ['input', 'change'].forEach((ev) => f.addEventListener(ev, (e) => { const el = e.target as Fld; if (el.getAttribute?.('aria-invalid') === 'true' && el.checkValidity()) clearErr(el); }));
 
   async function toPay(scroll = true) {
     const need = ['fname', 'lname', 'email', 'phone', 'people'];
-    for (const n of need) { const el = f.elements.namedItem(n) as HTMLInputElement; if (!el.checkValidity()) { if (scroll) { $('#dmsg').textContent = showErrs(need) || 'Please complete all required fields.'; } return; } }
+    for (const n of need) { const el = f.elements.namedItem(n) as HTMLInputElement; if (!el.checkValidity()) { if (scroll) { $('#dmsg').textContent = showErrs(need) || t('Please complete all required fields.'); } return; } }
     need.forEach((n) => clearErr(f.elements.namedItem(n) as Fld));
     if (!quote) return;
     $('#dmsg').textContent = ''; show('dalts', false);
@@ -566,12 +582,12 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
     const [, qj] = await POST('/api/booking/quote', { boat: quote.boat, hours: quote.hours, date: quote.date }).catch(() => [0, {}] as const);
     if (!qj.ok) {
       if (qj.code === 'CUTOFF') { if (qj.firstBookable) firstBookable = qj.firstBookable; show('s-details', false); show('s-pay', false); await loadMonth(); pickDay(quote.date, true); return; }
-      $('#dmsg').textContent = qj.code === 'UNAVAILABLE' ? `${UNAVAILABLE} Your details are kept.` : (qj.error || 'Please try again.');
+      $('#dmsg').textContent = qj.code === 'UNAVAILABLE' ? `${UNAVAILABLE} ${t('Your details are kept.')}` : (qj.error ? t(qj.error) : t('Please try again.'));
       if (qj.code === 'UNAVAILABLE') { show('s-pay', false); await offerAlternatives('dalts', quote.date, { details: true, pay: true }); }
       return;
     }
     const [, j] = await POST('/api/booking/summary', { boat: quote.boat, hours: quote.hours }).catch(() => [0, {}] as const);
-    if (!j.ok) { $('#dmsg').textContent = j.error || 'Please try again.'; return; }
+    if (!j.ok) { $('#dmsg').textContent = j.error ? t(j.error) : t('Please try again.'); return; }
     sum = j as S; if (typeof sum.paypalPayments === 'boolean') paypalOn = sum.paypalPayments;
     if (!cardOn) { const w = f.querySelector<HTMLInputElement>('input[name=payment][value="wise"]'); if (w && !w.checked) w.checked = true; wiseNote(); } // Wise only
     summary(); show('s-pay', true); save();
@@ -579,7 +595,7 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
   }
   /** Wise: deposits can take up to 24 h to arrive and be verified — shown as soon as Wise is chosen (owner, 2026-11-09). */
   function wiseNote() {
-    show('wise-note', val('payment') === 'wise');
+    show('wise-note', val('payment') === 'wise'); show('wise-dep', val('payment') === 'wise');
     show('paypal-note', val('payment') === 'paypal' && !paypalOn);
     show('pp-stripe', cardOn);
   }
@@ -588,21 +604,26 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
     const b = boat()!, pay = val('payment');
     // Card (owner 2026-12-01): the card price already includes the payment provision — no fee line. Wise: Wise price.
     // PayPal (inactive, logic unchanged): its fee line only exists once the owner's PayPal account is connected
-    const fee = pay === 'paypal' && paypalOn ? `<dt>PayPal processing fee (${sum.paypalFeePct}% of the deposit)</dt><dd>${cents(sum.paypalFeeCents)}</dd>` : '';
+    const fee = pay === 'paypal' && paypalOn ? `<dt>${t('PayPal processing fee ({pct}% of the deposit)', { pct: sum.paypalFeePct })}</dt><dd>${cents(sum.paypalFeeCents)}</dd>` : '';
     const card = pay === 'stripe' || (!pay && cardOn); // card price until another method is chosen (same price as SHOW MY PRICE)
     const price = card ? sum.cardTotal : sum.total, dep = card ? sum.cardDeposit : sum.deposit;
-    const now = pay === 'stripe' ? cents(sum.cardChargeCents) : pay === 'paypal' ? (paypalOn ? cents(sum.paypalChargeCents) : 'PayPal is currently unavailable') : pay === 'wise' ? cents(sum.wiseChargeCents) : 'Choose a payment method';
-    document.getElementById('sum')!.innerHTML = `<dl><dt>Boat</dt><dd>#${b.number} (${b.sizeFt} ft)</dd><dt>Date</dt><dd>${longDate(quote.date)} <span class="bk-ok">· Available ✓</span></dd><dt>Trip duration</dt><dd>${quote.hours} hours</dd>
-      <dt>Total charter price${pay === 'wise' ? ' (Wise price)' : pay === 'stripe' ? ' (card price)' : ''}</dt><dd>${money(price)}</dd><dt>Deposit</dt><dd>${money(dep)}</dd>${fee}
-      <dt>${pay === 'paypal' ? 'Total payable through PayPal' : 'Paid online now'}</dt><dd class="bk-now">${now}</dd><dt>Balance in cash on the day</dt><dd>${money(sum.balance)}</dd>
-      <dt>Payment method</dt><dd>${pay === 'stripe' ? 'Card via Stripe' : pay === 'wise' ? 'Wise' : pay === 'paypal' ? 'PayPal' : '—'}</dd></dl>`;
+    const now = pay === 'stripe' ? cents(sum.cardChargeCents) : pay === 'paypal' ? (paypalOn ? cents(sum.paypalChargeCents) : t('PayPal is currently unavailable')) : pay === 'wise' ? cents(sum.wiseChargeCents) : t('Choose a payment method');
+    document.getElementById('sum')!.innerHTML = `<dl><dt>${t('Boat')}</dt><dd>${t('#{n} ({ft} ft)', { n: b.number, ft: b.sizeFt })}</dd><dt>${t('Date')}</dt><dd>${longDate(quote.date)} <span class="bk-ok">· ${t('Available ✓')}</span></dd><dt>${t('Trip duration')}</dt><dd>${t('{h} hours', { h: quote.hours })}</dd>
+      <dt>${pay === 'wise' ? t('Total charter price (Wise price)') : pay === 'stripe' ? t('Total charter price (card price)') : t('Total charter price')}</dt><dd>${money(price)}</dd><dt>${t('Deposit')}</dt><dd>${money(dep)}</dd>${fee}
+      <dt>${pay === 'paypal' ? t('Total payable through PayPal') : t('Paid online now')}</dt><dd class="bk-now">${now}</dd><dt>${t('Balance in cash on the day')}</dt><dd>${money(sum.balance)}</dd>
+      <dt>${t('Payment method')}</dt><dd>${pay === 'stripe' ? t('Card via Stripe') : pay === 'wise' ? 'Wise' : pay === 'paypal' ? 'PayPal' : '—'}</dd></dl>`;
+    $('#bpol-amt').textContent = t('Cash to bring for the balance: {amount}', { amount: money(sum.balance) }); // the exact balance of this quote
   }
+  /** Balance payment policy (owner 2026-12-14): the deposit button stays disabled until the separate checkbox is ticked. */
+  const policyBox = () => document.getElementById('bpol-ok') as HTMLInputElement;
+  const policyGate = () => { const ok = policyBox().checked; ($('.bk-go') as HTMLButtonElement).disabled = !ok; $('#bpol-need').style.visibility = ok ? 'hidden' : ''; }; // space kept: no layout shift
 
   f.addEventListener('change', (e) => {
     const t = e.target as HTMLInputElement;
     if (t.name === 'boat') pickBoat(true);
     if (t.name === 'duration') onDuration(true);
     if (t.name === 'payment') { summary(); save(); wiseNote(); }
+    if (t.name === 'balance_policy') policyGate();
     if (FIELDS.includes(t.name)) { save(); helpLinks(); }
   });
   f.addEventListener('input', (e) => { if (FIELDS.includes((e.target as HTMLInputElement).name)) save(); });
@@ -629,11 +650,12 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     const msg = $('#pmsg');
-    if (!quote || !sum) { msg.textContent = 'Please check your price first.'; return; }
-    if (val('payment') !== 'stripe' && val('payment') !== 'wise' && val('payment') !== 'paypal') { msg.textContent = 'Please choose a payment method.'; return; }
-    if (val('payment') === 'paypal' && !paypalOn) { show('paypal-note', true); msg.textContent = 'PayPal checkout is not yet available. Please choose Card via Stripe or Wise — your booking details are kept.'; return; }
-    if (!f.checkValidity()) { const t = showErrs(['fname', 'lname', 'email', 'phone', 'people']); if (!t) f.reportValidity(); msg.textContent = t || 'Please complete all required fields.'; return; }
-    const btn = $('.bk-go') as HTMLButtonElement; btn.disabled = true; msg.textContent = 'Reserving your date…'; show('palts', false);
+    if (!quote || !sum) { msg.textContent = t('Please check your price first.'); return; }
+    if (val('payment') !== 'stripe' && val('payment') !== 'wise' && val('payment') !== 'paypal') { msg.textContent = t('Please choose a payment method.'); return; }
+    if (val('payment') === 'paypal' && !paypalOn) { show('paypal-note', true); msg.textContent = t('PayPal checkout is not yet available. Please choose Card via Stripe or Wise — your booking details are kept.'); return; }
+    if (!policyBox().checked) { policyGate(); msg.textContent = t('Please confirm that you will pay the remaining balance in cash directly to your captain on the day of your fishing trip: tick the box just above the payment button.'); policyBox().focus(); return; }
+    if (!f.checkValidity()) { const e = showErrs(['fname', 'lname', 'email', 'phone', 'people']); if (!e) f.reportValidity(); msg.textContent = e || t('Please complete all required fields.'); return; }
+    const btn = $('.bk-go') as HTMLButtonElement; btn.disabled = true; msg.textContent = t('Reserving your date…'); show('palts', false);
     try {
       // an earlier card checkout from this tab that was not completed is closed first (its date is released),
       // so a new attempt never creates a second reservation or a second open payment
@@ -642,35 +664,41 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
         const c = await fetch('/api/booking/cancel-checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(prev) }).then((r) => r.json()).catch(() => ({}));
         const go = `/book-now/confirmation?ref=${encodeURIComponent(prev.ref)}&t=${encodeURIComponent(prev.t)}`;
         if (c.status === 'CONFIRMED' || c.pending) { location.href = go; return; } // already paid (or payment being processed): no second charge
-        if (c.status === 'AWAITING_PAYMENT_VERIFICATION') { msg.innerHTML = `You already have a reservation waiting for your Wise transfer. <a href="${go}">See your Wise instructions</a>.`; btn.disabled = false; return; }
+        if (c.status === 'AWAITING_PAYMENT_VERIFICATION') { msg.innerHTML = t('You already have a reservation waiting for your Wise transfer. <a href="{url}">See your Wise instructions</a>.', { url: go }); btn.disabled = false; return; }
         save({ pending: null });
       }
-      const fd = new FormData(f); fd.set('lang', (navigator.language || 'en').slice(0, 2));
+      const fd = new FormData(f); fd.set('lang', lang() !== 'en' ? lang() : (navigator.language || 'en').slice(0, 2)); // translated page: its language; English page: browser language (as before)
       const r = await fetch('/api/booking/reserve', { method: 'POST', body: fd });
       const j = await r.json().catch(() => ({}));
       if (j.ok && j.redirect) {
         // card: remember this checkout so a "back" from Stripe can be retried cleanly (Wise: the confirmation page takes over)
         save({ pending: (val('payment') === 'stripe' || val('payment') === 'paypal') && j.ref && j.t ? { ref: j.ref, t: j.t } : null });
-        msg.textContent = 'Redirecting…'; navigator.sendBeacon?.('/api/event', new Blob([JSON.stringify({ event: 'booking_started_' + val('payment'), page: location.pathname })], { type: 'application/json' }));
+        msg.textContent = t('Redirecting…'); navigator.sendBeacon?.('/api/event', new Blob([JSON.stringify({ event: 'booking_started_' + val('payment'), page: location.pathname })], { type: 'application/json' }));
         location.href = j.redirect; return;
       }
-      if (j.code === 'PAYPAL_UNAVAILABLE') { paypalOn = false; wiseNote(); msg.textContent = j.error; (window as any).turnstile?.reset?.(); btn.disabled = false; return; }
+      if (j.code === 'BALANCE_POLICY') { policyBox().checked = false; policyGate(); msg.textContent = t(j.error); policyBox().focus(); (window as any).turnstile?.reset?.(); return; }
+      if (j.code === 'PAYPAL_UNAVAILABLE') { paypalOn = false; wiseNote(); msg.textContent = t(j.error); (window as any).turnstile?.reset?.(); btn.disabled = false; return; }
       if (j.code === 'CUTOFF') { // server clock: the deadline passed while the customer was filling the form — no hold, no payment
-        if (j.firstBookable) firstBookable = j.firstBookable; const d = val('date'); msg.textContent = j.error;
+        if (j.firstBookable) firstBookable = j.firstBookable; const d = val('date'); msg.textContent = t(j.error);
         await loadMonth(); pickDay(d, true);
       } else if (j.code === 'UNAVAILABLE') {
         const d = val('date'); await loadMonth(); pickDay(d, false, false); show('s-price', true);
         $('#quote').hidden = true; msg.textContent = '';
-        $('#qmsg').textContent = `${UNAVAILABLE} Your details are kept.`;
+        $('#qmsg').textContent = `${UNAVAILABLE} ${t('Your details are kept.')}`;
         await offerAlternatives(altBox(), d, { details: true, pay: true }); goTo('s-price');
-      } else msg.textContent = j.error || 'Sorry, something went wrong. Please try again.';
+      } else msg.textContent = j.error ? t(j.error) : t('Sorry, something went wrong. Please try again.');
       (window as any).turnstile?.reset?.();
-    } catch { msg.textContent = 'Network error. Please try again.'; }
-    btn.disabled = false;
+    } catch { msg.textContent = t('Network error. Please try again.'); }
+    btn.disabled = false; policyGate();
   });
+  // never pre-checked: not even by the browser's form restoration (back button / back-forward cache)
+  const policyReset = () => { policyBox().checked = false; policyGate(); };
+  policyReset(); window.addEventListener('pageshow', policyReset);
   init();
 </script>
 <style is:global>
+  /* 2026-12-14 (THE CLOSER): the fixed phone bar must never hide the payment help / error under the pay button */
+  @media (max-width: 860px) { #s-pay { padding-bottom: 96px; } }
   /* UX-001 (2026-12-01): step 1 visible on arrival — same texts, tighter spacing under the fixed header; on wide screens the
      four booking facts sit beside the title (the space on the right was empty) instead of below it. */
   .bk-top { padding-block: calc(74px + 18px) 22px; }
@@ -775,6 +803,16 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
   .bk-payopts label.bk-off { opacity: .55; cursor: not-allowed; }
   .bk .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .bk-go { margin-top: 12px; }
+  .bk-go:disabled { opacity: 1; background: #f3e3b0; color: #4a4a4a; box-shadow: none; cursor: not-allowed; } /* 2026-12-14 (UX): readable disabled state, contrast ≥4.5 */
+  /* Balance payment policy (owner 2026-12-14): calm, readable information block — no red, no capitals */
+  .bk-bpol { margin: 14px 0 10px; padding: 14px 16px; background: var(--sand); border-left: 4px solid var(--ink); border-radius: var(--radius-sm); font-family: var(--font-ui); font-size: 15px; line-height: 1.5; color: #1f1f1f; display: grid; gap: 6px; }
+  .bk-bpol p { margin: 0; }
+  .bk-bpol-h { font-weight: 700; font-size: 16px; color: #111; }
+  .bk-bpol-amt { font-weight: 700; color: #111; min-height: 1.5em; }
+  .bk-bpchk { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: var(--white); cursor: pointer; font-family: var(--font-ui); font-size: 15px; line-height: 1.45; min-height: 44px; }
+  .bk-bpchk:has(input:checked) { border-color: var(--orange); }
+  .bk-bpchk:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+  #bpol-need { margin-top: 6px; }
   .bk-msg { font-weight: 700; font-family: var(--font-ui); min-height: 1.4em; }
   .bk .bk-err { display: block; font-size: 14px; font-weight: 600; line-height: 1.35; color: #b42318; }
   .bk [aria-invalid='true'] { border-color: #b42318 !important; }

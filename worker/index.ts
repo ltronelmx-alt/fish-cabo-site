@@ -1,5 +1,7 @@
 // Cloudflare Worker: serves the static site (Workers Static Assets) and handles the dynamic routes.
-// Every request passes here first (needed for the staging password); pages themselves are pre-rendered files.
+// Quota standard 2026-12-14: only /api/*, /booking-admin, /fishing-reports (?offset) and /robots.txt pass here
+// (wrangler.jsonc run_worker_first); every page and file is served by Workers Static Assets with dist/_headers
+// (security headers, workers.dev noindex) and dist/_redirects (old URLs). Staging pages: Cloudflare Access (owner).
 export interface Env {
   ASSETS: Fetcher;
   EVENTS?: AnalyticsEngineDataset; // optional: anonymous click counts
@@ -48,13 +50,14 @@ import { gscNotify } from './gsc-notify';
 import { apiAssist } from './booking/assist';
 import { db, type BEnv } from './booking/core';
 import { rateLimit } from './booking/util';
-import { apiBoats, apiAvailability, apiOptions, apiQuote, apiSummary, apiReserve, apiStatus, apiCancelCheckout, apiPay, apiStripeWebhook, cron, isProductionEnv, isStagingEnv, adminUrl, bookingOpen } from './booking/core';
+import { apiBoats, apiAvailability, apiOptions, apiQuote, apiSummary, apiReserve, apiStatus, apiCancelCheckout, apiPay, apiAcceptPolicy, apiStripeWebhook, cron, isProductionEnv, isStagingEnv, adminUrl, bookingOpen } from './booking/core';
 import { adminPage, adminApi } from './booking/admin';
 import { apiPaypalReturn, apiPaypalWebhook } from './booking/paypal';
 import { reconcile as gcalReconcile } from './booking/gcal';
 import { parse as parseRequest } from './booking/assist';
-import { localToday, addDays, cutoffPassed, setTestNow, CUTOFF_MSG, CUTOFF_RULE } from './booking/util';
+import { localToday, addDays, cutoffPassed, setTestNow, CUTOFF_MSG, CUTOFF_RULE, hostOf } from './booking/util';
 import { testNowFor } from './booking/envmode';
+import { quotaWatch, type QuotaEnv } from './quota-watch';
 
 /** Contact form (2026-12-01): a request for a fishing date whose booking deadline has passed (tomorrow after 15:00
  * Los Cabos time, or today) is answered automatically and NEVER forwarded to the owner. Conservative: only a date that
@@ -103,7 +106,7 @@ const ALLOWED_EVENTS = /^[a-z0-9_-]{2,80}$/;
 async function contact(request: Request, env: Env) {
   if (request.method !== 'POST') return json({ ok: false, error: 'Method not allowed' }, 405);
   const origin = request.headers.get('origin');
-  if (origin && new URL(origin).host !== new URL(request.url).host) return json({ ok: false, error: 'Forbidden' }, 403);
+  if (origin && hostOf(origin) !== new URL(request.url).host) return json({ ok: false, error: 'Forbidden' }, 403);
   let fd: FormData;
   try { fd = await request.formData(); } catch { return json({ ok: false, error: 'Invalid form' }, 400); }
   if ((fd.get('website') as string)?.length) return json({ ok: true }); // honeypot: silently ignore bots
@@ -155,7 +158,10 @@ export default {
     // (never delays or affects the response; does nothing until the GCAL_* secrets are installed)
     if (calendarRelevant(request) && env.DB) ctx.waitUntil(gcalReconcile(env).catch((e) => console.log('gcal error', String(e))));
     // *.workers.dev is never indexable, whatever the build mode (production builds carry no noindex of their own)
-    if (!new URL(request.url).hostname.endsWith('.workers.dev')) return res;
+    // local proof that a request ran the Worker (tests only: TEST_MARK_WORKER=1 and a localhost host; never in production)
+    const host = new URL(request.url).hostname;
+    if ((env as { TEST_MARK_WORKER?: string }).TEST_MARK_WORKER === '1' && (host === '127.0.0.1' || host === 'localhost')) { const h = new Headers(res.headers); h.set('x-efc-worker', '1'); return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h }); }
+    if (!host.endsWith('.workers.dev')) return res;
     const h = new Headers(res.headers);
     h.set('X-Robots-Tag', 'noindex, nofollow');
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
@@ -164,6 +170,7 @@ export default {
     setTestNow(null); // the hourly job always runs on the real clock
     ctx.waitUntil(cron(env).catch((e) => console.log('cron error', String(e))));
     ctx.waitUntil(gcalReconcile(env, true).catch((e) => console.log('gcal cron error', String(e)))); // safety net (retries, missed triggers)
+    ctx.waitUntil(quotaWatch(env as unknown as QuotaEnv).catch((e) => console.log('quota watch error', String(e)))); // free-plan quota alerts (docs/fort-knox/QUOTA-ALERTS.md)
   },
 } satisfies ExportedHandler<Env>;
 
@@ -248,6 +255,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
           case '/api/booking/status': return await apiStatus(request, env);
           case '/api/booking/cancel-checkout': return await apiCancelCheckout(request, env);
           case '/api/booking/pay': return await apiPay(request, env);
+          case '/api/booking/accept-policy': return await apiAcceptPolicy(request, env); // balance payment policy (owner 2026-12-14)
           case '/api/booking/paypal/return': return await apiPaypalReturn(request, env);
           case '/booking-admin': return await adminPage(request, env);
         }

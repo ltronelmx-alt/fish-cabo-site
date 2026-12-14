@@ -21,6 +21,19 @@ t('FAQ: no email address, no mailto link on the page', !/mailto:/i.test(faq) && 
 // 2026-12-06: the comparison used frozen snapshots of 10 Nov 2026 (/tmp/base, /tmp/prodnew), so every later approved FAQ edit
 // (audit 1 Dec: FAQPage schema, deadline answer; parity 2 Dec) made it fail. It now compares the production build of the
 // current production commit (BASEDIST) with the production build of the change under test (NEWDIST).
+// 2026-12-14 (EXOTIC International + licence/bait wording): production pages now carry hreflang alternates, a language
+// switcher, a WebSite.inLanguage list, re-serialised attributes and new CSS; the FAQ live-bait answer says "not included,
+// paid in cash at the marina" (owner change). SEO is compared semantically (title, meta, canonical, JSON-LD, H1) and the
+// FAQ by its questions/answers, with only those intentional differences normalised; anything else must stay identical.
+const { parse: parseH } = createRequire(import.meta.url)('node-html-parser');
+const BAIT = [/Live bait is not included and is paid in cash at the marina\./g, 'Live bait costs and inclusions depend on the selected charter.'];
+const seoOf = (html) => { const r = parseH(html); const out = ['T:' + r.querySelector('title')?.text];
+  for (const m of r.querySelectorAll('head meta, head link[rel="canonical"]')) out.push(m.tagName + JSON.stringify(Object.entries(m.attributes).sort()));
+  for (const s of r.querySelectorAll('script[type="application/ld+json"]')) { const j = JSON.parse(s.innerHTML); const v = (o) => { if (Array.isArray(o)) return o.forEach(v); if (!o || typeof o !== 'object') return; if (/#website$/.test(o['@id'] || '')) delete o.inLanguage; Object.values(o).forEach(v); }; v(j); out.push('LD:' + JSON.stringify(j)); }
+  for (const h of r.querySelectorAll('h1')) out.push('H1:' + h.text.replace(/\s+/g, ' ').trim());
+  return out.join('\n').replace(BAIT[0], BAIT[1]); };
+const qaOf = (html, skip = []) => parseH(html).querySelectorAll('main h4').filter((h) => !skip.includes(h.text.trim())).map((h) => { let t = '', n = h.nextElementSibling; while (n && n.tagName !== 'H4') { t += ' ' + n.text; n = n.nextElementSibling; } return h.text.trim() + ' => ' + t.replace(/\s+/g, ' ').trim(); }).join('\n').replace(BAIT[0], BAIT[1]);
+const enLocs = (x) => (x.match(/<loc>[^<]*<\/loc>/g) || []).filter((l) => !/fish-cabo\.com\/(fr|de|zh|hi|ja)\//.test(l)).join('|');
 const OLDD = process.env.BASEDIST || '/tmp/base/dist';
 const NEW = process.env.NEWDIST || '/tmp/prodnew'; // production build of THIS commit (PUBLIC_SITE_ENV=production)
 if (existsSync(OLDD + '/cabo-fishing-faq.html') && existsSync(NEW + '/cabo-fishing-faq.html')) {
@@ -29,17 +42,17 @@ if (existsSync(OLDD + '/cabo-fishing-faq.html') && existsSync(NEW + '/cabo-fishi
   const head = (h) => (h.match(/<head>[\s\S]*<\/head>/) || [''])[0].replace(/efc-chat\.js\?v=[a-z0-9]+/, '');
   const h1 = (h) => (h.match(/<h1[\s\S]*?<\/h1>/g) || []).join('|');
   const ld = (h) => (h.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) || []).join('|');
-  t('FAQ: <head> (title, description, canonical, OG, JSON-LD) identical to production', head(faq) === head(old));
-  t('FAQ: H1 identical, structured data identical (FAQPage schema included)', h1(faq) === h1(old) && ld(faq) === ld(old));
+  t('FAQ: <head> (title, description, canonical, OG, JSON-LD) identical to production', seoOf(faq) === seoOf(old));
+  t('FAQ: H1 identical, structured data identical (FAQPage schema included)', h1(faq) === h1(old) && seoOf(faq) === seoOf(old));
   const others = faq.replace(ans, ''), others0 = old.replace(old.slice(old.indexOf('<h4>How do we book'), old.indexOf('<h4>', old.indexOf('<h4>How do we book') + 10)), '');
   // the trip-types answer was clarified separately (owner 2026-11-10, tests/faq-types.mjs)
   const cut = (h) => { const i = h.indexOf('<h4>What types of fishing trips can we book?</h4>'); return i < 0 ? h : h.slice(0, i) + h.slice(h.indexOf('<h4>', i + 10)); };
-  t('FAQ: every other question/answer unchanged', cut(others).replace(/efc-chat\.js\?v=[a-z0-9]+/, '') === cut(others0).replace(/efc-chat\.js\?v=[a-z0-9]+/, ''));
+  const SKIP = ['How do we book a fishing charter?', 'What types of fishing trips can we book?'];
+  t('FAQ: every other question/answer unchanged', qaOf(faq, SKIP) === qaOf(old, SKIP) && qaOf(faq, SKIP).split('\n').length >= 20);
   for (const f of ['fishing-boats/37ft-ultimate-fishing-machine.html', 'sitemap.xml', 'fishing-boats.html']) {
     const a = readFileSync(OLDD + '/' + f, 'utf8'), b = readFileSync(NEW + '/' + f, 'utf8');
     // sitemap: same URL set (lastmod legitimately moves when a page's content is edited — 2026-12-06)
-    const locs = (x) => (x.match(/<loc>[^<]*<\/loc>/g) || []).join('|');
-    t(`SEO unchanged (production builds): /${f} ${f.endsWith('.xml') ? 'same URLs' : '<head> (title, meta, canonical, structured data)'}`, f.endsWith('.xml') ? locs(a) === locs(b) : head(a) === head(b));
+    t(`SEO unchanged (production builds): /${f} ${f.endsWith('.xml') ? 'same URLs' : '<head> (title, meta, canonical, structured data)'}`, f.endsWith('.xml') ? enLocs(a) === enLocs(b) : seoOf(a) === seoOf(b));
   }
   }
 }

@@ -9,47 +9,68 @@ import Base from '../../layouts/Base.astro';
   </section>
 </Base>
 <script>
+  import { t, locale, lang } from '../../lib/t';
+  import { BALANCE_POLICY_VERSION } from '../../lib/balance-policy';
   const box = document.getElementById('bs')!;
   const q = new URLSearchParams(location.search);
-  const ref = q.get('ref') || '', t = q.get('t') || '';
+  const ref = q.get('ref') || '', tk = q.get('t') || '';
   const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
   const money = (n: number) => '$' + n.toLocaleString('en-US') + ' USD';
   const cents = (c: number) => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USD';
-  const when = (iso: string) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/Mazatlan', weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' (Los Cabos time)';
-  const longDate = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
-  const NOTES: Record<string, string> = { notfound: 'We could not find this booking.', nopay: 'This booking does not need a card payment.', unavailable: 'Card payment is not available right now. Please contact us.', later: 'Too many attempts. Please try again later.', closed: 'Bookings for this date are closed: bookings close at 3:00 PM (Los Cabos local time) the day before the fishing trip. No new card payment can be started.', paypal_unavailable: 'PayPal checkout is not yet available. No payment was taken.', paypal_failed: 'Your PayPal payment was not completed. No deposit was taken.', paypal_date_gone: 'Your PayPal payment was not taken: this date is no longer available. Please choose another date.' };
+  const when = (iso: string) => new Date(iso).toLocaleString(locale(), { timeZone: 'America/Mazatlan', weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ' + t('(Los Cabos time)');
+  const longDate = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString(locale(), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+  const NOTES: Record<string, string> = { notfound: t('We could not find this booking.'), nopay: t('This booking does not need a card payment.'), unavailable: t('Card payment is not available right now. Please contact us.'), later: t('Too many attempts. Please try again later.'), closed: t('Bookings for this date are closed: bookings close at 3:00 PM (Los Cabos local time) the day before the fishing trip. No new card payment can be started.'), paypal_unavailable: t('PayPal checkout is not yet available. No payment was taken.'), paypal_failed: t('Your PayPal payment was not completed. No deposit was taken.'), paypal_date_gone: t('Your PayPal payment was not taken: this date is no longer available. Please choose another date.'), policy: t('Please read the payment information below and tick the box before paying your deposit.') };
+  // Balance payment policy (owner rule 2026-12-14, calm wording): exact balance, cash directly to the captain, enough cash,
+  // no additional payment without written approval. Never any Wise detail once the deposit is confirmed (server: wiseUrl).
+  const info = (j: any, depositOnly = false) => `<section class="bs-pol" aria-labelledby="bs-pol-h"><p class="bs-pol-h" id="bs-pol-h">${t('Payment information')}</p>${depositOnly ? `<p>${t('Online payments by Stripe or Wise are for the deposit only.')}</p>` : ''}<p>${t('Your deposit secures your fishing trip. The remaining balance is payable in cash directly to your captain on the day of your trip.')}</p><p><b>${t('Cash to bring for the balance: {amount}', { amount: money(j.balance) })}</b></p><p>${t('Please make sure you bring enough cash for the balance.')}</p><p>${t('Please do not send additional payments via Wise, Stripe or bank transfer without our prior written approval.')}</p></section>`;
+  /** Booking created by our team (phone booking / second trip) with no acceptance yet: the separate checkbox comes first. */
+  const accept = (j: any, label: string) => `${info(j, true)}<label class="bs-chk"><input type="checkbox" id="bs-ok" /> <span>${t('I understand and agree to pay the remaining balance in cash directly to my captain on the day of my fishing trip.')}</span></label><p><button type="button" class="btn btn-primary no-arrow" id="bs-accept" disabled>${label}</button></p><p class="bs-err" id="bs-err" role="status" aria-live="polite"></p>`;
+  box.addEventListener('change', (e) => { const c = e.target as HTMLInputElement; if (c.id === 'bs-ok') (document.getElementById('bs-accept') as HTMLButtonElement).disabled = !c.checked; });
+  box.addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('#bs-accept'); if (!b) return;
+    if (!(document.getElementById('bs-ok') as HTMLInputElement).checked) return;
+    b.disabled = true;
+    const r = await fetch('/api/booking/accept-policy', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref, t: tk, balance_policy: 'accepted', balance_policy_version: BALANCE_POLICY_VERSION, lang: lang() }) }).then((x) => x.json()).catch(() => ({}));
+    if (!r.ok) { document.getElementById('bs-err')!.textContent = r.error ? t(r.error) : t('Sorry, something went wrong. Please try again.'); b.disabled = false; return; }
+    if (b.dataset.pay) { location.href = b.dataset.pay; return; }
+    tries = 0; load();
+  });
   let tries = 0;
   async function load() {
-    const r = await fetch(`/api/booking/status?ref=${encodeURIComponent(ref)}&t=${encodeURIComponent(t)}`).catch(() => null);
+    const r = await fetch(`/api/booking/status?ref=${encodeURIComponent(ref)}&t=${encodeURIComponent(tk)}`).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
-    if (!j.ok) { box.innerHTML = '<h1>Booking not found</h1><p>Please check the link in your email, or contact us through our <a href="/contact">contact form</a>.</p>'; return; }
-    const rows = `<dl><dt>Reference</dt><dd>${esc(j.ref)}</dd><dt>Boat</dt><dd>${esc(j.boat)}</dd><dt>Date</dt><dd>${longDate(j.date)}</dd><dt>Trip</dt><dd>${j.hours} hours</dd><dt>People</dt><dd>${j.people}</dd>
-      <dt>Charter price${j.payment === 'stripe' ? ' (card price)' : ''}</dt><dd>${money(j.price ?? j.total)}</dd><dt>Deposit</dt><dd>${j.payment === 'stripe' ? cents(j.chargeCents) + ' online by card' : money(j.deposit) + (j.feeCents ? ' + ' + cents(j.feeCents) + ' PayPal fee' : '')}</dd><dt>Remaining balance</dt><dd>${money(j.balance)} in cash on the fishing day</dd></dl>`;
+    if (!j.ok) { box.innerHTML = `<h1>${t('Booking not found')}</h1><p>${t('Please check the link in your email, or contact us through our <a href="/contact">contact form</a>.')}</p>`; return; }
+    const rows = `<dl><dt>${t('Reference')}</dt><dd>${esc(j.ref)}</dd><dt>${t('Boat')}</dt><dd>${esc(j.boat)}</dd><dt>${t('Date')}</dt><dd>${longDate(j.date)}</dd><dt>${t('Trip')}</dt><dd>${t('{h} hours', { h: j.hours })}</dd><dt>${t('People')}</dt><dd>${j.people}</dd>
+      <dt>${j.payment === 'stripe' ? t('Charter price (card price)') : t('Charter price')}</dt><dd>${money(j.price ?? j.total)}</dd><dt>${t('Deposit')}</dt><dd>${j.payment === 'stripe' ? t('{amount} online by card', { amount: cents(j.chargeCents) }) : j.feeCents ? t('{amount} + {fee} PayPal fee', { amount: money(j.deposit), fee: cents(j.feeCents) }) : money(j.deposit)}</dd><dt>${t('Remaining balance')}</dt><dd>${t('{amount} in cash, paid directly to your captain on the day of your trip', { amount: money(j.balance) })}</dd></dl>`;
     const note = q.get('m') && NOTES[q.get('m')!] ? `<p class="bs-warn">${NOTES[q.get('m')!]}</p>` : '';
-    const test = j.test ? '<p class="bs-test">Test booking — no real payment.</p>' : '';
+    const test = j.test ? `<p class="bs-test">${t('Test booking — no real payment.')}</p>` : '';
     // booking finished (or handed to the owner): forget the progress saved by /book-now in this tab
     if (['CONFIRMED', 'AWAITING_PAYMENT_VERIFICATION', 'PAYMENT_EXCEPTION', 'REFUND_PENDING', 'REFUNDED'].includes(j.status)) { try { sessionStorage.removeItem('efc-booking-v1'); } catch {} }
     let html = '';
     switch (j.status) {
-      case 'CONFIRMED': html = `<h1>Deposit received ✅</h1><p>Thank you ${esc(j.firstName)}! Your booking has been received and your fishing date has been reserved. A deposit receipt is on its way by email.</p>${rows}<p>Our team will personally send you a separate official booking confirmation email, including your departure time, meeting point, marina directions and everything you need for your trip. Please wait for this personal confirmation email before making your way to the marina. Questions? WhatsApp +52 624 122 3506.</p>`; break;
+      case 'CONFIRMED': html = `<h1>${t('Deposit received ✅')}</h1><p>${t('Thank you {name}! Your booking has been received and your fishing date has been reserved. A deposit receipt is on its way by email.', { name: esc(j.firstName) })}</p>${rows}${info(j)}<p>${t('Our team will personally send you a separate official booking confirmation email, including your departure time, meeting point, marina directions and everything you need for your trip. Please wait for this personal confirmation email before making your way to the marina. Questions? WhatsApp +52 624 122 3506.')}</p>`; break;
       case 'AWAITING_PAYMENT':
       case 'HELD':
-        if (j.payment === 'paypal' && q.has('m')) html = `<h1>PayPal payment not completed</h1><p>No deposit was taken. <a href="/book-now">Return to your booking</a> to try again, or choose Card via Stripe or Wise — your details are kept.</p>${rows}`;
-        else if (j.canPay && tries === 0 && !q.has('m') && !document.referrer.includes('stripe.com')) html = `<h1>Pay your deposit</h1><p>Your date is held until ${when(j.holdExpiresAt)}.</p>${rows}<a class="btn btn-primary no-arrow" href="/api/booking/pay?ref=${encodeURIComponent(ref)}&t=${encodeURIComponent(t)}">PAY ${cents(j.chargeCents)} BY CARD</a>`;
-        else if (tries < 40) { html = `<h1>Confirming your payment…</h1><p>This usually takes a few seconds. Please keep this page open.</p>${rows}`; setTimeout(load, 3000); }
-        else html = `<h1>Payment not confirmed yet</h1><p>If you completed the payment, you will receive a deposit receipt by email shortly. Otherwise you can try again${j.canPay ? ` — <a href="/api/booking/pay?ref=${encodeURIComponent(ref)}&t=${encodeURIComponent(t)}">pay the deposit</a>` : ''}.</p>${rows}`;
+        if (j.payment === 'paypal' && q.has('m')) html = `<h1>${t('PayPal payment not completed')}</h1><p>${t('No deposit was taken. <a href="/book-now">Return to your booking</a> to try again, or choose Card via Stripe or Wise — your details are kept.')}</p>${rows}`;
+        else if (j.canPay && !j.policyAccepted) { html = `<h1>${t('Pay your deposit')}</h1><p>${t('Your date is held until {when}.', { when: when(j.holdExpiresAt) })}</p>${rows}${accept(j, t('PAY {amount} BY CARD', { amount: cents(j.chargeCents) }))}`; }
+        else if (j.canPay && tries === 0 && !q.has('m') && !document.referrer.includes('stripe.com')) html = `<h1>${t('Pay your deposit')}</h1><p>${t('Your date is held until {when}.', { when: when(j.holdExpiresAt) })}</p>${rows}${info(j, true)}<a class="btn btn-primary no-arrow" href="/api/booking/pay?ref=${encodeURIComponent(ref)}&t=${encodeURIComponent(tk)}">${t('PAY {amount} BY CARD', { amount: cents(j.chargeCents) })}</a>`;
+        else if (tries < 40) { html = `<h1>${t('Confirming your payment…')}</h1><p>${t('This usually takes a few seconds. Please keep this page open.')}</p>${rows}`; setTimeout(load, 3000); }
+        else html = `<h1>${t('Payment not confirmed yet')}</h1><p>${j.canPay ? t('If you completed the payment, you will receive a deposit receipt by email shortly. Otherwise you can try again — <a href="{url}">pay the deposit</a>.', { url: `/api/booking/pay?ref=${encodeURIComponent(ref)}&t=${encodeURIComponent(tk)}` }) : t('If you completed the payment, you will receive a deposit receipt by email shortly. Otherwise you can try again.')}</p>${rows}`;
         tries++; break;
-      case 'AWAITING_PAYMENT_VERIFICATION': html = `<h1>Almost done: pay your deposit with Wise</h1>
-        <ol><li>Pay <b>${money(j.deposit)}</b> with Wise.</li><li>Write your booking reference <b>${esc(j.ref)}</b> in the payment note.</li><li>Once we have checked the payment, you receive a deposit receipt by email, then our team personally sends your official booking confirmation.</li></ol>
-        <p><a class="btn btn-primary no-arrow" href="${esc(j.wiseUrl)}" target="_blank" rel="noopener">PAY ${money(j.deposit)} WITH WISE</a></p>
-        <p>Your date is held until <b>${when(j.holdExpiresAt)}</b>. ${j.instructionsEmailed ? 'We also sent these instructions to your email.' : 'We could not confirm that our email with these instructions was sent. Please keep this page, and contact us through our <a href="/contact" target="_blank" rel="noopener">Contact Form</a> if you need the details again.'}</p>${rows}`; break;
-      case 'PAYMENT_EXCEPTION': html = `<h1>We received your payment</h1><p>There is a problem with this booking that we need to check personally (for example the date is no longer available). We will contact you very soon — or WhatsApp us on +52 624 122 3506.</p>${rows}`; break;
-      case 'CANCELED': html = `<h1>Booking canceled</h1><p>No deposit was taken. <a href="/book-now">Choose another date or boat</a>.</p>`; break;
-      case 'EXPIRED': html = `<h1>Reservation expired</h1><p>The date was held but no deposit was received in time, so it has been released. <a href="/book-now">Book again</a> (your details are kept in this browser tab) or contact us if you already paid.</p>`; break;
-      case 'REFUND_PENDING': case 'REFUNDED': html = `<h1>Booking canceled</h1><p>Your refund is ${j.status === 'REFUNDED' ? 'done' : 'being processed'}.</p>${rows}`; break;
-      default: html = `<h1>Booking ${esc(j.ref)}</h1>${rows}`;
+      case 'AWAITING_PAYMENT_VERIFICATION': if (!j.wiseUrl) { html = `<h1>${t('Almost done: pay your deposit with Wise')}</h1><p>${t('Your date is held until <b>{when}</b>.', { when: when(j.holdExpiresAt) })}</p>${rows}${accept(j, t('SHOW MY WISE PAYMENT INSTRUCTIONS'))}`; break; }
+        html = `<h1>${t('Almost done: pay your deposit with Wise')}</h1>
+        <ol><li>${t('Pay <b>{amount}</b> with Wise.', { amount: money(j.deposit) })}</li><li>${t('Write your booking reference <b>{ref}</b> in the payment note.', { ref: esc(j.ref) })}</li><li>${t('Once we have checked the payment, you receive a deposit receipt by email, then our team personally sends your official booking confirmation.')}</li></ol>
+        ${info(j, true)}
+        <p><a class="btn btn-primary no-arrow" href="${esc(j.wiseUrl)}" target="_blank" rel="noopener">${t('PAY {amount} WITH WISE', { amount: money(j.deposit) })}</a></p>
+        <p>${t('Your date is held until <b>{when}</b>.', { when: when(j.holdExpiresAt) })} ${j.instructionsEmailed ? t('We also sent these instructions to your email.') : t('We could not confirm that our email with these instructions was sent. Please keep this page, and contact us through our <a href="/contact" target="_blank" rel="noopener">Contact Form</a> if you need the details again.')}</p>${rows}`; break;
+      case 'PAYMENT_EXCEPTION': html = `<h1>${t('We received your payment')}</h1><p>${t('There is a problem with this booking that we need to check personally (for example the date is no longer available). We will contact you very soon — or WhatsApp us on +52 624 122 3506.')}</p>${rows}`; break;
+      case 'CANCELED': html = `<h1>${t('Booking canceled')}</h1><p>${t('No deposit was taken. <a href="/book-now">Choose another date or boat</a>.')}</p>`; break;
+      case 'EXPIRED': html = `<h1>${t('Reservation expired')}</h1><p>${t('The date was held but no deposit was received in time, so it has been released. <a href="/book-now">Book again</a> (your details are kept in this browser tab) or contact us if you already paid.')}</p>`; break;
+      case 'REFUND_PENDING': case 'REFUNDED': html = `<h1>${t('Booking canceled')}</h1><p>${j.status === 'REFUNDED' ? t('Your refund is done.') : t('Your refund is being processed.')}</p>${rows}`; break;
+      default: html = `<h1>${t('Booking {ref}', { ref: esc(j.ref) })}</h1>${rows}`;
     }
     box.innerHTML = note + html + test;
+    const pay = document.getElementById('bs-accept'); if (pay && j.status !== 'AWAITING_PAYMENT_VERIFICATION') pay.dataset.pay = `/api/booking/pay?ref=${encodeURIComponent(ref)}&t=${encodeURIComponent(tk)}`;
   }
   load();
 </script>
@@ -61,5 +82,11 @@ import Base from '../../layouts/Base.astro';
   .bs-card :global(dt) { color: var(--muted); } .bs-card :global(dd) { margin: 0; font-weight: 700; }
   .bs-card :global(.bs-warn) { background: #fff7ef; border-left: 4px solid var(--orange); padding: 10px 14px; }
   .bs-card :global(.bs-test) { color: #075985; font-size: 13px; }
+  .bs-card :global(.bs-pol) { margin: 18px 0; padding: 14px 16px; background: var(--sand); border-left: 4px solid var(--ink); border-radius: var(--radius-sm); display: grid; gap: 6px; color: #1f1f1f; }
+  .bs-card :global(.bs-pol p) { margin: 0; }
+  .bs-card :global(.bs-pol-h) { font-weight: 700; color: #111; }
+  .bs-card :global(.bs-chk) { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); margin: 0 0 12px; cursor: pointer; }
+  .bs-card :global(.bs-chk input) { width: 18px; height: 18px; margin-top: 2px; flex: none; accent-color: var(--orange); }
+  .bs-card :global(.bs-err) { color: #b42318; font-weight: 700; }
   @media (max-width: 560px) { .bs-card :global(dl) { grid-template-columns: 1fr; } }
 </style>

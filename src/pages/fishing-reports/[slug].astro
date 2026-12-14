@@ -30,6 +30,8 @@ const d = entry.data;
 const isHtml = d.format === 'html';
 // Imported articles whose export lost the photo (owner 2026-11-10): the original featured image (front-matter `image`)
 // (or, for newer imported articles, their listing image) is shown under the title / date / author line, before the text. Never added when the body already has a photo.
+// Fort Knox/perf 2026-12-13: the article's first photo is its LCP element → fetched with high priority
+const hi = (h: string) => h.replace('loading="eager"', 'loading="eager" fetchpriority="high"');
 const leadImg = (h: string) => {
   const lead = d.image ?? d.thumbnail; // featured image = article image, else its listing image (same original file)
   if (!lead || /<img[^>]*data-path=/.test(h)) return h;
@@ -100,21 +102,21 @@ const mdy = d.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', 
   <section class="section bg-white o-first">
     <div class="container o-flow">
       {isHtml
-        ? <div class="rich o-html article" set:html={pictures(leadImg(noSkip(demoteBodyH1Keep(entry.body || ''))), '(min-width: 1040px) 960px, 92vw')} />
+        ? <div class="rich o-html article" set:html={hi(pictures(leadImg(noSkip(demoteBodyH1Keep(entry.body || ''))), '(min-width: 1040px) 960px, 92vw'))} />
         : <div class="rich o-html article"><article>
             <h1>{d.title}</h1>
             {d.category && <a href={catUrl(d.category)}>{d.category}</a>}
             <time datetime={d.date.toISOString().slice(0, 10)}>{mdy}</time> Written by <a href="/fishing-reports">{d.author}</a>
             {d.image && (d.caption || d.imageTitle
-              ? <figure class="art-figure"><Fragment set:html={pictures(`<img alt="${q(d.image.alt)}" data-path="${d.image.src}"/>`, '(min-width: 1040px) 960px, 92vw').replace('<img alt=', d.imageTitle ? `<img title="${q(d.imageTitle)}" alt=` : '<img alt=')} />{d.caption && <figcaption>{d.caption}</figcaption>}</figure>
-              : <Fragment set:html={pictures(`<img alt="${d.image.alt}" data-path="${d.image.src}"/>`, '(min-width: 1040px) 960px, 92vw')} />)}
+              ? <figure class="art-figure"><Fragment set:html={hi(pictures(`<img alt="${q(d.image.alt)}" data-path="${d.image.src}"/>`, '(min-width: 1040px) 960px, 92vw')).replace('<img alt=', d.imageTitle ? `<img title="${q(d.imageTitle)}" alt=` : '<img alt=')} />{d.caption && <figcaption>{d.caption}</figcaption>}</figure>
+              : <Fragment set:html={hi(pictures(`<img alt="${d.image.alt}" data-path="${d.image.src}"/>`, '(min-width: 1040px) 960px, 92vw'))} />)}
             {isLog && <p class="log-scope"><strong>Regional conditions this week.</strong> This log is written from regional fishing conditions around San José del Cabo{tripsHtml ? ' and from our own trips (see "On our boats this week")' : ''}.</p>}
             <Content />
             {tripsHtml && <h2>On our boats this week</h2>}
             {tripsHtml && <Fragment set:html={tripsHtml} />}
             {d.tags.map((t) => <a href={tagUrl(t)} rel="tag">{t}</a>)}
           </article>
-          {newer && <section><a href={`/fishing-reports/${newer.id}`}>Next <h2>{newer.data.title}</h2></a></section>}
+          {newer && <section data-i18n-card={newer.id}><a href={`/fishing-reports/${newer.id}`}>Next <h2>{newer.data.title}</h2></a></section>}
         </div>}
       <div class="o-book log-book" data-booking>
         <p class="o-book-t"><strong>Ready to fish San José del Cabo?</strong> Pick a boat, choose your date and see your exact price online — before giving any personal details. Private charters only, departing Puerto Los Cabos Marina at 6:30 AM.</p>
