@@ -197,7 +197,7 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
       }
     } catch { /* older browsers: the load event below is enough */ }
     const zones = document.querySelectorAll('.efd-strip, .efd-car');
-    if ('IntersectionObserver' in window && zones.length) { const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io.disconnect(); want(); } }, { rootMargin: '200px 0px' }); zones.forEach((z) => io.observe(z)); }
+    if ('IntersectionObserver' in window && zones.length) { const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io.disconnect(); want(); } }, { rootMargin: '0px' }); zones.forEach((z) => io.observe(z)); }
     if (document.readyState === 'complete') loaded(); else addEventListener('load', loaded, { once: true });
   }
   // Species carousel (≤860px): manual only, endless in both directions (Marlin → … → Roosterfish → Marlin),
