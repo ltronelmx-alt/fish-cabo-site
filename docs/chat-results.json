@@ -159,7 +159,7 @@
   "area": "Topics",
   "test": "EN number",
   "ok": true,
-  "detail": "All bookings are made online, by every guest, with the same rules: we cannot make exceptio"
+  "detail": "Bookings for tomorrow are now closed. Our daily booking deadline is 3:00 PM, Los Cabos loc"
  },
  {
   "area": "Topics",
@@ -243,7 +243,7 @@
   "area": "Topics",
   "test": "ES number",
   "ok": true,
-  "detail": "Todas las reservas se hacen en línea, para todos los clientes, con las mismas reglas: no p"
+  "detail": "Las reservas para mañana ya están cerradas. Nuestro horario límite diario de reserva es a "
  },
  {
   "area": "Topics",
@@ -327,7 +327,7 @@
   "area": "Topics",
   "test": "FR number",
   "ok": true,
-  "detail": "Toutes les réservations se font en ligne, pour tous les clients, avec les mêmes règles : n"
+  "detail": "Les réservations pour demain sont maintenant fermées. Notre heure limite quotidienne de ré"
  },
  {
   "area": "Topics",
@@ -559,9 +559,9 @@
  },
  {
   "area": "Late/bypass",
-  "test": "\"Can I go fishing tomorrow?\" (before 15:00 Los Cabos, real clock) → normal booking help",
+  "test": "\"Can I go fishing tomorrow?\" (after 15:00 Los Cabos, real clock) → bookings for tomorrow closed + next date",
   "ok": true,
-  "detail": "🎣 Happy to check the calendar! Please tell me 6 or 8 hours, how many people. 10:44"
+  "detail": "Bookings for tomorrow are now closed. Our daily booking deadline is 3:00 PM, Los Cabos local time. Please select the following day or another available date. We look forward to taking you fishing! 📅 "
  },
  {
   "area": "Mobile",

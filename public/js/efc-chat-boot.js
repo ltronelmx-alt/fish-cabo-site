@@ -22,6 +22,8 @@
       state = 2;
       if (pending) { var el = pending; pending = null; setTimeout(function () { el.click(); }, 0); }
     };
+    // if the chat cannot load, a kept click still goes where its link points (CHAT WITH US → /contact)
+    s.onerror = function () { state = 2; if (pending) { var h = pending.getAttribute('href'); pending = null; if (h) location.href = h; } };
     document.head.appendChild(s);
   }
   function soon() { off(); if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1200 }); else setTimeout(load, 200); }

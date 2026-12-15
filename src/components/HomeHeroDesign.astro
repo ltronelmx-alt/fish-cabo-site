@@ -23,7 +23,7 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
     <div class="efd-stage">
       <div class="efd-stage-in">
         <picture>
-          <!-- phones (≤560px): the owner's lighter copy of the same photo (1200×849, same framing), served byte for byte -->
+          <!-- phones (≤560px): the owner's lighter copy of the same photo (1200×849, same framing); the fade copies are below -->
           <!-- 2026-12-14 (performance, owner "simplifie"): the edge fades are part of these copies instead of a CSS mask;
                the originals hero-marlin-original.webp / hero-marlin-mobile.webp are kept unchanged in /media/efd. -->
           <source media="(max-width: 560px)" srcset="/media/efd/hero-marlin-mobile-fade-lb.webp" width="1200" height="849">
