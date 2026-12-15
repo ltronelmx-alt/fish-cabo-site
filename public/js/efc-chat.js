@@ -774,9 +774,12 @@ function init() {
 
   // Auto-open after 50 seconds of inactivity (original behaviour)
   let autoOpenTimer;
+  // 2026-12-14: the script may start after the page (chat loader); the first countdown still ends 50 s after the page opened
+  let firstWait = Math.max(1000, 50000 - Math.round(performance.now()));
   const resetAutoOpen = () => {
     clearTimeout(autoOpenTimer);
-    autoOpenTimer = setTimeout(() => { if (!chatOpen && !history.length) toggleChat(true); }, 50000);
+    autoOpenTimer = setTimeout(() => { if (!chatOpen && !history.length) toggleChat(true); }, firstWait);
+    firstWait = 50000;
   };
   ['mousemove', 'scroll', 'click'].forEach((ev) => document.addEventListener(ev, resetAutoOpen, { passive: true }));
   resetAutoOpen();
