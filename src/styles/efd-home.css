@@ -3,9 +3,9 @@
    Visual source of truth: the approved prototype (claude.ai artifact E5sJAoZBC3sLrFdTNze4of, v15). */
 
 @font-face { font-family: "Barlow Condensed"; src: url("/fonts/efd/barlow-condensed-latin-600-italic.woff2") format("woff2"); font-weight: 600; font-style: italic; font-display: swap; }
-@font-face { font-family: "Barlow Condensed"; src: url("/fonts/efd/barlow-condensed-latin-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("/fonts/efd/barlow-condensed-latin-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: block; }
 @font-face { font-family: "Barlow Condensed"; src: url("/fonts/efd/barlow-condensed-latin-800-italic.woff2") format("woff2"); font-weight: 800; font-style: italic; font-display: swap; }
-@font-face { font-family: "Barlow Condensed"; src: url("/fonts/efd/barlow-condensed-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("/fonts/efd/barlow-condensed-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
 
 .efd, .efd-mbar, .efd-hdr, .efd-mmenu {
   --efd-ink: #05070b; --efd-orange: #fb7704; --efd-orange-hot: #ff8a00; --efd-yellow: #ffcd38;
