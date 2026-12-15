@@ -61,6 +61,7 @@ const bt = b1.filter((b) => b.kind === 'button');
   .s1grid :global(.btnA) { grid-column: 2; grid-row: 6; justify-self: center; }
   /* both buttons: centred under their photo, same width */
   .s1grid :global(:is(.btnA, .btnB) a) { width: auto; min-width: 300px; max-width: 100%; } /* 2026-12-14: longer translated labels widen instead of wrapping (equal button heights) */
+  @media (min-width: 641px) { :global(:root:not(:lang(en))) .s1grid :global(:is(.btnA, .btnB) a) { min-width: 380px; } } /* translated pages: both buttons share the width of the longest label */
   @media (max-width: 640px) { .s1grid :global(:is(.btnA, .btnB) a) { width: 100%; } }
   @media (max-width: 900px) { .s1grid { grid-template-columns: 1fr; } .s1grid > :global(*) { grid-column: 1 !important; grid-row: auto !important; justify-self: stretch !important; }
     .s1grid :global(.main) { order: 1; } .s1grid .main-cta { order: 1; justify-self: stretch !important; } .s1grid .main-cta :global(a) { width: 100%; } .s1grid :global(.gh2) { order: 2; } .s1grid :global(.amber) { order: 3; } .s1grid :global(.grounds) { order: 4; } .s1grid :global(.img1) { order: 5; } .s1grid :global(.img2) { order: 7; } .s1grid :global(.btnB) { order: 6; } .s1grid :global(.btnA) { order: 8; } .s1grid :global(.gh2) { padding-top: 0; } .s1grid :global(.amber) { margin-top: 0; } }

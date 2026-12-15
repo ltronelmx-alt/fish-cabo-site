@@ -29,6 +29,14 @@ deploy, call payment providers, send e-mails or change any Cloudflare/GitHub set
    alt, title, placeholder may differ), JSON-LD and `#efc-i18n` escaping, phone/e-mail strings shipped only on `/xx/book-now/*`.
 8. **Secrets hygiene** (public repo): no secret, token, ntfy topic, account id or competitor/marketplace name in the diff.
 
+## Added 14 Dec 2026 (anomaly closure) — also verify
+- Admin 2FA is mandatory in production: `tests/launch-switch.mjs` (36 checks) and `tests/env-prod.mjs` (9 checks, `--local`) enrol a TOTP like the owner does, never bypass it.
+- `/fishing-guide-for-newbies` (6 languages + chat): no licence or live-bait amounts; only "not included, paid in cash at the marina".
+- The guide's advertisement image no longer shows any first name ("PRACTICAL TIPS FROM OUR CAPTAINS"); check alt texts, JSON-LD and image metadata too.
+- `_headers`: `https://www.fish-cabo.com/*` carries `X-Robots-Tag: noindex, follow` as a safety net until the owner's www→apex Redirect Rule is live; workers.dev previews are noindex.
+- Performance changes (no visual change intended): review carousels and footer reveal armed by IntersectionObserver instead of at start-up; chat bubble placement measured after the frame (no forced reflow); extra image sizes `fleet-1600.webp`, `swoosh-400.webp`; desktop preload of the upright Barlow 700 face (hero badges, CLS). Confirm design and behaviour are identical.
+- Translated `/xx/fishing-charters`: the two bottom buttons share a 380 px minimum width above 640 px (English unchanged).
+
 ## How to run
 See each test file's header (local `wrangler dev`, fresh `--persist-to`, one suite at a time). Translation reviews:
 `docs/i18n/reviews/REVIEW-<lang>.md`. Backup/restore: `docs/fort-knox/BACKUP-RESTORE.md`. Quota alerts:

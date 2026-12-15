@@ -42,4 +42,12 @@ for (const n of DECOR) {
   const [a, b] = await Promise.all([png, webp].map((f) => sharp(f).ensureAlpha().raw().toBuffer({ resolveWithObject: true })));
   if (a.info.width !== b.info.width || a.info.height !== b.info.height || !a.data.equals(b.data)) throw new Error(`images: lossless check failed for ${n}`);
 }
+// Performance 2026-12-14 (PageSpeed "properly size images"): in-between copies for the sizes the homepage really shows —
+// the swoosh (580 px file, shown ≈ 320–340 px wide on desktop screens; lossless, like its other copy) and the fleet photo
+// (1200 / 2400 px files, shown ≈ 1340 px wide on a common desktop screen). Originals unchanged; made only when missing/older.
+for (const [src, out, w, opts] of [['swoosh.png', 'swoosh-400.webp', 400, { lossless: true, effort: 6 }], ['fleet-2400.webp', 'fleet-1600.webp', 1600, { quality: 82, effort: 6 }]]) {
+  const a = join(EFD, src), b = join(EFD, out);
+  if (!existsSync(a) || (existsSync(b) && statSync(b).mtimeMs >= statSync(a).mtimeMs)) continue;
+  await sharp(a).resize({ width: w }).webp(opts).toFile(b);
+}
 console.log(`images: ${Object.keys(manifest).length} originals processed`);

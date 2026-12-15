@@ -41,6 +41,9 @@ const beacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
     <link rel="preload" href="/fonts/efd/barlow-condensed-latin-700-italic.woff2" as="font" type="font/woff2" crossorigin />
     {heroFonts && <link rel="preload" href="/fonts/efd/barlow-condensed-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin />}
     {heroFonts && <link rel="preload" href="/fonts/efd/barlow-condensed-latin-600-italic.woff2" as="font" type="font/woff2" crossorigin />}
+    {/* 2026-12-14 (desktop CLS): the hero badges use the upright 700 face above 860 px only; preloaded there so its late
+        swap no longer shifts them. Phones (italic badges) do not download it. */}
+    {heroFonts && <link rel="preload" href="/fonts/efd/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin media="(min-width: 861px)" />}
     {heroFonts
       ? <noscript id="efc-late-fonts"><style is:inline set:html={fontsLate}></style></noscript>
       : <style is:inline set:html={fontsLate}></style>}

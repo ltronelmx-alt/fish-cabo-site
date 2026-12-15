@@ -181,9 +181,22 @@
   }
 
   // PERF-005 (2026-12-01): the carousels (far below the first screen) are measured once the page has loaded, not during start-up
+  // Performance 2026-12-14: and only when the reviews come within ~1.5 screens of the viewport, so measuring them no longer
+  // forces a layout of the page while it loads. Same carousels, same behaviour.
   function start() {
-    var list = Array.prototype.slice.call(section.querySelectorAll('[data-rv]')).map(Carousel);
-    window.__efcReviews = list; // read-only hook used by the automated tests
+    var roots = Array.prototype.slice.call(section.querySelectorAll('[data-rv]'));
+    var made = [];
+    function ensure(i) { return made[i] || (made[i] = Carousel(roots[i])); }
+    function all() { roots.forEach(function (_, i) { ensure(i); }); }
+    // read-only hook used by the automated tests (asking for a state builds that carousel at once)
+    window.__efcReviews = roots.map(function (r, i) { return { root: r, state: function () { return ensure(i).state(); } }; });
+    if (!('IntersectionObserver' in window)) return all();
+    var io = new IntersectionObserver(function (es) {
+      if (!es.some(function (e) { return e.isIntersecting; })) return;
+      io.disconnect(); all();
+    }, { rootMargin: '1200px 0px' });
+    io.observe(section);
+    section.addEventListener('focusin', all, { once: true }); // keyboard users reaching the reviews first (e.g. find-in-page)
   }
   if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
 })();

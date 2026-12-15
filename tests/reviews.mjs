@@ -68,6 +68,9 @@ if (SMALL) {
   t('non-5-star reviews never displayed', !/MUST NOT APPEAR|SCAM|horrible experience|scammer/i.test(await p.content()));
   const ld = await p.$$eval('script[type="application/ld+json"]', (s) => s.map((x) => x.textContent).join(' '));
   t('no review / aggregateRating structured data', !/"(Review|AggregateRating)"|reviewRating|aggregateRating/i.test(ld));
+  // 2026-12-14: carousels (and their loop clones) are now built when the reviews approach the viewport (performance), so
+  // bring them near first; the assertion itself is unchanged.
+  await p.locator('.rv-section').scrollIntoViewIfNeeded(); await sleep(300);
   const clones = await p.$$eval('.rv-clone', (c) => c.every((x) => x.getAttribute('aria-hidden') === 'true' && x.hasAttribute('inert')));
   t('loop clones are aria-hidden + inert', clones && (await p.locator('.rv-clone').count()) === 12);
   const links = await p.$$eval('.rv-section a', (a) => a.map((x) => [x.target, x.rel, x.href]));

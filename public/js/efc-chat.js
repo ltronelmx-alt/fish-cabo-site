@@ -687,7 +687,9 @@ function placeBubble() {
   lift = Math.min(Math.round(lift), Math.max(0, Math.round(top - 80)));
   if (lift !== lift0) b.style.setProperty('--efc-lift', lift + 'px');
 }
-const queuePlace = () => { if (!placeQueued) { placeQueued = true; requestAnimationFrame(placeBubble); } };
+// Performance 2026-12-14: measured just after the next frame has been drawn (layout is then up to date, so reading it is
+// free) instead of inside requestAnimationFrame, where the reads forced an extra synchronous layout (forced reflow).
+const queuePlace = () => { if (!placeQueued) { placeQueued = true; requestAnimationFrame(() => setTimeout(placeBubble, 0)); } };
 
 function sendMessage() {
   const input = $('efc-input');

@@ -329,3 +329,6 @@
   .efd .efd-stage { height: 62vh; width: calc(62vh * 16 / 10.5); margin: 0 auto; }
   .efd .efd-stage-in { --efd-su: calc(62vh * 16 / 10.5 / 3650); }
 }
+/* 2026-12-14: the swoosh has a smaller copy (swoosh-400.webp, 400×70) in its srcset; keep the original 580×102 proportions
+   whichever copy the browser picks, so its box (and everything under it) stays exactly the same size. */
+.efd-swoosh, .efd-fl-swoosh { aspect-ratio: 580 / 102; }
