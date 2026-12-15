@@ -35,7 +35,8 @@ export function t(s: string, vars?: Record<string, string | number>): string {
 
 /** Same rule as scripts/no-em-dash.mjs: an em dash becomes a comma (Chinese ，, Japanese 、), or disappears at the edges.
     The dash is built from its code (U+2014) so that the build's cleaning step never rewrites these patterns. */
-const D = String.fromCharCode(0x2014);
+// computed at run time on purpose: the compiler would otherwise write the character itself, which the build step then rewrites
+const D = String.fromCharCode(0x2014 + (Number((globalThis as any).__efcNoFold) || 0));
 const R_MANY = new RegExp(D + '{2,}', 'g'), R_START = new RegExp('(^|[>\\n"(\\[])[ \\u00a0]*' + D + '[ \\u00a0]*', 'g'),
   R_END = new RegExp('[ \\u00a0]*' + D + '[ \\u00a0]*(?=$|[<\\n")\\]])', 'g'), R_MID = new RegExp('[ \\u00a0]*' + D + '[ \\u00a0]*', 'g');
 export function noDash(s: string, l: string = lang()): string {

@@ -46,6 +46,9 @@ for (const f of files) {
     h = h.replace(/>([^<]*)</g, (m, t) => `>${clean(t, lang)}<`).replace(/="([^"]*—[^"]*)"/g, (m, v) => `="${clean(v, lang)}"`);
     h = h.replace(/\u0000S(\d+)\u0000/g, (m, i) => keep[+i]);
     writeFileSync(f, h); n++;
+  } else if (f.endsWith('.xml')) {
+    // sitemap image titles: same rule as page titles
+    const s = readFileSync(f, 'utf8'); if (/\u2014/.test(s)) { writeFileSync(f, s.replace(/>([^<]*\u2014[^<]*)</g, (m, t) => `>${clean(t, 'en', true)}<`)); n++; }
   } else if (f.endsWith('deploy-info.json')) {
     // the publication check (publish-notify.yml, unchanged) looks for each report title inside its page: same cleaning
     writeFileSync(f, JSON.stringify(deep(JSON.parse(readFileSync(f, 'utf8')), 'en', false), null, 2)); n++;
@@ -57,6 +60,6 @@ for (const f of files) {
   }
 }
 // proof: nothing left in any page, script or dictionary
-let left = 0; for (const f of walk(DIST)) if (/\.(html|js|json|txt)$/.test(f) && !f.includes('/admin/')) { const s = readFileSync(f, 'utf8'); left += (s.match(f.endsWith('.js') ? /—/g : /—|\\u2014/gi) || []).length; }
+let left = 0; for (const f of walk(DIST)) if (/\.(html|js|json|txt|xml)$/.test(f) && !f.includes('/admin/')) { const s = readFileSync(f, 'utf8'); left += (s.match(f.endsWith('.js') ? /—/g : /—|\\u2014/gi) || []).length; }
 console.log(`no-em-dash: ${n} files cleaned, ${left} em dash left`);
 if (left) process.exit(1);
