@@ -346,7 +346,10 @@ const store = {
 };
 const $ = (id) => document.getElementById(id);
 // a text of the English dictionary in the current language (live answers without a translation in the server reply)
-const tr = (s) => { const m = MAPS[currentLang] || {}; return (typeof s === 'string' && typeof m[s] === 'string' && m[s]) || s; };
+// owner rule 2026-12-14: no em dash on the site; the build cleans this file and the dictionaries, texts from the server are cleaned here
+const noDash = (s, l) => { if (typeof s !== 'string' || s.indexOf('\u2014') < 0) return s; const sep = l === 'zh' ? '，' : l === 'ja' ? '、' : ', ';
+  return s.replace(/\u2014{2,}/g, '\u2014').replace(/(^|[>\n"(\[])[ \u00a0]*\u2014[ \u00a0]*/g, '$1').replace(/[ \u00a0]*\u2014[ \u00a0]*(?=$|[<\n")\]])/g, '').replace(/[ \u00a0]*\u2014[ \u00a0]*/g, sep).replace(/(, |，|、)([,.;:!?，。、])/g, '$2'); };
+const tr = (s) => { const m = MAPS[currentLang] || {}; if (typeof s !== 'string') return s; const v = m[s] || m[noDash(s, 'en')]; return noDash(typeof v === 'string' && v ? v : s, currentLang); };
 
 function setLang(lang, manual) {
   if (!I18N[lang]) return;
@@ -539,7 +542,8 @@ function getTime() {
   const now = new Date();
   return now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
 }
-function renderEntry(entry) {
+function renderEntry(entry) { const el = renderEntry0(entry); const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.indexOf('\u2014') >= 0) n.nodeValue = noDash(n.nodeValue, currentLang); return el; }
+function renderEntry0(entry) {
   const div = document.createElement('div');
   if (entry.who === 'user') {
     div.className = 'efc-msg efc-user';
