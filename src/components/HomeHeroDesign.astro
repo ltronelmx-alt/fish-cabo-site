@@ -47,13 +47,13 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
     <p class="efd-kicker">San José del Cabo <span class="efd-dot">•</span> Mexico</p>
     <p class="efd-sr efd-brand-sr">Exotic Fish Cabo</p>
     <h1 id="efd-h1">Fishing Charters <span class="efd-l2">in San José del Cabo</span></h1>
-    <img class="efd-swoosh" src="/media/efd/swoosh.webp" srcset="/media/efd/swoosh-400.webp 400w, /media/efd/swoosh.webp 580w" sizes="(max-width: 860px) 62vw, 25vw" width="580" height="102" alt="">
+    <img decoding="async" class="efd-swoosh" src="/media/efd/swoosh.webp" srcset="/media/efd/swoosh-400.webp 400w, /media/efd/swoosh.webp 580w" sizes="(max-width: 860px) 62vw, 25vw" width="580" height="102" alt="">
 
     <ul class="efd-badges">
-      <li><img src="/media/efd/i-boat.webp" width="150" height="54" alt="">10 Selected Boats<br>(23′ – 44′)</li>
-      <li><img src="/media/efd/i-fish.webp" width="140" height="49" alt="">World-Class<br>Fishing</li>
-      <li><img src="/media/efd/i-hat.webp" width="110" height="66" alt="">Experienced<br>Captains</li>
-      <li class="efd-laurel"><span class="efd-since"><img src="/media/efd/i-laurel-white.webp" width="405" height="289" alt=""><span class="efd-since-t"><span class="efd-since-a">SINCE</span> <span class="efd-since-b">2014</span></span></span></li>
+      <li><img decoding="async" src="/media/efd/i-boat.webp" width="150" height="54" alt="">10 Selected Boats<br>(23′ – 44′)</li>
+      <li><img decoding="async" src="/media/efd/i-fish.webp" width="140" height="49" alt="">World-Class<br>Fishing</li>
+      <li><img decoding="async" src="/media/efd/i-hat.webp" width="110" height="66" alt="">Experienced<br>Captains</li>
+      <li class="efd-laurel"><span class="efd-since"><img decoding="async" src="/media/efd/i-laurel-white.webp" width="405" height="289" alt=""><span class="efd-since-t"><span class="efd-since-a">SINCE</span> <span class="efd-since-b">2014</span></span></span></li>
     </ul>
 
     <div class="efc-cue efd-cue" aria-hidden="true"></div>
@@ -150,12 +150,12 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
   <section class="efd-sec efd-fleet" aria-labelledby="efd-fleet-h">
     <picture class="efd-bg">
       <source media="(max-width: 860px)" srcset="/media/efd/fleet-1200.webp">
-      <img src="/media/efd/fleet-2400.webp" srcset="/media/efd/fleet-1200.webp 1200w, /media/efd/fleet-1600.webp 1600w, /media/efd/fleet-2400.webp 2400w" sizes="100vw" width="2400" height="815" loading="lazy" alt="Sportfishing boat running at sunset off Los Cabos">
+      <img decoding="async" src="/media/efd/fleet-2400.webp" srcset="/media/efd/fleet-1200.webp 1200w, /media/efd/fleet-1600.webp 1600w, /media/efd/fleet-2400.webp 2400w" sizes="100vw" width="2400" height="815" loading="lazy" alt="Sportfishing boat running at sunset off Los Cabos">
     </picture>
     <div class="efd-fl-copy">
       <p class="efd-eyebrow">Puerto Los Cabos Marina</p>
       <p class="efd-h2" id="efd-fleet-h"><span class="efd-chrome">Fishing Boats for</span><span class="efd-chrome">Couples, Families,</span><span class="efd-hot">and Groups</span></p>
-      <img class="efd-fl-swoosh" src="/media/efd/swoosh.webp" srcset="/media/efd/swoosh-400.webp 400w, /media/efd/swoosh.webp 580w" sizes="(max-width: 860px) 74vw, 20vw" width="580" height="102" alt="">
+      <img decoding="async" class="efd-fl-swoosh" src="/media/efd/swoosh.webp" srcset="/media/efd/swoosh-400.webp 400w, /media/efd/swoosh.webp 580w" sizes="(max-width: 860px) 74vw, 20vw" width="580" height="102" alt="">
       <p class="efd-fl-p">Choosing the right fishing boat can make a significant difference to your experience. Exotic Fish Cabo offers several boat styles to accommodate different group sizes, fishing preferences, and budgets.</p>
       <a class="efd-btn efd-btn-line" href="/fishing-boats"><span>Explore Our Fishing Boats</span><span class="efd-arr" aria-hidden="true">»</span></a>
     </div>
@@ -176,7 +176,17 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
     const want = () => { wanted = true; if (painted) fill(); };
     // font faces not used by the first screen (Syne, Syne Mono, Montserrat, Poppins — src/styles/fonts-late.css) are added now
     const fonts = () => { const n = document.getElementById('efc-late-fonts'); if (!n) return; const css = (n.textContent || '').replace(/<\/?style[^>]*>/g, ''); n.remove(); const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); };
-    const ready = () => { if (painted) return; painted = true; fonts(); if (wanted) fill(); };
+    // Performance 2026-12-14: the late faces are first used below the first screens, so they are added when that content
+    // comes near the viewport (or on the first scroll / tap / key), like a lazy image; the page loads without the extra
+    // full-page relayout. Same faces, same look wherever they are seen.
+    const armFonts = () => {
+      let on = false; const go = () => { if (on) return; on = true; fonts(); io && io.disconnect(); ['scroll', 'pointerdown', 'keydown'].forEach((e) => removeEventListener(e, go)); };
+      const first = document.querySelector('main > section');
+      const io = first && 'IntersectionObserver' in window ? new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) go(); }, { rootMargin: '0px 0px 400px 0px' }) : null;
+      if (io && first) io.observe(first); else go();
+      ['scroll', 'pointerdown', 'keydown'].forEach((e) => addEventListener(e, go, { passive: true }));
+    };
+    const ready = () => { if (painted) return; painted = true; armFonts(); if (wanted) fill(); };
     const loaded = () => requestAnimationFrame(() => setTimeout(() => { ready(); want(); }, 50));
     try {
       if (PerformanceObserver.supportedEntryTypes?.includes('largest-contentful-paint')) {

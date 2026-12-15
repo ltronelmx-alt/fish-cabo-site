@@ -567,9 +567,10 @@ function renderEntry(entry) {
 function rerender() {
   const box = $('efc-messages');
   if (!box) return;
+  if (!history.length && !box.firstChild) return; // Performance 2026-12-14: nothing to redraw at start-up, and reading scrollHeight here forced a full page layout
   box.textContent = '';
   for (const e of history) box.appendChild(renderEntry(e));
-  box.scrollTop = box.scrollHeight;
+  if (history.length) box.scrollTop = box.scrollHeight;
 }
 function push(entry) {
   entry.time = getTime();

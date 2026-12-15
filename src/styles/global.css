@@ -460,3 +460,8 @@ main[data-page="fish-species"] .o-html > ul > li > p:last-child:has(> a) { margi
    inside their card instead of widening the grid. English pages are unchanged. */
 .cards-from-h3 > * { min-width: 0; }
 :root:not(:lang(en)) .card, :root:not(:lang(en)) .rich, :root:not(:lang(en)) td, :root:not(:lang(en)) th { overflow-wrap: anywhere; hyphens: auto; }
+
+/* Performance 2026-12-14 (Modern Web Guidance: content-visibility): on the home page, sections below the first screens
+   and the footer are not laid out or painted until they come near the viewport. Nothing changes visually; it removes the
+   repeated full-page relayouts measured during load (late web fonts). `auto` keeps the real size once rendered. */
+main:is([data-page="home"],[data-page="index"]) > section, main:is([data-page="home"],[data-page="index"]) .efd-fleet, body:has(main:is([data-page="home"],[data-page="index"])) .ftr { content-visibility: auto; contain-intrinsic-size: auto 900px; }
