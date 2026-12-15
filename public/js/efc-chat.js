@@ -802,7 +802,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   function go() {
     document.documentElement.classList.add('efc-live');
     var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/efc-motion.css?v=68883551'; document.head.appendChild(l);
-    var a = document.createElement('script'); a.src = '/js/lenis.min.js';
+    var a = document.createElement('script'); a.src = '/js/lenis.min.js' + (SCRIPT_V ? '?v=' + encodeURIComponent(SCRIPT_V) : '');
     a.onload = a.onerror = function () { var b = document.createElement('script'); b.src = '/js/efc-motion.js?v=68883551'; document.body.appendChild(b); };
     document.body.appendChild(a);
   }

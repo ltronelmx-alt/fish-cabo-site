@@ -70,10 +70,10 @@ https://www.fish-cabo.com/*
   Cache-Control: public, max-age=31536000, immutable
 
 /js/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=31536000, immutable
 
 /favicon.ico
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=31536000
 `;
 writeFileSync(join(DIST, '_headers'), headers);
 
