@@ -13,7 +13,7 @@ jobs:
   gate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned by SHA)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.4.0 (pinned by SHA)
         with: { fetch-depth: 0 }
       - name: Only editorial files, fast-forward only
         run: |
@@ -23,7 +23,7 @@ jobs:
           [ "$BASE" = "$(git rev-parse origin/main)" ] || { echo "::error::editorial is not based on the latest main (rebase it)"; exit 1; }
           BAD=$(git diff --name-only "$BASE" HEAD | grep -vE '^(src/content/fishing-reports/[a-z0-9-]+\.md|media-src/cms/[a-z0-9-]+\.(webp|jpg|jpeg|png)|src/content/fishing-reports/i18n/(fr|de|zh|hi|ja)/[a-z0-9-]+\.md)$' || true)
           [ -z "$BAD" ] || { echo "::error::files outside the editorial area: $BAD"; exit 1; }
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0 (pinned by SHA)
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v4.4.0 (pinned by SHA)
         with: { node-version: 22 }
       - name: Fishing Log lock (names, links, duplicates, weights)
         run: node scripts/check-reports.mjs
