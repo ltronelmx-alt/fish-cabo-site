@@ -5,11 +5,11 @@ import { SITE } from '../data/site';
 import '../styles/efd-home.css';
 // Carousel cards (≤860px) reuse each desktop panel exactly: same photo position, label, strokes and frame.
 const FISH0 = [
-  { name: 'Marlin', href: '/marlin-fishing-cabo', photo: '/media/efd/marlin-photo.webp', px: -150, py: -58, pw: 1695, ph: 961, label: '/media/efd/marlin-label.webp', lx: 420, lw: 440, pts: '364,20 1255,20 991,740 100,740', vb: 90, vw: 1175 },
-  { name: 'Tuna', href: '/tuna-fishing-cabo', photo: '/media/efd/tuna-photo.webp', px: 958, py: -152, pw: 1308, ph: 894, label: '/media/efd/tuna-label.webp', lx: 1340, lw: 320, pts: '1255,20 2164,20 1891,740 991,740', vb: 981, vw: 1193 },
-  { name: 'Dorado', href: '/dorado-fishing-cabo', photo: '/media/efd/dorado-photo.webp', px: 1860, py: 5, pw: 1170, ph: 780, label: '/media/efd/dorado-label.webp', lx: 2150, lw: 440, pts: '2164,20 2990,20 2718,740 1891,740', vb: 1881, vw: 1119 },
+  { name: 'Marlin', href: '/marlin-fishing-cabo', photo: '/media/efd/marlin-photo-1100.webp', px: -150, py: -58, pw: 1695, ph: 961, label: '/media/efd/marlin-label.webp', lx: 420, lw: 440, pts: '364,20 1255,20 991,740 100,740', vb: 90, vw: 1175 },
+  { name: 'Tuna', href: '/tuna-fishing-cabo', photo: '/media/efd/tuna-photo-1100.webp', px: 958, py: -152, pw: 1308, ph: 894, label: '/media/efd/tuna-label.webp', lx: 1340, lw: 320, pts: '1255,20 2164,20 1891,740 991,740', vb: 981, vw: 1193 },
+  { name: 'Dorado', href: '/dorado-fishing-cabo', photo: '/media/efd/dorado-photo-1100.webp', px: 1860, py: 5, pw: 1170, ph: 780, label: '/media/efd/dorado-label.webp', lx: 2150, lw: 440, pts: '2164,20 2990,20 2718,740 1891,740', vb: 1881, vw: 1119 },
   { name: 'Wahoo', href: '/wahoo-fishing-cabo', photo: '/media/efd/wahoo-photo.webp', px: 2712, py: 10, pw: 1183, ph: 780, label: '/media/efd/wahoo-label.webp', lx: 3060, lw: 380, pts: '2990,20 3891,20 3627,740 2718,740', vb: 2708, vw: 1193 },
-  { name: 'Roosterfish', href: '/roosterfish-fishing-cabo', photo: '/media/efd/rooster-photo.webp', px: 3523, py: -126, pw: 1330, ph: 912, label: '/media/efd/rooster-label.webp', lx: 3870, lw: 650, pts: '3891,20 4790,20 4526,740 3627,740', vb: 3617, vw: 1179 },
+  { name: 'Roosterfish', href: '/roosterfish-fishing-cabo', photo: '/media/efd/rooster-photo-1100.webp', px: 3523, py: -126, pw: 1330, ph: 912, label: '/media/efd/rooster-label.webp', lx: 3870, lw: 650, pts: '3891,20 4790,20 4526,740 3627,740', vb: 3617, vw: 1179 },
 ];
 // band under each card for its orange stroke: continues the panel's slant 60 units below the frame
 const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',').map(Number)); const k = (p[0][0] - p[3][0]) / 720; const [bl, br] = [p[3][0], p[2][0]]; return { ...f, band: `${bl},728 ${br},728 ${br - k * 72},800 ${bl - k * 72},800` }; });
@@ -23,9 +23,12 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
     <div class="efd-stage">
       <div class="efd-stage-in">
         <picture>
-          <!-- phones (≤560px): the owner's lighter copy of the same photo (1200×849, same framing), served byte for byte -->
-          <source media="(max-width: 560px)" srcset="/media/efd/hero-marlin-mobile.webp" width="1200" height="849">
-          <img class="efd-photo" src="/media/efd/hero-marlin-original.webp" width="1491" height="1055" fetchpriority="high"
+          <!-- phones (≤560px): the owner's lighter copy of the same photo (1200×849, same framing); the fade copies are below -->
+          <!-- 2026-12-14 (performance, owner "simplifie"): the edge fades are part of these copies instead of a CSS mask;
+               the originals hero-marlin-original.webp / hero-marlin-mobile.webp are kept unchanged in /media/efd. -->
+          <source media="(max-width: 560px)" srcset="/media/efd/hero-marlin-mobile-fade-lb.webp" width="1200" height="849">
+          <source media="(max-width: 860px)" srcset="/media/efd/hero-marlin-fade-lb.webp" width="1491" height="1055">
+          <img class="efd-photo" src="/media/efd/hero-marlin-fade-b.webp" width="1491" height="1055" fetchpriority="high"
                alt="Exotic Fish Cabo angler fighting a jumping blue marlin off San José del Cabo">
         </picture>
         <!-- Obsolete decor removed: it contained the black rectangular panel and former lettering. -->
@@ -47,13 +50,13 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
     <p class="efd-kicker">San José del Cabo <span class="efd-dot">•</span> Mexico</p>
     <p class="efd-sr efd-brand-sr">Exotic Fish Cabo</p>
     <h1 id="efd-h1">Fishing Charters <span class="efd-l2">in San José del Cabo</span></h1>
-    <img class="efd-swoosh" src="/media/efd/swoosh.webp" srcset="/media/efd/swoosh-400.webp 400w, /media/efd/swoosh.webp 580w" sizes="(max-width: 860px) 62vw, 25vw" width="580" height="102" alt="">
+    <img decoding="async" class="efd-swoosh" src="/media/efd/swoosh.webp" srcset="/media/efd/swoosh-400.webp 400w, /media/efd/swoosh.webp 580w" sizes="(max-width: 860px) 62vw, 25vw" width="580" height="102" alt="">
 
     <ul class="efd-badges">
-      <li><img src="/media/efd/i-boat.webp" width="150" height="54" alt="">10 Selected Boats<br>(23′ – 44′)</li>
-      <li><img src="/media/efd/i-fish.webp" width="140" height="49" alt="">World-Class<br>Fishing</li>
-      <li><img src="/media/efd/i-hat.webp" width="110" height="66" alt="">Experienced<br>Captains</li>
-      <li class="efd-laurel"><span class="efd-since"><img src="/media/efd/i-laurel-white.webp" width="405" height="289" alt=""><span class="efd-since-t"><span class="efd-since-a">SINCE</span> <span class="efd-since-b">2014</span></span></span></li>
+      <li><img decoding="async" src="/media/efd/i-boat.webp" width="150" height="54" alt="">10 Selected Boats<br>(23′ – 44′)</li>
+      <li><img decoding="async" src="/media/efd/i-fish.webp" width="140" height="49" alt="">World-Class<br>Fishing</li>
+      <li><img decoding="async" src="/media/efd/i-hat.webp" width="110" height="66" alt="">Experienced<br>Captains</li>
+      <li class="efd-laurel"><span class="efd-since"><img decoding="async" src="/media/efd/i-laurel-white.webp" width="405" height="289" alt=""><span class="efd-since-t"><span class="efd-since-a">SINCE</span> <span class="efd-since-b">2014</span></span></span></li>
     </ul>
 
     <div class="efc-cue efd-cue" aria-hidden="true"></div>
@@ -76,17 +79,17 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
         </defs>
         <image data-href="/media/efd/strip-2400.webp" width="4796" height="840" preserveAspectRatio="none"/>
         <g clip-path="url(#efd-c1)">
-          <image data-href="/media/efd/marlin-photo.webp" x="-150" y="-58" width="1695" height="961" preserveAspectRatio="xMidYMid meet"/>
+          <image data-href="/media/efd/marlin-photo-1100.webp" x="-150" y="-58" width="1695" height="961" preserveAspectRatio="xMidYMid meet"/>
           <polygon points="364,20 1255,20 991,740 100,740" fill="url(#efd-fade)"/>
         </g>
         <image data-href="/media/efd/marlin-label.webp" x="420" y="580" width="440" height="150" preserveAspectRatio="none"/>
         <g clip-path="url(#efd-c2)">
-          <image data-href="/media/efd/tuna-photo.webp" x="958" y="-152" width="1308" height="894" preserveAspectRatio="xMidYMid meet"/>
+          <image data-href="/media/efd/tuna-photo-1100.webp" x="958" y="-152" width="1308" height="894" preserveAspectRatio="xMidYMid meet"/>
           <polygon points="1255,20 2164,20 1891,740 991,740" fill="url(#efd-fade)"/>
         </g>
         <image data-href="/media/efd/tuna-label.webp" x="1340" y="580" width="320" height="150" preserveAspectRatio="none"/>
         <g clip-path="url(#efd-c3)">
-          <image data-href="/media/efd/dorado-photo.webp" x="1860" y="5" width="1170" height="780" preserveAspectRatio="xMidYMid meet"/>
+          <image data-href="/media/efd/dorado-photo-1100.webp" x="1860" y="5" width="1170" height="780" preserveAspectRatio="xMidYMid meet"/>
           <polygon points="2164,20 2990,20 2718,740 1891,740" fill="url(#efd-fade)"/>
         </g>
         <image data-href="/media/efd/dorado-label.webp" x="2150" y="580" width="440" height="150" preserveAspectRatio="none"/>
@@ -96,7 +99,7 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
         </g>
         <image data-href="/media/efd/wahoo-label.webp" x="3060" y="580" width="380" height="150" preserveAspectRatio="none"/>
         <g clip-path="url(#efd-c5)">
-          <image data-href="/media/efd/rooster-photo.webp" x="3523" y="-126" width="1330" height="912" preserveAspectRatio="xMidYMid meet"/>
+          <image data-href="/media/efd/rooster-photo-1100.webp" x="3523" y="-126" width="1330" height="912" preserveAspectRatio="xMidYMid meet"/>
           <polygon points="3891,20 4812,20 4676,740 3627,740" fill="url(#efd-fade)"/>
         </g>
         <image data-href="/media/efd/rooster-label.webp" x="3870" y="580" width="650" height="150" preserveAspectRatio="none"/>
@@ -150,12 +153,12 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
   <section class="efd-sec efd-fleet" aria-labelledby="efd-fleet-h">
     <picture class="efd-bg">
       <source media="(max-width: 860px)" srcset="/media/efd/fleet-1200.webp">
-      <img src="/media/efd/fleet-2400.webp" srcset="/media/efd/fleet-1200.webp 1200w, /media/efd/fleet-1600.webp 1600w, /media/efd/fleet-2400.webp 2400w" sizes="100vw" width="2400" height="815" loading="lazy" alt="Sportfishing boat running at sunset off Los Cabos">
+      <img decoding="async" src="/media/efd/fleet-2400.webp" srcset="/media/efd/fleet-1200.webp 1200w, /media/efd/fleet-1600.webp 1600w, /media/efd/fleet-2400.webp 2400w" sizes="100vw" width="2400" height="815" loading="lazy" alt="Sportfishing boat running at sunset off Los Cabos">
     </picture>
     <div class="efd-fl-copy">
       <p class="efd-eyebrow">Puerto Los Cabos Marina</p>
       <p class="efd-h2" id="efd-fleet-h"><span class="efd-chrome">Fishing Boats for</span><span class="efd-chrome">Couples, Families,</span><span class="efd-hot">and Groups</span></p>
-      <img class="efd-fl-swoosh" src="/media/efd/swoosh.webp" srcset="/media/efd/swoosh-400.webp 400w, /media/efd/swoosh.webp 580w" sizes="(max-width: 860px) 74vw, 20vw" width="580" height="102" alt="">
+      <img decoding="async" class="efd-fl-swoosh" src="/media/efd/swoosh.webp" srcset="/media/efd/swoosh-400.webp 400w, /media/efd/swoosh.webp 580w" sizes="(max-width: 860px) 74vw, 20vw" width="580" height="102" alt="">
       <p class="efd-fl-p">Choosing the right fishing boat can make a significant difference to your experience. Exotic Fish Cabo offers several boat styles to accommodate different group sizes, fishing preferences, and budgets.</p>
       <a class="efd-btn efd-btn-line" href="/fishing-boats"><span>Explore Our Fishing Boats</span><span class="efd-arr" aria-hidden="true">»</span></a>
     </div>
@@ -176,8 +179,20 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
     const want = () => { wanted = true; if (painted) fill(); };
     // font faces not used by the first screen (Syne, Syne Mono, Montserrat, Poppins — src/styles/fonts-late.css) are added now
     const fonts = () => { const n = document.getElementById('efc-late-fonts'); if (!n) return; const css = (n.textContent || '').replace(/<\/?style[^>]*>/g, ''); n.remove(); const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); };
-    const ready = () => { if (painted) return; painted = true; fonts(); if (wanted) fill(); };
-    const loaded = () => requestAnimationFrame(() => setTimeout(() => { ready(); want(); }, 50));
+    // Performance 2026-12-14: the late faces are first used below the first screens, so they are added when that content
+    // comes near the viewport (or on the first scroll / tap / key), like a lazy image; the page loads without the extra
+    // full-page relayout. Same faces, same look wherever they are seen.
+    const armFonts = () => {
+      let on = false; const go = () => { if (on) return; on = true; fonts(); io && io.disconnect(); ['scroll', 'pointerdown', 'keydown'].forEach((e) => removeEventListener(e, go)); };
+      const first = document.querySelector('main > section');
+      const io = first && 'IntersectionObserver' in window ? new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) go(); }, { rootMargin: '0px 0px 400px 0px' }) : null;
+      if (io && first) io.observe(first); else go();
+      ['scroll', 'pointerdown', 'keydown'].forEach((e) => addEventListener(e, go, { passive: true }));
+    };
+    const ready = () => { if (painted) return; painted = true; armFonts(); if (wanted) fill(); };
+    // 2026-12-14: the strip pictures come when the strip is on screen (or on the first scroll / tap), like lazy images
+    const loaded = () => requestAnimationFrame(() => setTimeout(() => { ready(); if (!('IntersectionObserver' in window)) want(); }, 50));
+    ['scroll', 'pointerdown', 'keydown'].forEach((e) => addEventListener(e, want, { once: true, passive: true }));
     try {
       if (PerformanceObserver.supportedEntryTypes?.includes('largest-contentful-paint')) {
         const po = new PerformanceObserver(() => { po.disconnect(); requestAnimationFrame(() => setTimeout(ready, 0)); });
@@ -185,7 +200,7 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
       }
     } catch { /* older browsers: the load event below is enough */ }
     const zones = document.querySelectorAll('.efd-strip, .efd-car');
-    if ('IntersectionObserver' in window && zones.length) { const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io.disconnect(); want(); } }, { rootMargin: '800px 0px' }); zones.forEach((z) => io.observe(z)); }
+    if ('IntersectionObserver' in window && zones.length) { const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io.disconnect(); want(); } }, { rootMargin: '0px' }); zones.forEach((z) => io.observe(z)); }
     if (document.readyState === 'complete') loaded(); else addEventListener('load', loaded, { once: true });
   }
   // Species carousel (≤860px): manual only, endless in both directions (Marlin → … → Roosterfish → Marlin),
@@ -213,7 +228,10 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
     };
     // made shortly after the page has loaded (never during a finger movement), or at once if the visitor uses the buttons / keyboard first
     const idle = () => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(loop, { timeout: 1500 }) : setTimeout(loop, 600));
-    if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+    // 2026-12-14: the copies are only made where the carousel is shown (≤860 px), not on desktop
+    const small = matchMedia('(max-width: 860px)');
+    const arm = () => { if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true }); };
+    if (small.matches) arm(); else small.addEventListener?.('change', function on(m) { if (m.matches) { small.removeEventListener('change', on); arm(); } });
     const settle = () => { const i = nearest(); if (all[i].dataset.clone) jump(K + realOf(i)); idx.textContent = String(realOf(nearest()) + 1); };
     const go = (i: number) => track.scrollTo({ left: centre(all[i]), behavior: reduce ? 'auto' : 'smooth' });
     let t = 0, raf = 0;

@@ -5,6 +5,7 @@ import { readFileSync as rfs, existsSync } from 'node:fs';
 // translations of i18n/<lang>.json are part of the version, so a new translation is never hidden by a cached file)
 const V = createHash('sha1').update(rfs('public/js/efc-chat.js')).update(['de', 'zh', 'hi', 'ja'].map((l) => (existsSync(`i18n/${l}.json`) ? rfs(`i18n/${l}.json`, 'utf8') : '')).join('|')).digest('hex').slice(0, 8);
 // Original multilingual chat assistant (EN/ES/FR + WhatsApp handoff), ported verbatim from fish-cabo.com; DE/ZH/HI/JA added 2026-12-14.
+const VB = createHash('sha1').update(rfs('public/js/efc-chat-boot.js')).digest('hex').slice(0, 8);
 import '../styles/chat.css';
 ---
 <div aria-label="Open chat" id="efc-chat-bubble" role="button" tabindex="0">
@@ -36,4 +37,4 @@ import '../styles/chat.css';
 </button>
 </div>
 </div>
-<script is:inline src={`/js/efc-chat.js?v=${V}`} defer></script>
+<script is:inline src={`/js/efc-chat-boot.js?v=${VB}`} data-src={`/js/efc-chat.js?v=${V}`} defer></script>

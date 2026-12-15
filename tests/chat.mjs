@@ -124,7 +124,7 @@ for (const [q, l] of [['Hola, ¿cuánto cuesta un viaje de pesca para 4 personas
 // manual choice overrides detection
 { const p = await page('en-US'); await open(p); await p.click('#btn-fr'); await ask(p, 'Hello, how much does it cost?');
   rec('Detection', 'manual FR choice overrides English text', (await p.evaluate(() => window.__efcChat.lang)) === 'fr' && /forfaits/.test(await lastBot(p)));
-  await p.reload(); rec('Detection', 'manual choice remembered after reload', (await p.evaluate(() => window.__efcChat.lang)) === 'fr'); await p.context().close(); }
+  await p.reload(); await p.mouse.move(5, 5); await p.waitForFunction(() => window.__efcChat); /* 2026-12-14: the chat script now starts on the first interaction (loader) */ rec('Detection', 'manual choice remembered after reload', (await p.evaluate(() => window.__efcChat.lang)) === 'fr'); await p.context().close(); }
 
 // 7-11 unknown / empty / accents / HTML / long
 { const p = await page('en-US'); await open(p);

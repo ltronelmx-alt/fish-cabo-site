@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/check-reports.mjs && node scripts/images.mjs && astro build && node scripts/postbuild.mjs",
-    "build:prod": "node scripts/check-reports.mjs && node scripts/images.mjs && PUBLIC_SITE_ENV=production astro build && PUBLIC_SITE_ENV=production node scripts/postbuild.mjs",
+    "build": "node scripts/check-reports.mjs && node scripts/images.mjs && astro build && node scripts/postbuild.mjs && node scripts/no-em-dash.mjs",
+    "build:prod": "node scripts/check-reports.mjs && node scripts/images.mjs && PUBLIC_SITE_ENV=production astro build && PUBLIC_SITE_ENV=production node scripts/postbuild.mjs && node scripts/no-em-dash.mjs",
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "dev:worker": "npm run build && wrangler dev --port 8787 --var ADMIN_PASSWORD:local-admin --var CONTACT_TO:owner@example.test --var SITE_ENV:development --var SITE_URL:http://127.0.0.1:8787"

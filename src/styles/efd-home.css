@@ -3,9 +3,9 @@
    Visual source of truth: the approved prototype (claude.ai artifact E5sJAoZBC3sLrFdTNze4of, v15). */
 
 @font-face { font-family: "Barlow Condensed"; src: url("/fonts/efd/barlow-condensed-latin-600-italic.woff2") format("woff2"); font-weight: 600; font-style: italic; font-display: swap; }
-@font-face { font-family: "Barlow Condensed"; src: url("/fonts/efd/barlow-condensed-latin-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("/fonts/efd/barlow-condensed-latin-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: block; }
 @font-face { font-family: "Barlow Condensed"; src: url("/fonts/efd/barlow-condensed-latin-800-italic.woff2") format("woff2"); font-weight: 800; font-style: italic; font-display: swap; }
-@font-face { font-family: "Barlow Condensed"; src: url("/fonts/efd/barlow-condensed-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("/fonts/efd/barlow-condensed-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
 
 .efd, .efd-mbar, .efd-hdr, .efd-mmenu {
   --efd-ink: #05070b; --efd-orange: #fb7704; --efd-orange-hot: #ff8a00; --efd-yellow: #ffcd38;
@@ -104,8 +104,8 @@
 .efd-eyebrow::after { content: ""; width: calc(140 * var(--efd-u)); height: max(1px, calc(6 * var(--efd-u))); background: var(--efd-orange); }
 .efd .efd-h2 { position: absolute; left: calc(215 * var(--efd-u)); top: calc(290 * var(--efd-u)); margin: 0; font: italic 900 calc(124 * var(--efd-u))/1.04 var(--efd-display); text-transform: uppercase; letter-spacing: -.005em; }
 .efd .efd-h2 span { display: block; }
-.efd-chrome { background: linear-gradient(180deg, #ffffff 0%, #f2f4f7 45%, #a9b0ba 52%, #e9ecf0 70%, #ffffff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 rgba(0,0,0,.55)) drop-shadow(0 6px 14px rgba(0,0,0,.6)); }
-.efd-hot { background: linear-gradient(180deg, #ffb233 0%, #ff8a00 50%, #e85d00 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(255,110,0,.35)); }
+.efd-chrome { background: linear-gradient(180deg, #ffffff 0%, #f2f4f7 45%, #a9b0ba 52%, #e9ecf0 70%, #ffffff 100%); -webkit-background-clip: text; background-clip: text; color: transparent;  }
+.efd-hot { background: linear-gradient(180deg, #ffb233 0%, #ff8a00 50%, #e85d00 100%); -webkit-background-clip: text; background-clip: text; color: transparent;  }
 .efd-fl-swoosh { position: absolute; left: calc(330 * var(--efd-u)); top: calc(700 * var(--efd-u)); width: calc(940 * var(--efd-u)); }
 .efd-fl-p { position: absolute; left: calc(230 * var(--efd-u)); top: calc(890 * var(--efd-u)); width: calc(1560 * var(--efd-u)); margin: 0; font: italic 400 max(12px, calc(52 * var(--efd-u)))/1.5 var(--efd-body); color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.8); }
 .efd-btn-line { position: absolute; left: calc(250 * var(--efd-u)); top: calc(1225 * var(--efd-u)); height: calc(230 * var(--efd-u)); padding: 0 calc(110 * var(--efd-u)); border-radius: max(6px, calc(26 * var(--efd-u)));
@@ -288,19 +288,12 @@
 .efd .efd-photo { position: absolute; left: calc(560 * var(--efd-u)); top: 0; width: calc(4659.375 * var(--efd-u)); max-width: none; height: auto;
   /* Soft, independent fades at the left and bottom edges of the photo.
      The original Marlin WebP file and fish pixels remain untouched. */
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 14%, #000 100%), linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 14%, #000 100%), linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
+  /* 2026-12-14: edge fades baked into the image files (no CSS mask) */
 }
 /* Desktop: remove the left black band completely. Let the marlin photo begin at the
    left edge with no left mask; retain only the bottom fade. Phone layout stays unchanged. */
 @media (min-width: 861px) {
-  .efd .efd-photo { left: 0; width: calc(5156 * var(--efd-u));
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask-composite: intersect; }
+  .efd .efd-photo { left: 0; width: calc(5156 * var(--efd-u)); }
 }
 /* Fleet section, desktop 861–1200 px (owner, 2026-12-01): the paragraph wrapped onto the EXPLORE OUR FISHING BOATS button.
    The paragraph keeps at least 400 px of width and the button always sits below it. Larger screens are unchanged. */
@@ -312,7 +305,7 @@
 .efd .efd-glossy-wordmark { position: absolute; left: calc(1500 * var(--efd-u)); top: calc(530 * var(--efd-u));
   width: calc(1400 * var(--efd-u)); max-width: none; height: auto; pointer-events: none;
   /* No dark rectangular panel: only a subtle soft-edged lift around the transparent original logo. */
-  filter: drop-shadow(0 7px 16px rgba(2,4,8,.72)) drop-shadow(0 0 22px rgba(255,124,0,.16)); }
+  }
 .efd .efd-hero > :not(.efd-stage) { z-index: 3; }
 .efd .efd-hero > .efd-logo-hit { z-index: 5; }
 @media (max-width: 860px) {
