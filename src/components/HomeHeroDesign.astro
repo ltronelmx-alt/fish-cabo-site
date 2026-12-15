@@ -24,8 +24,11 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
       <div class="efd-stage-in">
         <picture>
           <!-- phones (≤560px): the owner's lighter copy of the same photo (1200×849, same framing), served byte for byte -->
-          <source media="(max-width: 560px)" srcset="/media/efd/hero-marlin-mobile.webp" width="1200" height="849">
-          <img class="efd-photo" src="/media/efd/hero-marlin-original.webp" width="1491" height="1055" fetchpriority="high"
+          <!-- 2026-12-14 (performance, owner "simplifie"): the edge fades are part of these copies instead of a CSS mask;
+               the originals hero-marlin-original.webp / hero-marlin-mobile.webp are kept unchanged in /media/efd. -->
+          <source media="(max-width: 560px)" srcset="/media/efd/hero-marlin-mobile-fade-lb.webp" width="1200" height="849">
+          <source media="(max-width: 860px)" srcset="/media/efd/hero-marlin-fade-lb.webp" width="1491" height="1055">
+          <img class="efd-photo" src="/media/efd/hero-marlin-fade-b.webp" width="1491" height="1055" fetchpriority="high"
                alt="Exotic Fish Cabo angler fighting a jumping blue marlin off San José del Cabo">
         </picture>
         <!-- Obsolete decor removed: it contained the black rectangular panel and former lettering. -->
@@ -225,7 +228,10 @@ const FISH = FISH0.map((f) => { const p = f.pts.split(' ').map((q) => q.split(',
     };
     // made shortly after the page has loaded (never during a finger movement), or at once if the visitor uses the buttons / keyboard first
     const idle = () => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(loop, { timeout: 1500 }) : setTimeout(loop, 600));
-    if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+    // 2026-12-14: the copies are only made where the carousel is shown (≤860 px), not on desktop
+    const small = matchMedia('(max-width: 860px)');
+    const arm = () => { if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true }); };
+    if (small.matches) arm(); else small.addEventListener?.('change', function on(m) { if (m.matches) { small.removeEventListener('change', on); arm(); } });
     const settle = () => { const i = nearest(); if (all[i].dataset.clone) jump(K + realOf(i)); idx.textContent = String(realOf(nearest()) + 1); };
     const go = (i: number) => track.scrollTo({ left: centre(all[i]), behavior: reduce ? 'auto' : 'smooth' });
     let t = 0, raf = 0;
