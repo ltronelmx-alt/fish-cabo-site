@@ -34,9 +34,15 @@ const headers = `/*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Frame-Options: DENY
 ${isProd ? '' : '  X-Robots-Tag: noindex, nofollow\n'}
+https://:name.:account.workers.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+https://www.fish-cabo.com/*
+  X-Robots-Tag: noindex, follow
+
 /admin/*
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-eval' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.github.com https://github.com https://unpkg.com https://*.githubusercontent.com; frame-src 'self' blob:; font-src 'self' data: https://unpkg.com; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.github.com https://github.com https://unpkg.com https://*.githubusercontent.com; frame-src 'self' blob:; font-src 'self' data: https://unpkg.com; frame-ancestors 'none'
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
 
@@ -70,6 +76,14 @@ ${isProd ? '' : '  X-Robots-Tag: noindex, nofollow\n'}
   Cache-Control: public, max-age=86400
 `;
 writeFileSync(join(DIST, '_headers'), headers);
+
+// Quota standard 2026-12-14: old-URL 301s (src/data/redirects.json) are applied by Workers Static Assets (_redirects),
+// before any Worker — same single hop to https://fish-cabo.com<new path> as worker/index.ts did, with or without a final slash.
+{
+  const R = JSON.parse(readFileSync('src/data/redirects.json', 'utf8'));
+  const lines = Object.entries(R).filter(([k]) => k.startsWith('/')).flatMap(([from, to]) => [`${from} https://fish-cabo.com${to} 301`, `${from}/ https://fish-cabo.com${to} 301`]);
+  writeFileSync(join(DIST, '_redirects'), lines.join('\n') + '\n');
+}
 
 // F10 — any image still referenced on a Squarespace host (body images such as Brooke.webp or the author avatar) is
 // served from the byte-for-byte copy made by .github/workflows/mirror-og.yml, when that copy exists.
@@ -154,7 +168,8 @@ const sources = (p) => {
   if (p === '/book-now') return ['src/pages/book-now.astro'];
   if (p.startsWith('/fishing-reports')) return [];
   if (NEW_PAGES.includes(p)) return [`src/pages${p}.astro`];
-  return [`src/data/original${p}.json`];
+  // Fort Knox 2026-12-13: pages written as .astro files (the 3 guides) also get their real git date
+  return [`src/data/original${p}.json`, `src/pages${p}.astro`];
 };
 const lastmodOf = (p, orig) => {
   const d = [orig || ''];
@@ -299,3 +314,7 @@ const reportsInfo = readdirSync(reportsDir).filter((f) => f.endsWith('.md')).map
 }).filter((r) => !r.draft).map(({ draft, ...r }) => r).sort((a, b) => b.date.localeCompare(a.date));
 writeFileSync(join(DIST, 'deploy-info.json'), JSON.stringify({ commit, branch: ciBranch || null, mode: isProd ? 'production' : 'staging', builtAt: new Date().toISOString(), reports: reportsInfo }, null, 1));
 console.log(`postbuild: deploy-info.json commit=${commit.slice(0, 7) || '?'} reports=${reportsInfo.length}`);
+
+// EXOTIC International (owner GO 2026-12-13): /fr /de /zh /hi /ja generated from the finished English pages.
+// A language appears only when 100 % of a page is translated (i18n/report.json); English pages gain hreflang + switcher.
+execSync('node scripts/i18n/render.mjs', { stdio: 'inherit', env: { ...process.env, I18N_DIST: DIST } });

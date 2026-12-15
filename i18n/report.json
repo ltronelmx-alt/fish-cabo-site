@@ -1,0 +1,49 @@
+{
+ "generatedAt": "2026-12-14T22:05:17.264Z",
+ "pages": 131,
+ "languages": {
+  "fr": {
+   "published": 131,
+   "of": 131,
+   "missingSegments": 0,
+   "brokenSegments": 0,
+   "brokenSample": [],
+   "missingSample": []
+  },
+  "de": {
+   "published": 131,
+   "of": 131,
+   "missingSegments": 0,
+   "brokenSegments": 0,
+   "brokenSample": [],
+   "missingSample": []
+  },
+  "zh": {
+   "published": 131,
+   "of": 131,
+   "missingSegments": 0,
+   "brokenSegments": 0,
+   "brokenSample": [],
+   "missingSample": []
+  },
+  "hi": {
+   "published": 131,
+   "of": 131,
+   "missingSegments": 0,
+   "brokenSegments": 0,
+   "brokenSample": [],
+   "missingSample": []
+  },
+  "ja": {
+   "published": 131,
+   "of": 131,
+   "missingSegments": 0,
+   "brokenSegments": 0,
+   "brokenSample": [],
+   "missingSample": []
+  }
+ },
+ "sitemap": {
+  "translatedUrls": 495
+ }
+}

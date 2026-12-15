@@ -1,9 +1,15 @@
 {
- "base": "http://127.0.0.1:8787",
- "date": "2026-11-06T18:55:34.779Z",
- "total": 150,
+ "base": "http://127.0.0.1:8869",
+ "date": "2026-12-14T17:53:19.119Z",
+ "total": 830,
  "failed": 0,
  "results": [
+  {
+   "area": "Routes",
+   "test": "GET /about-exotic-fish-cabo",
+   "ok": true,
+   "detail": "200"
+  },
   {
    "area": "Routes",
    "test": "GET /book-now/canceled",
@@ -25,6 +31,12 @@
   {
    "area": "Routes",
    "test": "GET /cabo-fishing-faq",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /cabo-fishing-techniques",
    "ok": true,
    "detail": "200"
   },
@@ -91,6 +103,792 @@
   {
    "area": "Routes",
    "test": "GET /contact",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/about-exotic-fish-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/book-now/canceled",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/book-now/confirmation",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/book-now",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/cabo-fishing-faq",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/cabo-fishing-techniques",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/cabo-fishing-tournaments",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/cabo-fishing-videos/v/can-tv-fishing-show-1",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/cabo-fishing-videos/v/can-tv-fishing-show-2",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/cabo-fishing-videos/v/chloe-turner-instagram-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/cabo-fishing-videos/v/light-tackle-fishing-in-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/cabo-fishing-videos/v/thrilling-rooster-fish-catch-on-canadian-tv-fishing-show",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/cabo-fishing-videos/v/tuna-jackpot-fishing-tournament",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/cabo-fishing-videos",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/cabo-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/cabo-san-lucas-fishing-charters",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/contact",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/deep-sea-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/deep-sea-fishing-charters",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/dorado-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/el-25-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/family-fishing-charters-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fish-species",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-boats/23ft-panga",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-boats/26ft-super-panga",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-boats/27ft-premium-center-console",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-boats/29-ft-catamaran-center-console",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-boats/30ft-cuddy-cabin",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-boats/31ft-premium-center-console",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-boats/35ft-premium-cuddy-cabin",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-boats/37ft-ultimate-fishing-machine",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-boats/38ft-flybridge",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-boats/44ft-premium-flybridge",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-boats",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-calendar",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-charter-cost-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-charters",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-guide-for-newbies",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-license-catch-limits-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/category/Fishing Report",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/category/San Jose del Cabo Fishing Log",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/grander-marlin-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/mahi-fishing-san-jose-del-cabo-2mfar-ajlnf",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/mahi-fishing-san-jose-del-cabo-sphxp",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-august-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-feb2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/monster-wahoo-fishing-san-jose-del-cabo-alan",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/older",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/redsnapper-fishing-san-jose-del-cabo-october",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/roosterfish-fishing-san-jose-del-cabo-july2026-8zk48",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/roosterfish-fishing-san-jose-del-cabo-june2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/roosterfish-san-jose-del-cabo-2mfar-ajlnf-px5gd",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-august-10-16-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-august-17-23-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-august-24-30-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-august-3-9-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-august-31-september-6-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-july-13-19-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-july-27-august-2-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-november-16-22-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-november-2-8-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-november-2026-recap",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-november-23-29-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-november-30-december-6-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-november-9-15-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-october-12-18-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-october-19-25-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-october-2026-recap",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-october-26-november-1-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-october-5-11-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-september-14-20-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-september-21-27-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-september-28-october-4-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/san-jose-del-cabo-fishing-log-september-7-13-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/sansan-jose-del-cabo-fishing-log-july-20-26-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/shaun-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/super-charlie-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/Bottom fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/December 2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/Gordo Banks",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/Grouper fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/Mahi-Mahi fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/Marlin fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/November 2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/October 2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/Roosterfish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/Rosterfish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/Sail Fish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/San Jose del Cabo fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/Swordfish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/Tournament fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/Tuna Fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/Wahoo fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/Yellowtail fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/bottom fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/dorado fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/jigging",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/snapper fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/wahoo fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/wahoo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/yellowfin tuna fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tag/yellowfin tuna",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tournament-season-is-running",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga-zr7h7",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/tuna-fishing-san-jose-del-cabo-mid-july-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/wahoo-fishing-san-jose-del-cabo-august-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/wahoo-fishing-san-jose-del-cabo-sphxp-n9dzc",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/yellow-fins-tuna-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-2mfar",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-cameron",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports/yellowtail-fishing-san-jose-del-cabo-september",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/fishing-reports",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/gordo-banks-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/iman-bank-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/inshore-vs-offshore-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/la-fortuna-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/marlin-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/privacy-policy",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/puerto-los-cabos-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/review",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/roosterfish-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/san-jose-del-cabo-vs-cabo-san-lucas-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/san-luis-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/terms-conditions",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/tuna-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/vinorama-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/wahoo-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /de/what-to-bring-fishing-cabo",
    "ok": true,
    "detail": "200"
   },
@@ -204,6 +1002,12 @@
   },
   {
    "area": "Routes",
+   "test": "GET /fishing-charter-cost-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
    "test": "GET /fishing-charters",
    "ok": true,
    "detail": "200"
@@ -211,6 +1015,12 @@
   {
    "area": "Routes",
    "test": "GET /fishing-guide-for-newbies",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fishing-license-catch-limits-cabo",
    "ok": true,
    "detail": "200"
   },
@@ -336,6 +1146,42 @@
   },
   {
    "area": "Routes",
+   "test": "GET /fishing-reports/san-jose-del-cabo-fishing-log-november-16-22-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fishing-reports/san-jose-del-cabo-fishing-log-november-2-8-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fishing-reports/san-jose-del-cabo-fishing-log-november-2026-recap",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fishing-reports/san-jose-del-cabo-fishing-log-november-23-29-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fishing-reports/san-jose-del-cabo-fishing-log-november-30-december-6-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fishing-reports/san-jose-del-cabo-fishing-log-november-9-15-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
    "test": "GET /fishing-reports/san-jose-del-cabo-fishing-log-october-12-18-2026",
    "ok": true,
    "detail": "200"
@@ -343,6 +1189,12 @@
   {
    "area": "Routes",
    "test": "GET /fishing-reports/san-jose-del-cabo-fishing-log-october-19-25-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fishing-reports/san-jose-del-cabo-fishing-log-october-2026-recap",
    "ok": true,
    "detail": "200"
   },
@@ -408,6 +1260,18 @@
   },
   {
    "area": "Routes",
+   "test": "GET /fishing-reports/tag/December 2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fishing-reports/tag/Gordo Banks",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
    "test": "GET /fishing-reports/tag/Grouper fishing",
    "ok": true,
    "detail": "200"
@@ -426,6 +1290,24 @@
   },
   {
    "area": "Routes",
+   "test": "GET /fishing-reports/tag/November 2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fishing-reports/tag/October 2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fishing-reports/tag/Roosterfish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
    "test": "GET /fishing-reports/tag/Rosterfish fishing",
    "ok": true,
    "detail": "200"
@@ -433,6 +1315,12 @@
   {
    "area": "Routes",
    "test": "GET /fishing-reports/tag/Sail Fish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fishing-reports/tag/San Jose del Cabo fishing",
    "ok": true,
    "detail": "200"
   },
@@ -474,6 +1362,12 @@
   },
   {
    "area": "Routes",
+   "test": "GET /fishing-reports/tag/dorado fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
    "test": "GET /fishing-reports/tag/jigging",
    "ok": true,
    "detail": "200"
@@ -486,7 +1380,25 @@
   },
   {
    "area": "Routes",
+   "test": "GET /fishing-reports/tag/wahoo fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fishing-reports/tag/wahoo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
    "test": "GET /fishing-reports/tag/yellowfin tuna fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fishing-reports/tag/yellowfin tuna",
    "ok": true,
    "detail": "200"
   },
@@ -546,6 +1458,12 @@
   },
   {
    "area": "Routes",
+   "test": "GET /fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-cameron",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
    "test": "GET /fishing-reports/yellowtail-fishing-san-jose-del-cabo-september",
    "ok": true,
    "detail": "200"
@@ -558,7 +1476,1579 @@
   },
   {
    "area": "Routes",
+   "test": "GET /fr/about-exotic-fish-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/book-now/canceled",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/book-now/confirmation",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/book-now",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/cabo-fishing-faq",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/cabo-fishing-techniques",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/cabo-fishing-tournaments",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/cabo-fishing-videos/v/can-tv-fishing-show-1",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/cabo-fishing-videos/v/can-tv-fishing-show-2",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/cabo-fishing-videos/v/chloe-turner-instagram-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/cabo-fishing-videos/v/light-tackle-fishing-in-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/cabo-fishing-videos/v/thrilling-rooster-fish-catch-on-canadian-tv-fishing-show",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/cabo-fishing-videos/v/tuna-jackpot-fishing-tournament",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/cabo-fishing-videos",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/cabo-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/cabo-san-lucas-fishing-charters",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/contact",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/deep-sea-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/deep-sea-fishing-charters",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/dorado-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/el-25-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/family-fishing-charters-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fish-species",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-boats/23ft-panga",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-boats/26ft-super-panga",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-boats/27ft-premium-center-console",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-boats/29-ft-catamaran-center-console",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-boats/30ft-cuddy-cabin",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-boats/31ft-premium-center-console",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-boats/35ft-premium-cuddy-cabin",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-boats/37ft-ultimate-fishing-machine",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-boats/38ft-flybridge",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-boats/44ft-premium-flybridge",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-boats",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-calendar",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-charter-cost-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-charters",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-guide-for-newbies",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-license-catch-limits-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/category/Fishing Report",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/category/San Jose del Cabo Fishing Log",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/grander-marlin-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/mahi-fishing-san-jose-del-cabo-2mfar-ajlnf",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/mahi-fishing-san-jose-del-cabo-sphxp",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-august-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-feb2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/monster-wahoo-fishing-san-jose-del-cabo-alan",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/older",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/redsnapper-fishing-san-jose-del-cabo-october",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/roosterfish-fishing-san-jose-del-cabo-july2026-8zk48",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/roosterfish-fishing-san-jose-del-cabo-june2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/roosterfish-san-jose-del-cabo-2mfar-ajlnf-px5gd",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-august-10-16-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-august-17-23-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-august-24-30-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-august-3-9-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-august-31-september-6-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-july-13-19-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-july-27-august-2-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-november-16-22-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-november-2-8-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-november-2026-recap",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-november-23-29-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-november-30-december-6-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-november-9-15-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-october-12-18-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-october-19-25-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-october-2026-recap",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-october-26-november-1-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-october-5-11-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-september-14-20-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-september-21-27-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-september-28-october-4-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/san-jose-del-cabo-fishing-log-september-7-13-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/sansan-jose-del-cabo-fishing-log-july-20-26-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/shaun-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/super-charlie-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/Bottom fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/December 2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/Gordo Banks",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/Grouper fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/Mahi-Mahi fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/Marlin fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/November 2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/October 2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/Roosterfish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/Rosterfish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/Sail Fish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/San Jose del Cabo fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/Swordfish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/Tournament fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/Tuna Fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/Wahoo fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/Yellowtail fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/bottom fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/dorado fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/jigging",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/snapper fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/wahoo fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/wahoo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/yellowfin tuna fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tag/yellowfin tuna",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tournament-season-is-running",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga-zr7h7",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/tuna-fishing-san-jose-del-cabo-mid-july-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/wahoo-fishing-san-jose-del-cabo-august-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/wahoo-fishing-san-jose-del-cabo-sphxp-n9dzc",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/yellow-fins-tuna-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-2mfar",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-cameron",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports/yellowtail-fishing-san-jose-del-cabo-september",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/fishing-reports",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/gordo-banks-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/iman-bank-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/inshore-vs-offshore-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/la-fortuna-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/marlin-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/privacy-policy",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/puerto-los-cabos-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/review",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/roosterfish-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/san-jose-del-cabo-vs-cabo-san-lucas-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/san-luis-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/terms-conditions",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/tuna-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/vinorama-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/wahoo-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /fr/what-to-bring-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
    "test": "GET /gordo-banks-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/about-exotic-fish-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/book-now/canceled",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/book-now/confirmation",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/book-now",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/cabo-fishing-faq",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/cabo-fishing-techniques",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/cabo-fishing-tournaments",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/cabo-fishing-videos/v/can-tv-fishing-show-1",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/cabo-fishing-videos/v/can-tv-fishing-show-2",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/cabo-fishing-videos/v/chloe-turner-instagram-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/cabo-fishing-videos/v/light-tackle-fishing-in-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/cabo-fishing-videos/v/thrilling-rooster-fish-catch-on-canadian-tv-fishing-show",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/cabo-fishing-videos/v/tuna-jackpot-fishing-tournament",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/cabo-fishing-videos",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/cabo-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/cabo-san-lucas-fishing-charters",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/contact",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/deep-sea-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/deep-sea-fishing-charters",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/dorado-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/el-25-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/family-fishing-charters-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fish-species",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-boats/23ft-panga",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-boats/26ft-super-panga",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-boats/27ft-premium-center-console",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-boats/29-ft-catamaran-center-console",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-boats/30ft-cuddy-cabin",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-boats/31ft-premium-center-console",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-boats/35ft-premium-cuddy-cabin",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-boats/37ft-ultimate-fishing-machine",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-boats/38ft-flybridge",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-boats/44ft-premium-flybridge",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-boats",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-calendar",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-charter-cost-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-charters",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-guide-for-newbies",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-license-catch-limits-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/category/Fishing Report",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/category/San Jose del Cabo Fishing Log",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/grander-marlin-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/mahi-fishing-san-jose-del-cabo-2mfar-ajlnf",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/mahi-fishing-san-jose-del-cabo-sphxp",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-august-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-feb2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/monster-wahoo-fishing-san-jose-del-cabo-alan",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/older",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/redsnapper-fishing-san-jose-del-cabo-october",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/roosterfish-fishing-san-jose-del-cabo-july2026-8zk48",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/roosterfish-fishing-san-jose-del-cabo-june2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/roosterfish-san-jose-del-cabo-2mfar-ajlnf-px5gd",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-august-10-16-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-august-17-23-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-august-24-30-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-august-3-9-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-august-31-september-6-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-july-13-19-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-july-27-august-2-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-november-16-22-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-november-2-8-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-november-2026-recap",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-november-23-29-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-november-30-december-6-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-november-9-15-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-october-12-18-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-october-19-25-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-october-2026-recap",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-october-26-november-1-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-october-5-11-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-september-14-20-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-september-21-27-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-september-28-october-4-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/san-jose-del-cabo-fishing-log-september-7-13-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/sansan-jose-del-cabo-fishing-log-july-20-26-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/shaun-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/super-charlie-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/Bottom fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/December 2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/Gordo Banks",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/Grouper fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/Mahi-Mahi fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/Marlin fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/November 2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/October 2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/Roosterfish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/Rosterfish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/Sail Fish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/San Jose del Cabo fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/Swordfish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/Tournament fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/Tuna Fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/Wahoo fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/Yellowtail fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/bottom fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/dorado fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/jigging",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/snapper fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/wahoo fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/wahoo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/yellowfin tuna fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tag/yellowfin tuna",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tournament-season-is-running",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga-zr7h7",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/tuna-fishing-san-jose-del-cabo-mid-july-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/wahoo-fishing-san-jose-del-cabo-august-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/wahoo-fishing-san-jose-del-cabo-sphxp-n9dzc",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/yellow-fins-tuna-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-2mfar",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-cameron",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports/yellowtail-fishing-san-jose-del-cabo-september",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/fishing-reports",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/gordo-banks-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/iman-bank-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/inshore-vs-offshore-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/la-fortuna-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/marlin-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/privacy-policy",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/puerto-los-cabos-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/review",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/roosterfish-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/san-jose-del-cabo-vs-cabo-san-lucas-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/san-luis-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/terms-conditions",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/tuna-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/vinorama-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/wahoo-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /hi/what-to-bring-fishing-cabo",
    "ok": true,
    "detail": "200"
   },
@@ -571,6 +3061,798 @@
   {
    "area": "Routes",
    "test": "GET /",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /inshore-vs-offshore-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/about-exotic-fish-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/book-now/canceled",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/book-now/confirmation",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/book-now",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/cabo-fishing-faq",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/cabo-fishing-techniques",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/cabo-fishing-tournaments",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/cabo-fishing-videos/v/can-tv-fishing-show-1",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/cabo-fishing-videos/v/can-tv-fishing-show-2",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/cabo-fishing-videos/v/chloe-turner-instagram-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/cabo-fishing-videos/v/light-tackle-fishing-in-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/cabo-fishing-videos/v/thrilling-rooster-fish-catch-on-canadian-tv-fishing-show",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/cabo-fishing-videos/v/tuna-jackpot-fishing-tournament",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/cabo-fishing-videos",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/cabo-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/cabo-san-lucas-fishing-charters",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/contact",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/deep-sea-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/deep-sea-fishing-charters",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/dorado-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/el-25-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/family-fishing-charters-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fish-species",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-boats/23ft-panga",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-boats/26ft-super-panga",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-boats/27ft-premium-center-console",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-boats/29-ft-catamaran-center-console",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-boats/30ft-cuddy-cabin",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-boats/31ft-premium-center-console",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-boats/35ft-premium-cuddy-cabin",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-boats/37ft-ultimate-fishing-machine",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-boats/38ft-flybridge",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-boats/44ft-premium-flybridge",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-boats",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-calendar",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-charter-cost-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-charters",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-guide-for-newbies",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-license-catch-limits-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/category/Fishing Report",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/category/San Jose del Cabo Fishing Log",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/grander-marlin-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/mahi-fishing-san-jose-del-cabo-2mfar-ajlnf",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/mahi-fishing-san-jose-del-cabo-sphxp",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-august-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-feb2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/monster-wahoo-fishing-san-jose-del-cabo-alan",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/older",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/redsnapper-fishing-san-jose-del-cabo-october",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/roosterfish-fishing-san-jose-del-cabo-july2026-8zk48",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/roosterfish-fishing-san-jose-del-cabo-june2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/roosterfish-san-jose-del-cabo-2mfar-ajlnf-px5gd",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-august-10-16-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-august-17-23-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-august-24-30-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-august-3-9-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-august-31-september-6-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-july-13-19-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-july-27-august-2-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-november-16-22-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-november-2-8-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-november-2026-recap",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-november-23-29-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-november-30-december-6-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-november-9-15-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-october-12-18-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-october-19-25-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-october-2026-recap",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-october-26-november-1-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-october-5-11-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-september-14-20-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-september-21-27-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-september-28-october-4-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/san-jose-del-cabo-fishing-log-september-7-13-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/sansan-jose-del-cabo-fishing-log-july-20-26-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/shaun-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/super-charlie-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/Bottom fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/December 2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/Gordo Banks",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/Grouper fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/Mahi-Mahi fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/Marlin fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/November 2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/October 2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/Roosterfish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/Rosterfish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/Sail Fish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/San Jose del Cabo fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/Swordfish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/Tournament fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/Tuna Fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/Wahoo fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/Yellowtail fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/bottom fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/dorado fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/jigging",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/snapper fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/wahoo fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/wahoo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/yellowfin tuna fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tag/yellowfin tuna",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tournament-season-is-running",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga-zr7h7",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/tuna-fishing-san-jose-del-cabo-mid-july-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/wahoo-fishing-san-jose-del-cabo-august-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/wahoo-fishing-san-jose-del-cabo-sphxp-n9dzc",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/yellow-fins-tuna-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-2mfar",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-cameron",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports/yellowtail-fishing-san-jose-del-cabo-september",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/fishing-reports",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/gordo-banks-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/iman-bank-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/inshore-vs-offshore-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/la-fortuna-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/marlin-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/privacy-policy",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/puerto-los-cabos-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/review",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/roosterfish-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/san-jose-del-cabo-vs-cabo-san-lucas-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/san-luis-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/terms-conditions",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/tuna-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/vinorama-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/wahoo-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /ja/what-to-bring-fishing-cabo",
    "ok": true,
    "detail": "200"
   },
@@ -600,7 +3882,19 @@
   },
   {
    "area": "Routes",
+   "test": "GET /review",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
    "test": "GET /roosterfish-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /san-jose-del-cabo-vs-cabo-san-lucas-fishing",
    "ok": true,
    "detail": "200"
   },
@@ -641,8 +3935,794 @@
    "detail": "200"
   },
   {
+   "area": "Routes",
+   "test": "GET /zh/about-exotic-fish-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/book-now/canceled",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/book-now/confirmation",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/book-now",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/cabo-fishing-faq",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/cabo-fishing-techniques",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/cabo-fishing-tournaments",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/cabo-fishing-videos/v/can-tv-fishing-show-1",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/cabo-fishing-videos/v/can-tv-fishing-show-2",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/cabo-fishing-videos/v/chloe-turner-instagram-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/cabo-fishing-videos/v/light-tackle-fishing-in-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/cabo-fishing-videos/v/thrilling-rooster-fish-catch-on-canadian-tv-fishing-show",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/cabo-fishing-videos/v/tuna-jackpot-fishing-tournament",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/cabo-fishing-videos",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/cabo-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/cabo-san-lucas-fishing-charters",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/contact",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/deep-sea-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/deep-sea-fishing-charters",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/dorado-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/el-25-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/family-fishing-charters-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fish-species",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-boats/23ft-panga",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-boats/26ft-super-panga",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-boats/27ft-premium-center-console",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-boats/29-ft-catamaran-center-console",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-boats/30ft-cuddy-cabin",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-boats/31ft-premium-center-console",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-boats/35ft-premium-cuddy-cabin",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-boats/37ft-ultimate-fishing-machine",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-boats/38ft-flybridge",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-boats/44ft-premium-flybridge",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-boats",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-calendar",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-charter-cost-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-charters",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-guide-for-newbies",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-license-catch-limits-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/category/Fishing Report",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/category/San Jose del Cabo Fishing Log",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/grander-marlin-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/mahi-fishing-san-jose-del-cabo-2mfar-ajlnf",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/mahi-fishing-san-jose-del-cabo-sphxp",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-august-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-feb2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/monster-wahoo-fishing-san-jose-del-cabo-alan",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/older",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/redsnapper-fishing-san-jose-del-cabo-october",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/roosterfish-fishing-san-jose-del-cabo-july2026-8zk48",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/roosterfish-fishing-san-jose-del-cabo-june2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/roosterfish-san-jose-del-cabo-2mfar-ajlnf-px5gd",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-august-10-16-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-august-17-23-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-august-24-30-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-august-3-9-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-august-31-september-6-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-july-13-19-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-july-27-august-2-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-november-16-22-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-november-2-8-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-november-2026-recap",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-november-23-29-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-november-30-december-6-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-november-9-15-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-october-12-18-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-october-19-25-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-october-2026-recap",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-october-26-november-1-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-october-5-11-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-september-14-20-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-september-21-27-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-september-28-october-4-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/san-jose-del-cabo-fishing-log-september-7-13-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/sansan-jose-del-cabo-fishing-log-july-20-26-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/shaun-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/super-charlie-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/Bottom fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/December 2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/Gordo Banks",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/Grouper fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/Mahi-Mahi fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/Marlin fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/November 2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/October 2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/Roosterfish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/Rosterfish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/Sail Fish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/San Jose del Cabo fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/Swordfish fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/Tournament fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/Tuna Fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/Wahoo fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/Yellowtail fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/bottom fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/dorado fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/jigging",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/snapper fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/wahoo fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/wahoo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/yellowfin tuna fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tag/yellowfin tuna",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tournament-season-is-running",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga-zr7h7",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/tuna-fishing-san-jose-del-cabo-mid-july-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/wahoo-fishing-san-jose-del-cabo-august-2026",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/wahoo-fishing-san-jose-del-cabo-sphxp-n9dzc",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/yellow-fins-tuna-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-2mfar",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-cameron",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports/yellowtail-fishing-san-jose-del-cabo-september",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/fishing-reports",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/gordo-banks-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/iman-bank-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/inshore-vs-offshore-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/la-fortuna-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/marlin-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/privacy-policy",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/puerto-los-cabos-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/review",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/roosterfish-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/san-jose-del-cabo-vs-cabo-san-lucas-fishing",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/san-luis-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/terms-conditions",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/tuna-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/vinorama-fishing-san-jose-del-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/wahoo-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "area": "Routes",
+   "test": "GET /zh/what-to-bring-fishing-cabo",
+   "ok": true,
+   "detail": "200"
+  },
+  {
    "area": "Links",
-   "test": "all 946 internal links and images resolve",
+   "test": "all 1867 internal links and images resolve",
    "ok": true,
    "detail": "0 broken"
   },
@@ -738,7 +4818,7 @@
   },
   {
    "area": "Layout",
-   "test": "no horizontal scrolling on 106 pages (mobile 375px)",
+   "test": "no horizontal scrolling on 786 pages (mobile 375px)",
    "ok": true,
    "detail": ""
   },
@@ -792,7 +4872,7 @@
   },
   {
    "area": "Layout",
-   "test": "no horizontal scrolling on 106 pages (tablet 768px)",
+   "test": "no horizontal scrolling on 786 pages (tablet 768px)",
    "ok": true,
    "detail": ""
   },
@@ -828,7 +4908,7 @@
   },
   {
    "area": "Layout",
-   "test": "no horizontal scrolling on 106 pages (desktop 1440px)",
+   "test": "no horizontal scrolling on 786 pages (desktop 1440px)",
    "ok": true,
    "detail": ""
   },
@@ -870,9 +4950,9 @@
   },
   {
    "area": "Chatbot",
-   "test": "WhatsApp handoff link → +526241223506",
+   "test": "no WhatsApp link in the chat (2026-12-01: former WhatsApp hand-off = contact form)",
    "ok": true,
-   "detail": "https://wa.me/526241223506?text=Hello%20Exotic%20Fish%20Cabo!%20I%20have%20a%20question%20from%20your%20website.%0AMy%20question%3A%20How%20much%20does%20it%20cost%3F"
+   "detail": ""
   },
   {
    "area": "Chatbot",
@@ -902,7 +4982,7 @@
    "area": "Fishing Logs",
    "test": "homepage shows the newest published Fishing Log",
    "ok": true,
-   "detail": "San Jose del Cabo Fishing Log – October 26 to November 1, 2026 / expected San Jose del Cabo Fishing Log – October 26 to November 1, 2026"
+   "detail": "San Jose del Cabo Fishing Log — November 30–December 6, 2026 / expected San Jose del Cabo Fishing Log — November 30–December 6, 2026"
   }
  ]
 }

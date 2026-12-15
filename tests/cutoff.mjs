@@ -47,9 +47,11 @@ const at = (date, hms) => new Date(Date.parse(`${date}T${hms}Z`) + 7 * 3600e3).t
 const clock = (iso) => ({ 'x-efc-test-now': iso });
 let ipN = 0; const ip = () => `203.0.113.${(++ipN % 250) + 1}`;
 const quote = async (body, now) => { const r = await fetch(BASE + '/api/booking/quote', { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-efc-quote': '1', 'cf-connecting-ip': ip(), ...clock(now) }, body: JSON.stringify(body) }); return [r.status, await r.json().catch(() => ({}))]; };
-const form = (o) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.set(k, String(v)); return f; };
+// 2026-12-14 (balance payment policy, owner rule): every deposit request now needs the separate cash-balance acceptance (server-checked);
+// added by default here only because the new mandatory field made these requests fail — the suite's assertions are unchanged.
+const form = (o) => { const f = new FormData(); for (const [k, v] of Object.entries({ balance_policy: 'accepted', balance_policy_version: 'balance-cash-2026-12-14b', ...o })) f.set(k, String(v)); return f; };
 const customer = (boat, date, payment = 'wise', hours = 6) => ({ fname: 'Cut', lname: 'Off', email: 'cutoff@example.test', phone: '+1 555 010 0000', date, people: 2, duration: hours, boat, message: 'deadline test', payment });
-const reserve = async (o, now) => { const r = await fetch(BASE + '/api/booking/reserve', { method: 'POST', body: form(o), headers: { 'cf-connecting-ip': ip(), ...clock(now) } }); return [r.status, await r.json().catch(() => ({}))]; };
+const reserve = async (o, now) => { const r = await fetch(BASE + '/api/booking/reserve', { method: 'POST', body: form(o), headers: { origin: BASE, 'cf-connecting-ip': ip(), ...clock(now) } }); return [r.status, await r.json().catch(() => ({}))]; }; // Fort Knox 2026-12-13: browsers always send Origin on a POST; the server now requires it (2026-12-14: comment moved to the end of the line — it had commented out the return)
 const getJ = async (p, now) => { const r = await fetch(BASE + p, { headers: clock(now), redirect: 'manual' }); return [r.status, r.headers.get('content-type')?.includes('json') ? await r.json() : await r.text(), r.headers]; };
 const sql = (q) => JSON.parse(execFileSync('npx', ['wrangler', 'd1', 'execute', 'fish-cabo-bookings', '--local', '--persist-to', PERSIST, '--json', '--command', q], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }))[0].results;
 const sign = (payload, ts = Math.floor(Date.now() / 1000)) => `t=${ts},v1=${createHmac('sha256', 'whsec_local').update(`${ts}.${payload}`).digest('hex')}`;
@@ -61,7 +63,7 @@ const webhook = async (s, now) => {
 };
 let cookie = '';
 const admin = async (p, body, now) => { const r = await fetch(BASE + '/api/admin/' + p, { method: 'POST', headers: { 'content-type': 'application/json', 'x-efc-admin': '1', origin: BASE, cookie, ...(now ? clock(now) : {}) }, body: JSON.stringify(body) }); return [r.status, await r.json().catch(() => ({})), r.headers]; };
-const chat = async (text, now, ctx = {}) => { const r = await fetch(BASE + '/api/booking/assist', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip(), ...clock(now) }, body: JSON.stringify({ text, ctx }) }); return [r.status, await r.json().catch(() => ({}))]; };
+const chat = async (text, now, ctx = {}) => { const r = await fetch(BASE + '/api/booking/assist', { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'cf-connecting-ip': ip(), ...clock(now) }, body: JSON.stringify({ text, ctx }) }); return [r.status, await r.json().catch(() => ({}))]; };
 
 // Fishing date D far enough from the real date that no other test interferes; "the day before" = D − 1
 const D = add(realToday, 40), EVE = add(D, -1), D2 = add(D, 1);
@@ -172,7 +174,7 @@ try {
   t('existing customer (booking reference) → still helped (private link), no refusal', sj.ok && /private link/.test(sj.reply.text.en) && !sj.reply.text.en.includes('closed'));
 
   section = 'Deadline — contact form';
-  const cf = async (o, now) => { const r = await fetch(BASE + '/api/contact', { method: 'POST', body: form({ fname: 'Late', lname: 'Contact', email: 'late@example.test', phone: '+1 555 010 0003', 'people-aboard-10-max': '2', duration: '6 hours', boats: 'Boat #3', message: 'hello', ...o }), headers: clock(now) }); return [r.status, await r.json().catch(() => ({}))]; };
+  const cf = async (o, now) => { const r = await fetch(BASE + '/api/contact', { method: 'POST', body: form({ fname: 'Late', lname: 'Contact', email: 'late@example.test', phone: '+1 555 010 0003', 'people-aboard-10-max': '2', duration: '6 hours', boats: 'Boat #3', message: 'hello', ...o }), headers: { 'cf-connecting-ip': ip(), ...clock(now) } }); return [r.status, await r.json().catch(() => ({}))]; }; // Fort Knox 2026-12-13: /api/contact allows 5 messages per IP per hour (worker/index.ts); each request gets its own test IP, like quote/reserve/chat
   [s, j] = await cf({ date: D, message: 'We want to fish tomorrow' }, T1501);
   t('contact form request for tomorrow after 15:00 → refused automatically (never reaches the owner)', s === 409 && j.code === 'CUTOFF' && j.error === CUTOFF, JSON.stringify(j));
   [s, j] = await cf({ date: add(D, 10), message: 'Can we go tomorrow instead? last minute' }, T1501);

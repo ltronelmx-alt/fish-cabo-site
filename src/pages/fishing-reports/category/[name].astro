@@ -2,6 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import OriginalPage from '../../../components/OriginalPage.astro';
 import { published, itemHtml } from '../../../lib/reports';
+import { entityScript } from '../../../lib/geo-ld';
 export async function getStaticPaths() {
   const all = await published();
   return [...new Set(all.map((e) => e.data.category).filter(Boolean))].map((name) => ({ params: { name }, props: { name, items: all.filter((e) => e.data.category === name) } }));
@@ -23,7 +24,7 @@ const INTRO: Record<string, { title: string; desc: string; intro: string }> = {
   },
 };
 const meta = INTRO[name];
-const page = { lang: 'en-US', head: [`<title>${meta?.title ?? `${name} — Cabo Fishing Reports | Exotic Fish Cabo`}</title>`, `<meta name="description" content="${meta?.desc ?? `Fishing Reports in the category “${name}” from Exotic Fish Cabo, private fishing charters departing from Puerto Los Cabos Marina, San José del Cabo.`}"/>`, `<link rel="canonical" href="https://fish-cabo.com/fishing-reports/category/${encodeURIComponent(name)}"/>`], bodyLd: [],
+const page = { lang: 'en-US', head: [`<title>${meta?.title ?? `${name} — Cabo Fishing Reports | Exotic Fish Cabo`}</title>`, `<meta name="description" content="${meta?.desc ?? `Fishing Reports in the category “${name}” from Exotic Fish Cabo, private fishing charters departing from Puerto Los Cabos Marina, San José del Cabo.`}"/>`, `<link rel="canonical" href="https://fish-cabo.com/fishing-reports/category/${encodeURIComponent(name)}"/>`, entityScript('business')], bodyLd: [],
   sections: [{ theme: 'light', bg: null, blocks: [{ kind: 'text', html: `<h1>${name}</h1>` + (meta ? `<p>${meta.intro}</p>` : ''), ga: [0, 0, 0, 0] }] }, { theme: 'white', bg: null, blocks: [{ kind: 'html', html: items.map(itemHtml).join(''), ga: [0, 0, 0, 0] }] }] };
 ---
 <Base original={page as any} solidHeader><OriginalPage page={page as any} slug="fishing-reports" /></Base>

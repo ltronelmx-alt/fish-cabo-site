@@ -1,0 +1,695 @@
+
+== about-exotic-fish-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@graph":[{"@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"https://fish-cabo.com/","description":"Private sportfishing charters (6 or 8 hours) departing from Puerto Los Cabos Marina in San José del Cabo, Mexico: marlin, tuna, dorado, wahoo and roosterfish. Family friendly. 
+    + ['{"@context":"https://schema.org","@graph":[{"@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"https://fish-cabo.com/","description":"Private sportfishing charters (6 or 8 hours) departing from Puerto Los Cabos Marina in San José del Cabo, Mexico: marlin, tuna, dorado, wahoo and roosterfish. Family friendly. 
+  text insert: - ""  + ", paid directly to your captain"
+  text insert: - ""  + "remaining "
+  text replace: - "id"  + "yable"
+  text insert: - ""  + " directly to your captain"
+  text insert: - ""  + " of your trip"
+
+== book-now.html
+  text insert: - ""  + "remaining "
+  text replace: - "id"  + "yable"
+  text insert: - ""  + "directly to your captain "
+  text delete: - "fishing "  + ""
+  text insert: - ""  + " of your trip"
+  text insert: - ""  + "(on-board languages: English and Spanish) "
+  text insert: - ""  + "remaining "
+  text insert: - ""  + "e payabl"
+  text insert: - ""  + "directly to your captain "
+  text delete: - "fishing "  + ""
+  text insert: - ""  + " of your trip"
+  text insert: - ""  + "Online payments by Stripe or Wise are for the deposit only. "
+  text insert: - ""  + ". Languages on board: our captains and crews speak English and Spanish. This website and its chat assistant are available in six languages, but trips are run in English and Spanish only"
+  text replace: - "B"  + "Remaining b"
+  text insert: - ""  + "e payabl"
+  text insert: - ""  + "directly to your captain "
+  text delete: - "fishing "  + ""
+  text insert: - ""  + " of your trip"
+  text replace: - "id"  + "yable"
+  text insert: - ""  + "directly to your captain "
+  text delete: - "fishing "  + ""
+  text insert: - ""  + " of your trip"
+  text insert: - ""  + "ayment information Your deposit secures your fishing trip. The remaining balance is payable in cash directly to your captain on the day of your trip. Please do not send additional payments via Wise, Stripe or bank transfer without our prior written approval. I understand and agree to pay the remaini"
+  text insert: - ""  + " Tick the box above to continue to the deposit payment."
+
+== cabo-fishing-faq.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  link + ('https://platiica.economia.gob.mx/normalizacion/nom-017-pesc-1994/', 'NOM-017-PESC-1994')
+  text insert: - ""  + "remaining "
+  text insert: - ""  + ", directly to your captain,"
+  text insert: - ""  + "remaining "
+  text replace: - "id"  + "yable"
+  text insert: - ""  + " directly to your captain"
+  text insert: - ""  + " of your trip"
+  text insert: - ""  + "enough "
+  text insert: - ""  + ". Please do not send additional payments via Wise, Stripe or bank transfer without our prior written approval"
+  text delete: - "Contact Exotic "  + ""
+  text delete: - " Cabo to ver"  + ""
+  text delete: - "fy the applicable requireme"  + ""
+  text replace: - "ts and whether"  + "g"
+  text insert: - ""  + "not "
+  text delete: - "w"  + ""
+  text insert: - ""  + "n "
+  text delete: - " your s"  + ""
+  text delete: - "lected"  + ""
+  text insert: - ""  + " price: they are paid in cash at the marina on the day of your trip"
+  text replace: - "Mexican s"  + "S"
+  text insert: - ""  + "in Mexican federal waters is "
+  text insert: - ""  + "ed by the off"
+  text replace: - "ons"  + "cial"
+  text delete: - "e"  + ""
+  text replace: - "b"  + "ndard NOM-017-PESC-1994 (Diario Oficia"
+  text insert: - ""  + " de la Federac"
+  text insert: - ""  + "ón, amended in 2013), which "
+  text replace: - "h"  + "ets"
+  text insert: - ""  + "ul"
+  text delete: - "striction"  + ""
+  text insert: - ""  + "is not in"
+  text replace: - "osts"  + "luded"
+  text delete: - "nclusion"  + ""
+  text delete: - "de"  + ""
+  text replace: - "en"  + "ai"
+  text replace: - "o"  + "i"
+  text insert: - ""  + " cash at"
+  text replace: - "selected ch"  + "m"
+  text replace: - "ter"  + "ina"
+
+== cabo-fishing-techniques.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@graph":[{"@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"https://fish-cabo.com/","description":"Private sportfishing charters (6 or 8 hours) departing from Puerto Los Cabos Marina in San José del Cabo, Mexico: marlin, tuna, dorado, wahoo and roosterfish. Family friendly. 
+    + ['{"@context":"https://schema.org","@graph":[{"@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"https://fish-cabo.com/","description":"Private sportfishing charters (6 or 8 hours) departing from Puerto Los Cabos Marina in San José del Cabo, Mexico: marlin, tuna, dorado, wahoo and roosterfish. Family friendly. 
+
+== cabo-fishing-tournaments.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== cabo-fishing-videos.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== cabo-fishing-videos/v/can-tv-fishing-show-1.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== cabo-fishing-videos/v/can-tv-fishing-show-2.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== cabo-fishing-videos/v/chloe-turner-instagram-fishing.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== cabo-fishing-videos/v/light-tackle-fishing-in-san-jose-del-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== cabo-fishing-videos/v/thrilling-rooster-fish-catch-on-canadian-tv-fishing-show.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - "R"  + "the c"
+  text replace: - "ul"  + "ptain"
+
+== cabo-fishing-videos/v/tuna-jackpot-fishing-tournament.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== cabo-fishing.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - "P"  + "Fishing licenses and live bait are not included and are paid in cash at the marina; p"
+  text delete: - "ishing licenses, live bait, f"  + ""
+  text delete: - ","  + ""
+
+== cabo-san-lucas-fishing-charters.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== contact.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - ","  + " (if applicable) and"
+  text delete: - ","  + ""
+  text replace: - "f"  + "are not included and are paid in cash at the marina. F"
+
+== deep-sea-fishing-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== deep-sea-fishing-charters.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - ","  + " (if applicable) and"
+  text delete: - ","  + ""
+  text replace: - "f"  + "are not included and are paid in cash at the marina. F"
+  text replace: - "Please confirm how l"  + "L"
+  text delete: - "will be arranged and whether they "  + ""
+  text insert: - ""  + " not"
+  text replace: - "your s"  + "th"
+  text delete: - "lected"  + ""
+  text replace: - "b"  + "pric"
+  text replace: - "fo"  + ": they a"
+  text delete: - "de"  + ""
+  text insert: - ""  + "id in cash at the ma"
+  text insert: - ""  + "ina on "
+  text insert: - ""  + "he day of yo"
+  text replace: - "e"  + " trip"
+
+== dorado-fishing-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - ","  + " and"
+  text replace: - ","  + " are not included and are paid in cash at the"
+  text insert: - ""  + "arina. M"
+
+== el-25-fishing-san-jose-del-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== family-fishing-charters-san-jose-del-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== fish-species.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== fishing-boats.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== fishing-boats/23ft-panga.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== fishing-boats/26ft-super-panga.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - ","  + " (if applicable) and live"
+  text delete: - ","  + ""
+  text replace: - "f"  + "are not included and are paid in cash at the marina. F"
+
+== fishing-boats/27ft-premium-center-console.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - ","  + " and live"
+  text replace: - ","  + " are not included and are paid in cash at the"
+  text insert: - ""  + "arina. M"
+
+== fishing-boats/29-ft-catamaran-center-console.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - ","  + " and live"
+  text replace: - ","  + " are not included and are paid in cash at the"
+  text insert: - ""  + "arina. M"
+
+== fishing-boats/30ft-cuddy-cabin.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - ","  + " and live"
+  text replace: - ","  + " are not included and are paid in cash at the"
+  text insert: - ""  + "arina. M"
+
+== fishing-boats/31ft-premium-center-console.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== fishing-boats/35ft-premium-cuddy-cabin.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - ","  + " and live"
+  text replace: - ","  + " are not included and are paid in cash at the"
+  text insert: - ""  + "arina. M"
+
+== fishing-boats/37ft-ultimate-fishing-machine.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - ","  + " and live"
+  text replace: - ","  + " are not included and are paid in cash at the"
+  text insert: - ""  + "arina. M"
+
+== fishing-boats/38ft-flybridge.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - ","  + " and live"
+  text replace: - ","  + " are not included and are paid in cash at the"
+  text insert: - ""  + "arina. M"
+
+== fishing-boats/44ft-premium-flybridge.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== fishing-calendar.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== fishing-charter-cost-san-jose-del-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","@id":"https://fish-cabo.com/fishing-charter-cost-san-jose-del-cabo#faq","mainEntity":[{"@type":"Question","name":"Is the price of a fishing charter per person or per boat?","acceptedAnswer":{"@type":"Answer","text":"Per boat. Every Exotic Fish Cabo charter is private: the boat is reserved for your group, up to its maximum number of g
+    + ['{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","@id":"https://fish-cabo.com/fishing-charter-cost-san-jose-del-cabo#faq","mainEntity":[{"@type":"Question","name":"Is the price of a fishing charter per person or per boat?","acceptedAnswer":{"@type":"Answer","text":"Per boat. Every Exotic Fish Cabo charter is private: the boat is reserved for your group, up to its maximum number of g
+  text insert: - ""  + ", paid directly to your captain "
+  text insert: - ""  + ". Please do not send additional payments via Wise, Stripe or bank transfer without our prior written approval"
+  text insert: - ""  + "No. "
+  text insert: - ""  + "remaining "
+  text replace: - "id"  + "yable"
+  text insert: - ""  + "directly to your captain "
+  text delete: - "fishing "  + ""
+  text insert: - ""  + " of your trip,"
+  text insert: - ""  + ". Please do not send additional payments via Wise, Stripe or bank transfer without our prior written approval"
+
+== fishing-charters.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - ","  + " and live"
+  text replace: - ","  + " are not included and are paid in cash at the marina;"
+  text delete: - ","  + ""
+  text delete: - "c"  + ""
+  text replace: - "n b"  + "r"
+  text insert: - ""  + "not inclu"
+  text delete: - "iscuss"  + ""
+  text delete: - " or arranged when booking"  + ""
+
+== fishing-guide-for-newbies.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text delete: - ". My name is Loïc"  + ""
+  text replace: - "L"  + "Ex"
+  text replace: - "ï"  + "ti"
+  text replace: - "—"  + "Fish"
+  text replace: - "EO"  + "abo"
+
+== fishing-license-catch-limits-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@graph":[{"@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"https://fish-cabo.com/","description":"Private sportfishing charters (6 or 8 hours) departing from Puerto Los Cabos Marina in San José del Cabo, Mexico: marlin, tuna, dorado, wahoo and roosterfish. Family friendly. 
+    + ['{"@context":"https://schema.org","@graph":[{"@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"https://fish-cabo.com/","description":"Private sportfishing charters (6 or 8 hours) departing from Puerto Los Cabos Marina in San José del Cabo, Mexico: marlin, tuna, dorado, wahoo and roosterfish. Family friendly. 
+  text insert: - ""  + " is paid in cash directly to your captain on the day of your trip"
+  text insert: - ""  + " and"
+  text replace: - ", and"  + ";"
+  text insert: - ""  + ","
+  text insert: - ""  + "directly to your c"
+  text insert: - ""  + "p"
+  text insert: - ""  + "ain on"
+  text replace: - "m"  + "d"
+  text insert: - ""  + "y of your t"
+  text replace: - "na"  + "p"
+
+== fishing-reports.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== fishing-reports/category/Fishing Report.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://fish-cabo.com/"},{"@type":"ListItem","position":2,"name":"Fishing Reports","item":"https://fish-cabo.com/fishing-reports"},{"@type":"ListItem","position":3,"name":"Fishing Report","item":"https://fish-cabo.com/fishing-reports/category/Fishing%20Report"}]}']
+    + ['{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"https://fish-cabo.com/","description":"Private sportfishing charters (6 or 8 hours) departing from Puerto Los Cabos Marina in San José del Cabo, Mexico: marlin, tuna, dorado, wahoo and roosterfish. Family friendly. In business
+
+== fishing-reports/category/San Jose del Cabo Fishing Log.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://fish-cabo.com/"},{"@type":"ListItem","position":2,"name":"Fishing Reports","item":"https://fish-cabo.com/fishing-reports"},{"@type":"ListItem","position":3,"name":"San Jose del Cabo Fishing Log","item":"https://fish-cabo.com/fishing-reports/category/San%20Jo
+    + ['{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"https://fish-cabo.com/","description":"Private sportfishing charters (6 or 8 hours) departing from Puerto Los Cabos Marina in San José del Cabo, Mexico: marlin, tuna, dorado, wahoo and roosterfish. Family friendly. In business
+
+== fishing-reports/grander-marlin-fishing-san-jose-del-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Marlin Fishing in San Jos\\u00E9 del Cabo | December 2025","url":"https://fish-cabo.com/fishing-reports/grander-marlin-fishing-san-jose-del-cabo","datePublished":"2
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Marlin Fishing in San Jos\\u00E9 del Cabo | December 2025","url":"https://fish-cabo.com/fishing-reports/grander-marlin-fishing-san-jose
+
+== fishing-reports/mahi-fishing-san-jose-del-cabo-2mfar-ajlnf.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Mahi-Mahi Fishing in San Jos\\u00E9 del Cabo | January 2026","url":"https://fish-cabo.com/fishing-reports/mahi-fishing-san-jose-del-cabo-2mfar-ajlnf","datePublished
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Mahi-Mahi Fishing in San Jos\\u00E9 del Cabo | January 2026","url":"https://fish-cabo.com/fishing-reports/mahi-fishing-san-jose-del-cab
+
+== fishing-reports/mahi-fishing-san-jose-del-cabo-sphxp.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Bull Mahi-Mahi Fishing in San Jos\\u00E9 del Cabo | November 2025","url":"https://fish-cabo.com/fishing-reports/mahi-fishing-san-jose-del-cabo-sphxp","datePublished
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Bull Mahi-Mahi Fishing in San Jos\\u00E9 del Cabo | November 2025","url":"https://fish-cabo.com/fishing-reports/mahi-fishing-san-jose-d
+
+== fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-august-2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Mahi-Mahi Fishing Report | San Jos\\u00E9 del Cabo, August 2026","url":"https://fish-cabo.com/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-august-2026","date
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Mahi-Mahi Fishing Report | San Jos\\u00E9 del Cabo, August 2026","url":"https://fish-cabo.com/fishing-reports/mahi-mahi-fishing-san-jos
+
+== fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-feb2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Mahi-Mahi Fishing in San Jos\\u00E9 del Cabo | Father & Son","url":"https://fish-cabo.com/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-feb2026","datePublishe
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Mahi-Mahi Fishing in San Jos\\u00E9 del Cabo | Father & Son","url":"https://fish-cabo.com/fishing-reports/mahi-mahi-fishing-san-jose-de
+
+== fishing-reports/older.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== fishing-reports/redsnapper-fishing-san-jose-del-cabo-october.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Red Snapper Fishing Report \\u2013 San Jos\\u00E9 del Cabo, October 8, 2026","url":"https://fish-cabo.com/fishing-reports/redsnapper-fishing-san-jose-del-cabo-octob
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Red Snapper Fishing Report \\u2013 San Jos\\u00E9 del Cabo, October 8, 2026","url":"https://fish-cabo.com/fishing-reports/redsnapper-fi
+
+== fishing-reports/roosterfish-fishing-san-jose-del-cabo-july2026-8zk48.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Giant Roosterfish Fishing in San Jos\\u00E9 del Cabo | July 2026","url":"https://fish-cabo.com/fishing-reports/roosterfish-fishing-san-jose-del-cabo-july2026-8zk48"
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Giant Roosterfish Fishing in San Jos\\u00E9 del Cabo | July 2026","url":"https://fish-cabo.com/fishing-reports/roosterfish-fishing-san-
+
+== fishing-reports/roosterfish-fishing-san-jose-del-cabo-june2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Roosterfish Fishing in San Jos\\u00E9 del Cabo | June 2026","url":"https://fish-cabo.com/fishing-reports/roosterfish-fishing-san-jose-del-cabo-june2026","datePublis
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Roosterfish Fishing in San Jos\\u00E9 del Cabo | June 2026","url":"https://fish-cabo.com/fishing-reports/roosterfish-fishing-san-jose-d
+
+== fishing-reports/roosterfish-san-jose-del-cabo-2mfar-ajlnf-px5gd.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Roosterfish Fishing in San Jos\\u00E9 del Cabo | January 2026","url":"https://fish-cabo.com/fishing-reports/roosterfish-san-jose-del-cabo-2mfar-ajlnf-px5gd","datePu
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Roosterfish Fishing in San Jos\\u00E9 del Cabo | January 2026","url":"https://fish-cabo.com/fishing-reports/roosterfish-san-jose-del-ca
+
+== fishing-reports/san-jose-del-cabo-fishing-log-august-10-16-2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo August 10-16, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-august-10-16-2026","datePublished":"2
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo August 10-16, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-august-1
+
+== fishing-reports/san-jose-del-cabo-fishing-log-august-17-23-2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo August 17-23, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-august-17-23-2026","datePublished":"2
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo August 17-23, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-august-1
+
+== fishing-reports/san-jose-del-cabo-fishing-log-august-24-30-2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo August 24-30, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-august-24-30-2026","datePublished":"2
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo August 24-30, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-august-2
+
+== fishing-reports/san-jose-del-cabo-fishing-log-august-3-9-2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo August 3-9, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-august-3-9-2026","datePublished":"2026-
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo August 3-9, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-august-3-9
+
+== fishing-reports/san-jose-del-cabo-fishing-log-august-31-september-6-2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo August 31-September 6, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-august-31-september-6-2026",
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo August 31-September 6, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log
+
+== fishing-reports/san-jose-del-cabo-fishing-log-july-13-19-2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo July 13-19, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-july-13-19-2026","datePublished":"2026-
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo July 13-19, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-july-13-19
+
+== fishing-reports/san-jose-del-cabo-fishing-log-july-27-august-2-2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo July 27-August 2, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-july-27-august-2-2026","datePubli
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo July 27-August 2, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-july
+
+== fishing-reports/san-jose-del-cabo-fishing-log-october-12-18-2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Charters San Jose del Cabo | Oct 12\\u201318, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-october-12-18-2026","datePubl
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Charters San Jose del Cabo | Oct 12\\u201318, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-
+
+== fishing-reports/san-jose-del-cabo-fishing-log-october-19-25-2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Charters San Jose del Cabo | Oct 19\\u201325, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-october-19-25-2026","datePubl
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Charters San Jose del Cabo | Oct 19\\u201325, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-
+
+== fishing-reports/san-jose-del-cabo-fishing-log-october-5-11-2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo October 5-11, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-october-5-11-2026","datePublished":"2
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo October 5-11, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-october-
+
+== fishing-reports/san-jose-del-cabo-fishing-log-september-14-20-2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo September 14-20, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-september-14-20-2026","datePublish
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo September 14-20, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-septe
+
+== fishing-reports/san-jose-del-cabo-fishing-log-september-21-27-2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo September 21-27, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-september-21-27-2026","datePublish
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo September 21-27, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-septe
+
+== fishing-reports/san-jose-del-cabo-fishing-log-september-28-october-4-2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo September 28-October 4, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-september-28-october-4-2026
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo September 28-October 4, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-lo
+
+== fishing-reports/san-jose-del-cabo-fishing-log-september-7-13-2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo September 7-13, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-september-7-13-2026","datePublished
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo September 7-13, 2026","url":"https://fish-cabo.com/fishing-reports/san-jose-del-cabo-fishing-log-septem
+
+== fishing-reports/sansan-jose-del-cabo-fishing-log-july-20-26-2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo July 20-26, 2026","url":"https://fish-cabo.com/fishing-reports/sansan-jose-del-cabo-fishing-log-july-20-26-2026","datePublished":"20
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Fishing Log | San Jose del Cabo July 20-26, 2026","url":"https://fish-cabo.com/fishing-reports/sansan-jose-del-cabo-fishing-log-july-20
+
+== fishing-reports/shaun-fishing-san-jose-del-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Mahi-Mahi Fishing with Shaun & Alana | San Jos\\u00E9 del Cabo","url":"https://fish-cabo.com/fishing-reports/shaun-fishing-san-jose-del-cabo","datePublished":"2025-
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Mahi-Mahi Fishing with Shaun & Alana | San Jos\\u00E9 del Cabo","url":"https://fish-cabo.com/fishing-reports/shaun-fishing-san-jose-del
+
+== fishing-reports/super-charlie-fishing-san-jose-del-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Tuna Fishing in San Jos\\u00E9 del Cabo | Charlie\'s Epic Battle","url":"https://fish-cabo.com/fishing-reports/super-charlie-fishing-san-jose-del-cabo","datePublish
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Tuna Fishing in San Jos\\u00E9 del Cabo | Charlie\'s Epic Battle","url":"https://fish-cabo.com/fishing-reports/super-charlie-fishing-sa
+
+== fishing-reports/tournament-season-is-running.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Mahi-Mahi Fishing in San Jos\\u00E9 del Cabo | October 2025","url":"https://fish-cabo.com/fishing-reports/tournament-season-is-running","datePublished":"2025-10-25T
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Mahi-Mahi Fishing in San Jos\\u00E9 del Cabo | October 2025","url":"https://fish-cabo.com/fishing-reports/tournament-season-is-running"
+
+== fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga-zr7h7.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Bull Mahi-Mahi Fishing | San Jose del Cabo \\u2013 April 2026","url":"https://fish-cabo.com/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga-zr7h7","dat
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Bull Mahi-Mahi Fishing | San Jose del Cabo \\u2013 April 2026","url":"https://fish-cabo.com/fishing-reports/tuna-fishing-san-jose-del-c
+
+== fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Yellowfin Tuna Fly Fishing in San Jos\\u00E9 del Cabo | Burt","url":"https://fish-cabo.com/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga","datePublis
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Yellowfin Tuna Fly Fishing in San Jos\\u00E9 del Cabo | Burt","url":"https://fish-cabo.com/fishing-reports/tuna-fishing-san-jose-del-ca
+
+== fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Yellowfin Tuna Fishing in San Jos\\u00E9 del Cabo | February 2026","url":"https://fish-cabo.com/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026","datePublish
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Yellowfin Tuna Fishing in San Jos\\u00E9 del Cabo | February 2026","url":"https://fish-cabo.com/fishing-reports/tuna-fishing-san-jose-d
+
+== fishing-reports/tuna-fishing-san-jose-del-cabo-mid-july-2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Yellowfin Tuna Battle & Teamwork | San Jos\\u00E9 del Cabo","url":"https://fish-cabo.com/fishing-reports/tuna-fishing-san-jose-del-cabo-mid-july-2026","datePublishe
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Yellowfin Tuna Battle & Teamwork | San Jos\\u00E9 del Cabo","url":"https://fish-cabo.com/fishing-reports/tuna-fishing-san-jose-del-cabo
+
+== fishing-reports/wahoo-fishing-san-jose-del-cabo-august-2026.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Wahoo Fishing Report | Iman Bank, San Jos\\u00E9 del Cabo","url":"https://fish-cabo.com/fishing-reports/wahoo-fishing-san-jose-del-cabo-august-2026","datePublished"
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Wahoo Fishing Report | Iman Bank, San Jos\\u00E9 del Cabo","url":"https://fish-cabo.com/fishing-reports/wahoo-fishing-san-jose-del-cabo
+
+== fishing-reports/wahoo-fishing-san-jose-del-cabo-sphxp-n9dzc.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Wahoo Fishing in San Jos\\u00E9 del Cabo | December 2025","url":"https://fish-cabo.com/fishing-reports/wahoo-fishing-san-jose-del-cabo-sphxp-n9dzc","datePublished":
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Wahoo Fishing in San Jos\\u00E9 del Cabo | December 2025","url":"https://fish-cabo.com/fishing-reports/wahoo-fishing-san-jose-del-cabo-
+
+== fishing-reports/yellow-fins-tuna-fishing-san-jose-del-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Yellowfin Tuna Fishing in San Jos\\u00E9 del Cabo | Marylou","url":"https://fish-cabo.com/fishing-reports/yellow-fins-tuna-fishing-san-jose-del-cabo","datePublished
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Yellowfin Tuna Fishing in San Jos\\u00E9 del Cabo | Marylou","url":"https://fish-cabo.com/fishing-reports/yellow-fins-tuna-fishing-san-
+
+== fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-2mfar.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Yellowfin Tuna Fishing in San Jos\\u00E9 del Cabo | Howard","url":"https://fish-cabo.com/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-2mfar","datePublis
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Yellowfin Tuna Fishing in San Jos\\u00E9 del Cabo | Howard","url":"https://fish-cabo.com/fishing-reports/yellowfin-tuna-fishing-san-jos
+
+== fishing-reports/yellowtail-fishing-san-jose-del-cabo-september.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Yellowtail Fishing in San Jos\\u00E9 del Cabo | Josh\'s First Catch","url":"https://fish-cabo.com/fishing-reports/yellowtail-fishing-san-jose-del-cabo-september","d
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"name":"Yellowtail Fishing in San Jos\\u00E9 del Cabo | Josh\'s First Catch","url":"https://fish-cabo.com/fishing-reports/yellowtail-fishing-sa
+
+== gordo-banks-fishing.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== iman-bank-fishing-san-jose-del-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== index.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - "P"  + "Fishing licenses and live bait are not included and are paid in cash at the marina; p"
+  text delete: - "ishing licenses, live bait, f"  + ""
+  text delete: - ","  + ""
+
+== inshore-vs-offshore-fishing-san-jose-del-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@graph":[{"@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"https://fish-cabo.com/","description":"Private sportfishing charters (6 or 8 hours) departing from Puerto Los Cabos Marina in San José del Cabo, Mexico: marlin, tuna, dorado, wahoo and roosterfish. Family friendly. 
+    + ['{"@context":"https://schema.org","@graph":[{"@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"https://fish-cabo.com/","description":"Private sportfishing charters (6 or 8 hours) departing from Puerto Los Cabos Marina in San José del Cabo, Mexico: marlin, tuna, dorado, wahoo and roosterfish. Family friendly. 
+  text insert: - ""  + "directly to your c"
+  text insert: - ""  + "p"
+  text insert: - ""  + "ain on"
+  text replace: - "m"  + "d"
+  text insert: - ""  + "y of your t"
+  text replace: - "na"  + "p"
+
+== la-fortuna-fishing-san-jose-del-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== marlin-fishing-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - ","  + " and live"
+  text replace: - ","  + " are not included and are paid in cash at the"
+  text insert: - ""  + "arina. M"
+
+== privacy-policy.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  link + ('/contact', 'contact form')
+  link + ('/fishing-charters', 'fishing charters')
+  link + ('/terms-conditions', 'Terms and Conditions')
+  text insert: - ""  + " "
+  text insert: - ""  + " "
+  text insert: - ""  + " "
+
+== puerto-los-cabos-fishing.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - "Add"  + "F"
+  text delete: - "tional arrangement"  + ""
+  text replace: - ", includ"  + "h"
+  text replace: - ","  + " and live"
+  text replace: - ","  + " are not included and are paid in cash at the marina;"
+  text delete: - ","  + ""
+  text delete: - ","  + ""
+  text delete: - "c"  + ""
+  text replace: - "n b"  + "r"
+  text insert: - ""  + "not in"
+  text replace: - "onfirm"  + "lud"
+  text delete: - " when booking"  + ""
+
+== roosterfish-fishing-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - ","  + " and"
+  text replace: - ","  + " are not included and are paid in cash at the"
+  text insert: - ""  + "arina. M"
+
+== san-jose-del-cabo-vs-cabo-san-lucas-fishing.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@graph":[{"@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"https://fish-cabo.com/","description":"Private sportfishing charters (6 or 8 hours) departing from Puerto Los Cabos Marina in San José del Cabo, Mexico: marlin, tuna, dorado, wahoo and roosterfish. Family friendly. 
+    + ['{"@context":"https://schema.org","@graph":[{"@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"https://fish-cabo.com/","description":"Private sportfishing charters (6 or 8 hours) departing from Puerto Los Cabos Marina in San José del Cabo, Mexico: marlin, tuna, dorado, wahoo and roosterfish. Family friendly. 
+
+== san-luis-fishing-san-jose-del-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== terms-conditions.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  link + ('/book-now', 'bookings')
+  link + ('/fishing-boats', 'boats')
+  link + ('/fishing-charters', 'fishing charters')
+  text insert: - ""  + "Payment of the remaining balance. Online payments by Stripe or Wise are for the deposit only. The remaining balance is payable in cash directly to the captain on the day of the fishing trip. No additional payment may be sent via Wise, Stripe, credit card or bank transfer without the prior written ap"
+
+== tuna-fishing-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - ","  + " and"
+  text replace: - ","  + " are not included and are paid in cash at the"
+  text insert: - ""  + "arina. M"
+
+== vinorama-fishing-san-jose-del-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+
+== wahoo-fishing-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - ","  + " and"
+  text replace: - ","  + " are not included and are paid in cash at the"
+  text insert: - ""  + "arina. M"
+
+== what-to-bring-fishing-cabo.html
+  head jsonld:
+    - ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":"en-US","publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fish Cabo","Fish-Cabo"],"url":"h
+    + ['{"@context":"https://schema.org","@type":"WebSite","@id":"https://fish-cabo.com/#website","url":"https://fish-cabo.com","name":"Exotic Fish Cabo","inLanguage":["en","fr","de","zh-Hans","hi","ja"],"publisher":{"@id":"https://fish-cabo.com/#business"}}', '{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo","alternateName":["Fis
+  text replace: - "Do not assume that f"  + "F"
+  text insert: - ""  + "not "
+  text delete: - "advertised "  + ""
+  text replace: - "Ou"  + "They a"
+  text insert: - ""  + "e"
+  text replace: - "te"  + "p"
+  text replace: - "m"  + "id in"
+  text replace: - "n"  + "sh"
+  text delete: - "cl"  + ""
+  text delete: - "rify whe"  + ""
+  text delete: - "her"  + ""
+  text replace: - "required licenses "  + "m"
+  text insert: - ""  + "ina on th"
+  text delete: - "inclu"  + ""
+  text replace: - "ed"  + "ay"
+  text replace: - "with"  + "of"
+  text replace: - "s"  + "trip (th"
+  text replace: - "lected packag"  + "r"
+  text replace: - "or"  + "is"
+  text replace: - "eed"  + "o ATM at"
+  text replace: - "o b"  + "h"
+  text insert: - ""  + "m"
+  text replace: - "r"  + "in"
+  text replace: - "nged separately"  + ")"
+  text insert: - ""  + "is not included "
+  text insert: - ""  + " is paid in cash at the marina;"
+  text replace: - "W"  + "Cas"
+  text replace: - "ethe"  + " fo"
+  text replace: - "are"  + "(not"
+  text insert: - ""  + ", paid at the marina)"
+  text replace: - "T"  + "No. Fis"
+  text delete: - "s depe"  + ""
+  text replace: - "ds on the selected charter. Confirm the applicable requirements and whether"  + "g"
+  text insert: - ""  + "not "
+  text replace: - "b"  + "in th"
+  text replace: - "fo"  + " charter price: they a"
+  text delete: - "de"  + ""
+  text insert: - ""  + "id in cash at the ma"
+  text insert: - ""  + "ina on "
+  text insert: - ""  + "he day of yo"
+  text replace: - "e"  + " trip"
+
+133 baseline pages, 93 changed, new pages: ['de/about-exotic-fish-cabo.html', 'de/book-now.html', 'de/book-now/canceled.html', 'de/book-now/confirmation.html', 'de/cabo-fishing-faq.html', 'de/cabo-fishing-techniques.html', 'de/cabo-fishing-tournaments.html', 'de/cabo-fishing-videos.html', 'de/cabo-fishing-videos/v/can-tv-fishing-show-1.html', 'de/cabo-fishing-videos/v/can-tv-fishing-show-2.html', 'de/cabo-fishing-videos/v/chloe-turner-instagram-fishing.html', 'de/cabo-fishing-videos/v/light-tackle-fishing-in-san-jose-del-cabo.html', 'de/cabo-fishing-videos/v/thrilling-rooster-fish-catch-on-canadian-tv-fishing-show.html', 'de/cabo-fishing-videos/v/tuna-jackpot-fishing-tournament.html', 'de/cabo-fishing.html', 'de/cabo-san-lucas-fishing-charters.html', 'de/contact.html', 'de/deep-sea-fishing-cabo.html', 'de/deep-sea-fishing-charters.html', 'de/dorado-fishing-cabo.html', 'de/el-25-fishing-san-jose-del-cabo.html', 'de/family-fishing-charters-san-jose-del-cabo.html', 'de/fish-species.html', 'de/fishing-boats.html', 'de/fishing-boats/23ft-panga.html', 'de/fishing-boats/26ft-super-panga.html', 'de/fishing-boats/27ft-premium-center-console.html', 'de/fishing-boats/29-ft-catamaran-center-console.html', 'de/fishing-boats/30ft-cuddy-cabin.html', 'de/fishing-boats/31ft-premium-center-console.html', 'de/fishing-boats/35ft-premium-cuddy-cabin.html', 'de/fishing-boats/37ft-ultimate-fishing-machine.html', 'de/fishing-boats/38ft-flybridge.html', 'de/fishing-boats/44ft-premium-flybridge.html', 'de/fishing-calendar.html', 'de/fishing-charter-cost-san-jose-del-cabo.html', 'de/fishing-charters.html', 'de/fishing-guide-for-newbies.html', 'de/fishing-license-catch-limits-cabo.html', 'de/fishing-reports.html', 'de/fishing-reports/category/Fishing Report.html', 'de/fishing-reports/category/San Jose del Cabo Fishing Log.html', 'de/fishing-reports/grander-marlin-fishing-san-jose-del-cabo.html', 'de/fishing-reports/mahi-fishing-san-jose-del-cabo-2mfar-ajlnf.html', 'de/fishing-reports/mahi-fishing-san-jose-del-cabo-sphxp.html', 'de/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-august-2026.html', 'de/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-feb2026.html', 'de/fishing-reports/monster-wahoo-fishing-san-jose-del-cabo-alan.html', 'de/fishing-reports/older.html', 'de/fishing-reports/redsnapper-fishing-san-jose-del-cabo-october.html', 'de/fishing-reports/roosterfish-fishing-san-jose-del-cabo-july2026-8zk48.html', 'de/fishing-reports/roosterfish-fishing-san-jose-del-cabo-june2026.html', 'de/fishing-reports/roosterfish-san-jose-del-cabo-2mfar-ajlnf-px5gd.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-august-10-16-2026.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-august-17-23-2026.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-august-24-30-2026.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-august-3-9-2026.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-august-31-september-6-2026.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-july-13-19-2026.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-july-27-august-2-2026.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-november-16-22-2026.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-november-2-8-2026.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-november-2026-recap.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-november-23-29-2026.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-november-30-december-6-2026.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-november-9-15-2026.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-october-12-18-2026.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-october-19-25-2026.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-october-2026-recap.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-october-26-november-1-2026.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-october-5-11-2026.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-september-14-20-2026.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-september-21-27-2026.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-september-28-october-4-2026.html', 'de/fishing-reports/san-jose-del-cabo-fishing-log-september-7-13-2026.html', 'de/fishing-reports/sansan-jose-del-cabo-fishing-log-july-20-26-2026.html', 'de/fishing-reports/shaun-fishing-san-jose-del-cabo.html', 'de/fishing-reports/super-charlie-fishing-san-jose-del-cabo.html', 'de/fishing-reports/tag/Bottom fishing.html', 'de/fishing-reports/tag/December 2026.html', 'de/fishing-reports/tag/Gordo Banks.html', 'de/fishing-reports/tag/Grouper fishing.html', 'de/fishing-reports/tag/Mahi-Mahi fishing.html', 'de/fishing-reports/tag/Marlin fishing.html', 'de/fishing-reports/tag/November 2026.html', 'de/fishing-reports/tag/October 2026.html', 'de/fishing-reports/tag/Roosterfish fishing.html', 'de/fishing-reports/tag/Rosterfish fishing.html', 'de/fishing-reports/tag/Sail Fish fishing.html', 'de/fishing-reports/tag/San Jose del Cabo fishing.html', 'de/fishing-reports/tag/Swordfish fishing.html', 'de/fishing-reports/tag/Tournament fishing.html', 'de/fishing-reports/tag/Tuna Fishing.html', 'de/fishing-reports/tag/Wahoo fishing.html', 'de/fishing-reports/tag/Yellowtail fishing.html', 'de/fishing-reports/tag/bottom fishing.html', 'de/fishing-reports/tag/dorado fishing.html', 'de/fishing-reports/tag/jigging.html', 'de/fishing-reports/tag/snapper fishing.html', 'de/fishing-reports/tag/wahoo fishing.html', 'de/fishing-reports/tag/wahoo.html', 'de/fishing-reports/tag/yellowfin tuna fishing.html', 'de/fishing-reports/tag/yellowfin tuna.html', 'de/fishing-reports/tournament-season-is-running.html', 'de/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga-zr7h7.html', 'de/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga.html', 'de/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026.html', 'de/fishing-reports/tuna-fishing-san-jose-del-cabo-mid-july-2026.html', 'de/fishing-reports/wahoo-fishing-san-jose-del-cabo-august-2026.html', 'de/fishing-reports/wahoo-fishing-san-jose-del-cabo-sphxp-n9dzc.html', 'de/fishing-reports/yellow-fins-tuna-fishing-san-jose-del-cabo.html', 'de/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-2mfar.html', 'de/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-cameron.html', 'de/fishing-reports/yellowtail-fishing-san-jose-del-cabo-september.html', 'de/gordo-banks-fishing.html', 'de/iman-bank-fishing-san-jose-del-cabo.html', 'de/index.html', 'de/inshore-vs-offshore-fishing-san-jose-del-cabo.html', 'de/la-fortuna-fishing-san-jose-del-cabo.html', 'de/marlin-fishing-cabo.html', 'de/privacy-policy.html', 'de/puerto-los-cabos-fishing.html', 'de/review.html', 'de/roosterfish-fishing-cabo.html', 'de/san-jose-del-cabo-vs-cabo-san-lucas-fishing.html', 'de/san-luis-fishing-san-jose-del-cabo.html', 'de/terms-conditions.html', 'de/tuna-fishing-cabo.html', 'de/vinorama-fishing-san-jose-del-cabo.html', 'de/wahoo-fishing-cabo.html', 'de/what-to-bring-fishing-cabo.html', 'fr/about-exotic-fish-cabo.html', 'fr/book-now.html', 'fr/book-now/canceled.html', 'fr/book-now/confirmation.html', 'fr/cabo-fishing-faq.html', 'fr/cabo-fishing-techniques.html', 'fr/cabo-fishing-tournaments.html', 'fr/cabo-fishing-videos.html', 'fr/cabo-fishing-videos/v/can-tv-fishing-show-1.html', 'fr/cabo-fishing-videos/v/can-tv-fishing-show-2.html', 'fr/cabo-fishing-videos/v/chloe-turner-instagram-fishing.html', 'fr/cabo-fishing-videos/v/light-tackle-fishing-in-san-jose-del-cabo.html', 'fr/cabo-fishing-videos/v/thrilling-rooster-fish-catch-on-canadian-tv-fishing-show.html', 'fr/cabo-fishing-videos/v/tuna-jackpot-fishing-tournament.html', 'fr/cabo-fishing.html', 'fr/cabo-san-lucas-fishing-charters.html', 'fr/contact.html', 'fr/deep-sea-fishing-cabo.html', 'fr/deep-sea-fishing-charters.html', 'fr/dorado-fishing-cabo.html', 'fr/el-25-fishing-san-jose-del-cabo.html', 'fr/family-fishing-charters-san-jose-del-cabo.html', 'fr/fish-species.html', 'fr/fishing-boats.html', 'fr/fishing-boats/23ft-panga.html', 'fr/fishing-boats/26ft-super-panga.html', 'fr/fishing-boats/27ft-premium-center-console.html', 'fr/fishing-boats/29-ft-catamaran-center-console.html', 'fr/fishing-boats/30ft-cuddy-cabin.html', 'fr/fishing-boats/31ft-premium-center-console.html', 'fr/fishing-boats/35ft-premium-cuddy-cabin.html', 'fr/fishing-boats/37ft-ultimate-fishing-machine.html', 'fr/fishing-boats/38ft-flybridge.html', 'fr/fishing-boats/44ft-premium-flybridge.html', 'fr/fishing-calendar.html', 'fr/fishing-charter-cost-san-jose-del-cabo.html', 'fr/fishing-charters.html', 'fr/fishing-guide-for-newbies.html', 'fr/fishing-license-catch-limits-cabo.html', 'fr/fishing-reports.html', 'fr/fishing-reports/category/Fishing Report.html', 'fr/fishing-reports/category/San Jose del Cabo Fishing Log.html', 'fr/fishing-reports/grander-marlin-fishing-san-jose-del-cabo.html', 'fr/fishing-reports/mahi-fishing-san-jose-del-cabo-2mfar-ajlnf.html', 'fr/fishing-reports/mahi-fishing-san-jose-del-cabo-sphxp.html', 'fr/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-august-2026.html', 'fr/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-feb2026.html', 'fr/fishing-reports/monster-wahoo-fishing-san-jose-del-cabo-alan.html', 'fr/fishing-reports/older.html', 'fr/fishing-reports/redsnapper-fishing-san-jose-del-cabo-october.html', 'fr/fishing-reports/roosterfish-fishing-san-jose-del-cabo-july2026-8zk48.html', 'fr/fishing-reports/roosterfish-fishing-san-jose-del-cabo-june2026.html', 'fr/fishing-reports/roosterfish-san-jose-del-cabo-2mfar-ajlnf-px5gd.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-august-10-16-2026.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-august-17-23-2026.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-august-24-30-2026.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-august-3-9-2026.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-august-31-september-6-2026.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-july-13-19-2026.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-july-27-august-2-2026.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-november-16-22-2026.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-november-2-8-2026.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-november-2026-recap.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-november-23-29-2026.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-november-30-december-6-2026.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-november-9-15-2026.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-october-12-18-2026.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-october-19-25-2026.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-october-2026-recap.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-october-26-november-1-2026.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-october-5-11-2026.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-september-14-20-2026.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-september-21-27-2026.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-september-28-october-4-2026.html', 'fr/fishing-reports/san-jose-del-cabo-fishing-log-september-7-13-2026.html', 'fr/fishing-reports/sansan-jose-del-cabo-fishing-log-july-20-26-2026.html', 'fr/fishing-reports/shaun-fishing-san-jose-del-cabo.html', 'fr/fishing-reports/super-charlie-fishing-san-jose-del-cabo.html', 'fr/fishing-reports/tag/Bottom fishing.html', 'fr/fishing-reports/tag/December 2026.html', 'fr/fishing-reports/tag/Gordo Banks.html', 'fr/fishing-reports/tag/Grouper fishing.html', 'fr/fishing-reports/tag/Mahi-Mahi fishing.html', 'fr/fishing-reports/tag/Marlin fishing.html', 'fr/fishing-reports/tag/November 2026.html', 'fr/fishing-reports/tag/October 2026.html', 'fr/fishing-reports/tag/Roosterfish fishing.html', 'fr/fishing-reports/tag/Rosterfish fishing.html', 'fr/fishing-reports/tag/Sail Fish fishing.html', 'fr/fishing-reports/tag/San Jose del Cabo fishing.html', 'fr/fishing-reports/tag/Swordfish fishing.html', 'fr/fishing-reports/tag/Tournament fishing.html', 'fr/fishing-reports/tag/Tuna Fishing.html', 'fr/fishing-reports/tag/Wahoo fishing.html', 'fr/fishing-reports/tag/Yellowtail fishing.html', 'fr/fishing-reports/tag/bottom fishing.html', 'fr/fishing-reports/tag/dorado fishing.html', 'fr/fishing-reports/tag/jigging.html', 'fr/fishing-reports/tag/snapper fishing.html', 'fr/fishing-reports/tag/wahoo fishing.html', 'fr/fishing-reports/tag/wahoo.html', 'fr/fishing-reports/tag/yellowfin tuna fishing.html', 'fr/fishing-reports/tag/yellowfin tuna.html', 'fr/fishing-reports/tournament-season-is-running.html', 'fr/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga-zr7h7.html', 'fr/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga.html', 'fr/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026.html', 'fr/fishing-reports/tuna-fishing-san-jose-del-cabo-mid-july-2026.html', 'fr/fishing-reports/wahoo-fishing-san-jose-del-cabo-august-2026.html', 'fr/fishing-reports/wahoo-fishing-san-jose-del-cabo-sphxp-n9dzc.html', 'fr/fishing-reports/yellow-fins-tuna-fishing-san-jose-del-cabo.html', 'fr/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-2mfar.html', 'fr/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-cameron.html', 'fr/fishing-reports/yellowtail-fishing-san-jose-del-cabo-september.html', 'fr/gordo-banks-fishing.html', 'fr/iman-bank-fishing-san-jose-del-cabo.html', 'fr/index.html', 'fr/inshore-vs-offshore-fishing-san-jose-del-cabo.html', 'fr/la-fortuna-fishing-san-jose-del-cabo.html', 'fr/marlin-fishing-cabo.html', 'fr/privacy-policy.html', 'fr/puerto-los-cabos-fishing.html', 'fr/review.html', 'fr/roosterfish-fishing-cabo.html', 'fr/san-jose-del-cabo-vs-cabo-san-lucas-fishing.html', 'fr/san-luis-fishing-san-jose-del-cabo.html', 'fr/terms-conditions.html', 'fr/tuna-fishing-cabo.html', 'fr/vinorama-fishing-san-jose-del-cabo.html', 'fr/wahoo-fishing-cabo.html', 'fr/what-to-bring-fishing-cabo.html', 'hi/about-exotic-fish-cabo.html', 'hi/book-now.html', 'hi/book-now/canceled.html', 'hi/book-now/confirmation.html', 'hi/cabo-fishing-faq.html', 'hi/cabo-fishing-techniques.html', 'hi/cabo-fishing-tournaments.html', 'hi/cabo-fishing-videos.html', 'hi/cabo-fishing-videos/v/can-tv-fishing-show-1.html', 'hi/cabo-fishing-videos/v/can-tv-fishing-show-2.html', 'hi/cabo-fishing-videos/v/chloe-turner-instagram-fishing.html', 'hi/cabo-fishing-videos/v/light-tackle-fishing-in-san-jose-del-cabo.html', 'hi/cabo-fishing-videos/v/thrilling-rooster-fish-catch-on-canadian-tv-fishing-show.html', 'hi/cabo-fishing-videos/v/tuna-jackpot-fishing-tournament.html', 'hi/cabo-fishing.html', 'hi/cabo-san-lucas-fishing-charters.html', 'hi/contact.html', 'hi/deep-sea-fishing-cabo.html', 'hi/deep-sea-fishing-charters.html', 'hi/dorado-fishing-cabo.html', 'hi/el-25-fishing-san-jose-del-cabo.html', 'hi/family-fishing-charters-san-jose-del-cabo.html', 'hi/fish-species.html', 'hi/fishing-boats.html', 'hi/fishing-boats/23ft-panga.html', 'hi/fishing-boats/26ft-super-panga.html', 'hi/fishing-boats/27ft-premium-center-console.html', 'hi/fishing-boats/29-ft-catamaran-center-console.html', 'hi/fishing-boats/30ft-cuddy-cabin.html', 'hi/fishing-boats/31ft-premium-center-console.html', 'hi/fishing-boats/35ft-premium-cuddy-cabin.html', 'hi/fishing-boats/37ft-ultimate-fishing-machine.html', 'hi/fishing-boats/38ft-flybridge.html', 'hi/fishing-boats/44ft-premium-flybridge.html', 'hi/fishing-calendar.html', 'hi/fishing-charter-cost-san-jose-del-cabo.html', 'hi/fishing-charters.html', 'hi/fishing-guide-for-newbies.html', 'hi/fishing-license-catch-limits-cabo.html', 'hi/fishing-reports.html', 'hi/fishing-reports/category/Fishing Report.html', 'hi/fishing-reports/category/San Jose del Cabo Fishing Log.html', 'hi/fishing-reports/grander-marlin-fishing-san-jose-del-cabo.html', 'hi/fishing-reports/mahi-fishing-san-jose-del-cabo-2mfar-ajlnf.html', 'hi/fishing-reports/mahi-fishing-san-jose-del-cabo-sphxp.html', 'hi/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-august-2026.html', 'hi/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-feb2026.html', 'hi/fishing-reports/monster-wahoo-fishing-san-jose-del-cabo-alan.html', 'hi/fishing-reports/older.html', 'hi/fishing-reports/redsnapper-fishing-san-jose-del-cabo-october.html', 'hi/fishing-reports/roosterfish-fishing-san-jose-del-cabo-july2026-8zk48.html', 'hi/fishing-reports/roosterfish-fishing-san-jose-del-cabo-june2026.html', 'hi/fishing-reports/roosterfish-san-jose-del-cabo-2mfar-ajlnf-px5gd.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-august-10-16-2026.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-august-17-23-2026.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-august-24-30-2026.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-august-3-9-2026.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-august-31-september-6-2026.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-july-13-19-2026.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-july-27-august-2-2026.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-november-16-22-2026.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-november-2-8-2026.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-november-2026-recap.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-november-23-29-2026.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-november-30-december-6-2026.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-november-9-15-2026.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-october-12-18-2026.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-october-19-25-2026.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-october-2026-recap.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-october-26-november-1-2026.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-october-5-11-2026.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-september-14-20-2026.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-september-21-27-2026.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-september-28-october-4-2026.html', 'hi/fishing-reports/san-jose-del-cabo-fishing-log-september-7-13-2026.html', 'hi/fishing-reports/sansan-jose-del-cabo-fishing-log-july-20-26-2026.html', 'hi/fishing-reports/shaun-fishing-san-jose-del-cabo.html', 'hi/fishing-reports/super-charlie-fishing-san-jose-del-cabo.html', 'hi/fishing-reports/tag/Bottom fishing.html', 'hi/fishing-reports/tag/December 2026.html', 'hi/fishing-reports/tag/Gordo Banks.html', 'hi/fishing-reports/tag/Grouper fishing.html', 'hi/fishing-reports/tag/Mahi-Mahi fishing.html', 'hi/fishing-reports/tag/Marlin fishing.html', 'hi/fishing-reports/tag/November 2026.html', 'hi/fishing-reports/tag/October 2026.html', 'hi/fishing-reports/tag/Roosterfish fishing.html', 'hi/fishing-reports/tag/Rosterfish fishing.html', 'hi/fishing-reports/tag/Sail Fish fishing.html', 'hi/fishing-reports/tag/San Jose del Cabo fishing.html', 'hi/fishing-reports/tag/Swordfish fishing.html', 'hi/fishing-reports/tag/Tournament fishing.html', 'hi/fishing-reports/tag/Tuna Fishing.html', 'hi/fishing-reports/tag/Wahoo fishing.html', 'hi/fishing-reports/tag/Yellowtail fishing.html', 'hi/fishing-reports/tag/bottom fishing.html', 'hi/fishing-reports/tag/dorado fishing.html', 'hi/fishing-reports/tag/jigging.html', 'hi/fishing-reports/tag/snapper fishing.html', 'hi/fishing-reports/tag/wahoo fishing.html', 'hi/fishing-reports/tag/wahoo.html', 'hi/fishing-reports/tag/yellowfin tuna fishing.html', 'hi/fishing-reports/tag/yellowfin tuna.html', 'hi/fishing-reports/tournament-season-is-running.html', 'hi/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga-zr7h7.html', 'hi/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga.html', 'hi/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026.html', 'hi/fishing-reports/tuna-fishing-san-jose-del-cabo-mid-july-2026.html', 'hi/fishing-reports/wahoo-fishing-san-jose-del-cabo-august-2026.html', 'hi/fishing-reports/wahoo-fishing-san-jose-del-cabo-sphxp-n9dzc.html', 'hi/fishing-reports/yellow-fins-tuna-fishing-san-jose-del-cabo.html', 'hi/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-2mfar.html', 'hi/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-cameron.html', 'hi/fishing-reports/yellowtail-fishing-san-jose-del-cabo-september.html', 'hi/gordo-banks-fishing.html', 'hi/iman-bank-fishing-san-jose-del-cabo.html', 'hi/index.html', 'hi/inshore-vs-offshore-fishing-san-jose-del-cabo.html', 'hi/la-fortuna-fishing-san-jose-del-cabo.html', 'hi/marlin-fishing-cabo.html', 'hi/privacy-policy.html', 'hi/puerto-los-cabos-fishing.html', 'hi/review.html', 'hi/roosterfish-fishing-cabo.html', 'hi/san-jose-del-cabo-vs-cabo-san-lucas-fishing.html', 'hi/san-luis-fishing-san-jose-del-cabo.html', 'hi/terms-conditions.html', 'hi/tuna-fishing-cabo.html', 'hi/vinorama-fishing-san-jose-del-cabo.html', 'hi/wahoo-fishing-cabo.html', 'hi/what-to-bring-fishing-cabo.html', 'ja/about-exotic-fish-cabo.html', 'ja/book-now.html', 'ja/book-now/canceled.html', 'ja/book-now/confirmation.html', 'ja/cabo-fishing-faq.html', 'ja/cabo-fishing-techniques.html', 'ja/cabo-fishing-tournaments.html', 'ja/cabo-fishing-videos.html', 'ja/cabo-fishing-videos/v/can-tv-fishing-show-1.html', 'ja/cabo-fishing-videos/v/can-tv-fishing-show-2.html', 'ja/cabo-fishing-videos/v/chloe-turner-instagram-fishing.html', 'ja/cabo-fishing-videos/v/light-tackle-fishing-in-san-jose-del-cabo.html', 'ja/cabo-fishing-videos/v/thrilling-rooster-fish-catch-on-canadian-tv-fishing-show.html', 'ja/cabo-fishing-videos/v/tuna-jackpot-fishing-tournament.html', 'ja/cabo-fishing.html', 'ja/cabo-san-lucas-fishing-charters.html', 'ja/contact.html', 'ja/deep-sea-fishing-cabo.html', 'ja/deep-sea-fishing-charters.html', 'ja/dorado-fishing-cabo.html', 'ja/el-25-fishing-san-jose-del-cabo.html', 'ja/family-fishing-charters-san-jose-del-cabo.html', 'ja/fish-species.html', 'ja/fishing-boats.html', 'ja/fishing-boats/23ft-panga.html', 'ja/fishing-boats/26ft-super-panga.html', 'ja/fishing-boats/27ft-premium-center-console.html', 'ja/fishing-boats/29-ft-catamaran-center-console.html', 'ja/fishing-boats/30ft-cuddy-cabin.html', 'ja/fishing-boats/31ft-premium-center-console.html', 'ja/fishing-boats/35ft-premium-cuddy-cabin.html', 'ja/fishing-boats/37ft-ultimate-fishing-machine.html', 'ja/fishing-boats/38ft-flybridge.html', 'ja/fishing-boats/44ft-premium-flybridge.html', 'ja/fishing-calendar.html', 'ja/fishing-charter-cost-san-jose-del-cabo.html', 'ja/fishing-charters.html', 'ja/fishing-guide-for-newbies.html', 'ja/fishing-license-catch-limits-cabo.html', 'ja/fishing-reports.html', 'ja/fishing-reports/category/Fishing Report.html', 'ja/fishing-reports/category/San Jose del Cabo Fishing Log.html', 'ja/fishing-reports/grander-marlin-fishing-san-jose-del-cabo.html', 'ja/fishing-reports/mahi-fishing-san-jose-del-cabo-2mfar-ajlnf.html', 'ja/fishing-reports/mahi-fishing-san-jose-del-cabo-sphxp.html', 'ja/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-august-2026.html', 'ja/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-feb2026.html', 'ja/fishing-reports/monster-wahoo-fishing-san-jose-del-cabo-alan.html', 'ja/fishing-reports/older.html', 'ja/fishing-reports/redsnapper-fishing-san-jose-del-cabo-october.html', 'ja/fishing-reports/roosterfish-fishing-san-jose-del-cabo-july2026-8zk48.html', 'ja/fishing-reports/roosterfish-fishing-san-jose-del-cabo-june2026.html', 'ja/fishing-reports/roosterfish-san-jose-del-cabo-2mfar-ajlnf-px5gd.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-august-10-16-2026.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-august-17-23-2026.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-august-24-30-2026.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-august-3-9-2026.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-august-31-september-6-2026.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-july-13-19-2026.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-july-27-august-2-2026.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-november-16-22-2026.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-november-2-8-2026.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-november-2026-recap.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-november-23-29-2026.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-november-30-december-6-2026.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-november-9-15-2026.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-october-12-18-2026.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-october-19-25-2026.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-october-2026-recap.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-october-26-november-1-2026.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-october-5-11-2026.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-september-14-20-2026.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-september-21-27-2026.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-september-28-october-4-2026.html', 'ja/fishing-reports/san-jose-del-cabo-fishing-log-september-7-13-2026.html', 'ja/fishing-reports/sansan-jose-del-cabo-fishing-log-july-20-26-2026.html', 'ja/fishing-reports/shaun-fishing-san-jose-del-cabo.html', 'ja/fishing-reports/super-charlie-fishing-san-jose-del-cabo.html', 'ja/fishing-reports/tag/Bottom fishing.html', 'ja/fishing-reports/tag/December 2026.html', 'ja/fishing-reports/tag/Gordo Banks.html', 'ja/fishing-reports/tag/Grouper fishing.html', 'ja/fishing-reports/tag/Mahi-Mahi fishing.html', 'ja/fishing-reports/tag/Marlin fishing.html', 'ja/fishing-reports/tag/November 2026.html', 'ja/fishing-reports/tag/October 2026.html', 'ja/fishing-reports/tag/Roosterfish fishing.html', 'ja/fishing-reports/tag/Rosterfish fishing.html', 'ja/fishing-reports/tag/Sail Fish fishing.html', 'ja/fishing-reports/tag/San Jose del Cabo fishing.html', 'ja/fishing-reports/tag/Swordfish fishing.html', 'ja/fishing-reports/tag/Tournament fishing.html', 'ja/fishing-reports/tag/Tuna Fishing.html', 'ja/fishing-reports/tag/Wahoo fishing.html', 'ja/fishing-reports/tag/Yellowtail fishing.html', 'ja/fishing-reports/tag/bottom fishing.html', 'ja/fishing-reports/tag/dorado fishing.html', 'ja/fishing-reports/tag/jigging.html', 'ja/fishing-reports/tag/snapper fishing.html', 'ja/fishing-reports/tag/wahoo fishing.html', 'ja/fishing-reports/tag/wahoo.html', 'ja/fishing-reports/tag/yellowfin tuna fishing.html', 'ja/fishing-reports/tag/yellowfin tuna.html', 'ja/fishing-reports/tournament-season-is-running.html', 'ja/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga-zr7h7.html', 'ja/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga.html', 'ja/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026.html', 'ja/fishing-reports/tuna-fishing-san-jose-del-cabo-mid-july-2026.html', 'ja/fishing-reports/wahoo-fishing-san-jose-del-cabo-august-2026.html', 'ja/fishing-reports/wahoo-fishing-san-jose-del-cabo-sphxp-n9dzc.html', 'ja/fishing-reports/yellow-fins-tuna-fishing-san-jose-del-cabo.html', 'ja/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-2mfar.html', 'ja/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-cameron.html', 'ja/fishing-reports/yellowtail-fishing-san-jose-del-cabo-september.html', 'ja/gordo-banks-fishing.html', 'ja/iman-bank-fishing-san-jose-del-cabo.html', 'ja/index.html', 'ja/inshore-vs-offshore-fishing-san-jose-del-cabo.html', 'ja/la-fortuna-fishing-san-jose-del-cabo.html', 'ja/marlin-fishing-cabo.html', 'ja/privacy-policy.html', 'ja/puerto-los-cabos-fishing.html', 'ja/review.html', 'ja/roosterfish-fishing-cabo.html', 'ja/san-jose-del-cabo-vs-cabo-san-lucas-fishing.html', 'ja/san-luis-fishing-san-jose-del-cabo.html', 'ja/terms-conditions.html', 'ja/tuna-fishing-cabo.html', 'ja/vinorama-fishing-san-jose-del-cabo.html', 'ja/wahoo-fishing-cabo.html', 'ja/what-to-bring-fishing-cabo.html', 'zh/about-exotic-fish-cabo.html', 'zh/book-now.html', 'zh/book-now/canceled.html', 'zh/book-now/confirmation.html', 'zh/cabo-fishing-faq.html', 'zh/cabo-fishing-techniques.html', 'zh/cabo-fishing-tournaments.html', 'zh/cabo-fishing-videos.html', 'zh/cabo-fishing-videos/v/can-tv-fishing-show-1.html', 'zh/cabo-fishing-videos/v/can-tv-fishing-show-2.html', 'zh/cabo-fishing-videos/v/chloe-turner-instagram-fishing.html', 'zh/cabo-fishing-videos/v/light-tackle-fishing-in-san-jose-del-cabo.html', 'zh/cabo-fishing-videos/v/thrilling-rooster-fish-catch-on-canadian-tv-fishing-show.html', 'zh/cabo-fishing-videos/v/tuna-jackpot-fishing-tournament.html', 'zh/cabo-fishing.html', 'zh/cabo-san-lucas-fishing-charters.html', 'zh/contact.html', 'zh/deep-sea-fishing-cabo.html', 'zh/deep-sea-fishing-charters.html', 'zh/dorado-fishing-cabo.html', 'zh/el-25-fishing-san-jose-del-cabo.html', 'zh/family-fishing-charters-san-jose-del-cabo.html', 'zh/fish-species.html', 'zh/fishing-boats.html', 'zh/fishing-boats/23ft-panga.html', 'zh/fishing-boats/26ft-super-panga.html', 'zh/fishing-boats/27ft-premium-center-console.html', 'zh/fishing-boats/29-ft-catamaran-center-console.html', 'zh/fishing-boats/30ft-cuddy-cabin.html', 'zh/fishing-boats/31ft-premium-center-console.html', 'zh/fishing-boats/35ft-premium-cuddy-cabin.html', 'zh/fishing-boats/37ft-ultimate-fishing-machine.html', 'zh/fishing-boats/38ft-flybridge.html', 'zh/fishing-boats/44ft-premium-flybridge.html', 'zh/fishing-calendar.html', 'zh/fishing-charter-cost-san-jose-del-cabo.html', 'zh/fishing-charters.html', 'zh/fishing-guide-for-newbies.html', 'zh/fishing-license-catch-limits-cabo.html', 'zh/fishing-reports.html', 'zh/fishing-reports/category/Fishing Report.html', 'zh/fishing-reports/category/San Jose del Cabo Fishing Log.html', 'zh/fishing-reports/grander-marlin-fishing-san-jose-del-cabo.html', 'zh/fishing-reports/mahi-fishing-san-jose-del-cabo-2mfar-ajlnf.html', 'zh/fishing-reports/mahi-fishing-san-jose-del-cabo-sphxp.html', 'zh/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-august-2026.html', 'zh/fishing-reports/mahi-mahi-fishing-san-jose-del-cabo-feb2026.html', 'zh/fishing-reports/monster-wahoo-fishing-san-jose-del-cabo-alan.html', 'zh/fishing-reports/older.html', 'zh/fishing-reports/redsnapper-fishing-san-jose-del-cabo-october.html', 'zh/fishing-reports/roosterfish-fishing-san-jose-del-cabo-july2026-8zk48.html', 'zh/fishing-reports/roosterfish-fishing-san-jose-del-cabo-june2026.html', 'zh/fishing-reports/roosterfish-san-jose-del-cabo-2mfar-ajlnf-px5gd.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-august-10-16-2026.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-august-17-23-2026.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-august-24-30-2026.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-august-3-9-2026.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-august-31-september-6-2026.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-july-13-19-2026.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-july-27-august-2-2026.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-november-16-22-2026.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-november-2-8-2026.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-november-2026-recap.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-november-23-29-2026.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-november-30-december-6-2026.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-november-9-15-2026.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-october-12-18-2026.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-october-19-25-2026.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-october-2026-recap.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-october-26-november-1-2026.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-october-5-11-2026.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-september-14-20-2026.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-september-21-27-2026.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-september-28-october-4-2026.html', 'zh/fishing-reports/san-jose-del-cabo-fishing-log-september-7-13-2026.html', 'zh/fishing-reports/sansan-jose-del-cabo-fishing-log-july-20-26-2026.html', 'zh/fishing-reports/shaun-fishing-san-jose-del-cabo.html', 'zh/fishing-reports/super-charlie-fishing-san-jose-del-cabo.html', 'zh/fishing-reports/tag/Bottom fishing.html', 'zh/fishing-reports/tag/December 2026.html', 'zh/fishing-reports/tag/Gordo Banks.html', 'zh/fishing-reports/tag/Grouper fishing.html', 'zh/fishing-reports/tag/Mahi-Mahi fishing.html', 'zh/fishing-reports/tag/Marlin fishing.html', 'zh/fishing-reports/tag/November 2026.html', 'zh/fishing-reports/tag/October 2026.html', 'zh/fishing-reports/tag/Roosterfish fishing.html', 'zh/fishing-reports/tag/Rosterfish fishing.html', 'zh/fishing-reports/tag/Sail Fish fishing.html', 'zh/fishing-reports/tag/San Jose del Cabo fishing.html', 'zh/fishing-reports/tag/Swordfish fishing.html', 'zh/fishing-reports/tag/Tournament fishing.html', 'zh/fishing-reports/tag/Tuna Fishing.html', 'zh/fishing-reports/tag/Wahoo fishing.html', 'zh/fishing-reports/tag/Yellowtail fishing.html', 'zh/fishing-reports/tag/bottom fishing.html', 'zh/fishing-reports/tag/dorado fishing.html', 'zh/fishing-reports/tag/jigging.html', 'zh/fishing-reports/tag/snapper fishing.html', 'zh/fishing-reports/tag/wahoo fishing.html', 'zh/fishing-reports/tag/wahoo.html', 'zh/fishing-reports/tag/yellowfin tuna fishing.html', 'zh/fishing-reports/tag/yellowfin tuna.html', 'zh/fishing-reports/tournament-season-is-running.html', 'zh/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga-zr7h7.html', 'zh/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026-6hzga.html', 'zh/fishing-reports/tuna-fishing-san-jose-del-cabo-feb2026.html', 'zh/fishing-reports/tuna-fishing-san-jose-del-cabo-mid-july-2026.html', 'zh/fishing-reports/wahoo-fishing-san-jose-del-cabo-august-2026.html', 'zh/fishing-reports/wahoo-fishing-san-jose-del-cabo-sphxp-n9dzc.html', 'zh/fishing-reports/yellow-fins-tuna-fishing-san-jose-del-cabo.html', 'zh/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-2mfar.html', 'zh/fishing-reports/yellowfin-tuna-fishing-san-jose-del-cabo-cameron.html', 'zh/fishing-reports/yellowtail-fishing-san-jose-del-cabo-september.html', 'zh/gordo-banks-fishing.html', 'zh/iman-bank-fishing-san-jose-del-cabo.html', 'zh/index.html', 'zh/inshore-vs-offshore-fishing-san-jose-del-cabo.html', 'zh/la-fortuna-fishing-san-jose-del-cabo.html', 'zh/marlin-fishing-cabo.html', 'zh/privacy-policy.html', 'zh/puerto-los-cabos-fishing.html', 'zh/review.html', 'zh/roosterfish-fishing-cabo.html', 'zh/san-jose-del-cabo-vs-cabo-san-lucas-fishing.html', 'zh/san-luis-fishing-san-jose-del-cabo.html', 'zh/terms-conditions.html', 'zh/tuna-fishing-cabo.html', 'zh/vinorama-fishing-san-jose-del-cabo.html', 'zh/wahoo-fishing-cabo.html', 'zh/what-to-bring-fishing-cabo.html']

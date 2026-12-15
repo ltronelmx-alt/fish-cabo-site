@@ -57,37 +57,37 @@
   "area": "Switch",
   "test": "EN → ES",
   "ok": true,
-  "detail": "¡Hola Exotic Fish Cabo! Tengo una pregunta desde su sitio web."
+  "detail": ""
  },
  {
   "area": "Switch",
   "test": "EN → FR",
   "ok": true,
-  "detail": "Bonjour Exotic Fish Cabo ! J'ai une question depuis votre site web."
+  "detail": ""
  },
  {
   "area": "Switch",
   "test": "ES → EN",
   "ok": true,
-  "detail": "Hello Exotic Fish Cabo! I have a question from your website."
+  "detail": ""
  },
  {
   "area": "Switch",
   "test": "ES → FR",
   "ok": true,
-  "detail": "Bonjour Exotic Fish Cabo ! J'ai une question depuis votre site web."
+  "detail": ""
  },
  {
   "area": "Switch",
   "test": "FR → EN",
   "ok": true,
-  "detail": "Hello Exotic Fish Cabo! I have a question from your website."
+  "detail": ""
  },
  {
   "area": "Switch",
   "test": "FR → ES",
   "ok": true,
-  "detail": "¡Hola Exotic Fish Cabo! Tengo una pregunta desde su sitio web."
+  "detail": ""
  },
  {
   "area": "Topics",
@@ -153,7 +153,13 @@
   "area": "Topics",
   "test": "EN contact",
   "ok": true,
-  "detail": "💬 Contact us: I'll pass your request to our team: tap WhatsApp (your message is ready, ju"
+  "detail": "💬 Contact us: Our team answers every message sent with our contact form. Bookings are mad"
+ },
+ {
+  "area": "Topics",
+  "test": "EN number",
+  "ok": true,
+  "detail": "All bookings are made online, by every guest, with the same rules: we cannot make exceptio"
  },
  {
   "area": "Topics",
@@ -231,7 +237,13 @@
   "area": "Topics",
   "test": "ES contact",
   "ok": true,
-  "detail": "💬 Contáctanos: Paso tu solicitud a nuestro equipo: toca WhatsApp (tu mensaje ya está list"
+  "detail": "💬 Contáctanos: Nuestro equipo responde cada mensaje enviado con nuestro formulario de con"
+ },
+ {
+  "area": "Topics",
+  "test": "ES number",
+  "ok": true,
+  "detail": "Todas las reservas se hacen en línea, para todos los clientes, con las mismas reglas: no p"
  },
  {
   "area": "Topics",
@@ -309,7 +321,13 @@
   "area": "Topics",
   "test": "FR contact",
   "ok": true,
-  "detail": "💬 Nous contacter : Je transmets votre demande à notre équipe : touchez WhatsApp (votre me"
+  "detail": "💬 Nous contacter : Notre équipe répond à chaque message envoyé avec notre formulaire de c"
+ },
+ {
+  "area": "Topics",
+  "test": "FR number",
+  "ok": true,
+  "detail": "Toutes les réservations se font en ligne, pour tous les clients, avec les mêmes règles : n"
  },
  {
   "area": "Topics",
@@ -325,7 +343,7 @@
  },
  {
   "area": "Contact",
-  "test": "no phone number and no email address in any chat text (EN/FR/ES)",
+  "test": "no phone number, no email address, no WhatsApp link or number constant in the chat source (EN/FR/ES)",
   "ok": true,
   "detail": ""
  },
@@ -361,19 +379,19 @@
  },
  {
   "area": "PayPal",
-  "test": "EN \"How do I pay the deposit?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + WhatsApp wa.me/526241223506",
+  "test": "EN \"How do I pay the deposit?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + contact form link",
   "ok": true,
   "detail": "💳 Deposit payment Online booking (Book Now): deposit by card via Stripe (Apple Pay, Google Pay) or Wise (no card processing, lower price). PayPal payments are currently unavailabl"
  },
  {
   "area": "PayPal",
-  "test": "EN \"Do you accept Stripe?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + WhatsApp wa.me/526241223506",
+  "test": "EN \"Do you accept Stripe?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + contact form link",
   "ok": true,
   "detail": "💳 Deposit payment Online booking (Book Now): deposit by card via Stripe (Apple Pay, Google Pay) or Wise (no card processing, lower price). PayPal payments are currently unavailabl"
  },
  {
   "area": "PayPal",
-  "test": "EN \"Can I pay with Wise?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + WhatsApp wa.me/526241223506",
+  "test": "EN \"Can I pay with Wise?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + contact form link",
   "ok": true,
   "detail": "💳 Deposit payment Online booking (Book Now): deposit by card via Stripe (Apple Pay, Google Pay) or Wise (no card processing, lower price). PayPal payments are currently unavailabl"
  },
@@ -391,19 +409,19 @@
  },
  {
   "area": "PayPal",
-  "test": "ES \"¿Cómo pago el depósito?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + WhatsApp wa.me/526241223506",
+  "test": "ES \"¿Cómo pago el depósito?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + contact form link",
   "ok": true,
   "detail": "💳 Pago del depósito Reserva en línea (Reservar ahora): depósito con tarjeta vía Stripe (Apple Pay, Google Pay) o Wise (sin procesamiento de tarjeta, precio más bajo). El pago con "
  },
  {
   "area": "PayPal",
-  "test": "ES \"¿Aceptan Stripe?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + WhatsApp wa.me/526241223506",
+  "test": "ES \"¿Aceptan Stripe?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + contact form link",
   "ok": true,
   "detail": "💳 Pago del depósito Reserva en línea (Reservar ahora): depósito con tarjeta vía Stripe (Apple Pay, Google Pay) o Wise (sin procesamiento de tarjeta, precio más bajo). El pago con "
  },
  {
   "area": "PayPal",
-  "test": "ES \"¿Puedo pagar con Wise?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + WhatsApp wa.me/526241223506",
+  "test": "ES \"¿Puedo pagar con Wise?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + contact form link",
   "ok": true,
   "detail": "💳 Pago del depósito Reserva en línea (Reservar ahora): depósito con tarjeta vía Stripe (Apple Pay, Google Pay) o Wise (sin procesamiento de tarjeta, precio más bajo). El pago con "
  },
@@ -421,19 +439,19 @@
  },
  {
   "area": "PayPal",
-  "test": "FR \"Comment payer l'acompte ?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + WhatsApp wa.me/526241223506",
+  "test": "FR \"Comment payer l'acompte ?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + contact form link",
   "ok": true,
   "detail": "💳 Paiement de l'acompte Réservation en ligne (Réserver maintenant) : acompte par carte via Stripe (Apple Pay, Google Pay) ou Wise (sans frais de carte, prix plus bas). Le paiement"
  },
  {
   "area": "PayPal",
-  "test": "FR \"Vous acceptez Stripe ?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + WhatsApp wa.me/526241223506",
+  "test": "FR \"Vous acceptez Stripe ?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + contact form link",
   "ok": true,
   "detail": "💳 Paiement de l'acompte Réservation en ligne (Réserver maintenant) : acompte par carte via Stripe (Apple Pay, Google Pay) ou Wise (sans frais de carte, prix plus bas). Le paiement"
  },
  {
   "area": "PayPal",
-  "test": "FR \"Je peux payer avec Wise ?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + WhatsApp wa.me/526241223506",
+  "test": "FR \"Je peux payer avec Wise ?\" → PayPal currently unavailable + Stripe (Apple Pay, Google Pay) / Wise (lower price) options + contact form link",
   "ok": true,
   "detail": "💳 Paiement de l'acompte Réservation en ligne (Réserver maintenant) : acompte par carte via Stripe (Apple Pay, Google Pay) ou Wise (sans frais de carte, prix plus bas). Le paiement"
  },
@@ -475,7 +493,7 @@
  },
  {
   "area": "Input",
-  "test": "unknown question → suggestions + WhatsApp",
+  "test": "unknown question → suggestions + contact form (no WhatsApp)",
   "ok": true,
   "detail": ""
  },
@@ -504,38 +522,50 @@
   "detail": "506"
  },
  {
-  "area": "WhatsApp",
-  "test": "EN message (destination, encoding, context, language)",
-  "ok": true,
-  "detail": "Hello Exotic Fish Cabo! I have a question from your website. | My question: We are 4 people, full day on Dec 15, how much? | Charter: Full day (8 hours) | Date: 2026-12-15 | Guests: 4"
- },
- {
-  "area": "WhatsApp",
-  "test": "EN opens only on click, in a new tab (no auto-send)",
+  "area": "No WhatsApp",
+  "test": "EN booking question → no WhatsApp link, no number",
   "ok": true,
   "detail": ""
  },
  {
-  "area": "WhatsApp",
-  "test": "ES message (destination, encoding, context, language)",
-  "ok": true,
-  "detail": "¡Hola Exotic Fish Cabo! Tengo una pregunta desde su sitio web. | Mi pregunta: Somos 4 personas, día completo el 15 de diciembre, ¿cuánto cuesta? | Charter: Día completo (8 horas) | Fecha: 2026-12-15 | Personas: 4"
- },
- {
-  "area": "WhatsApp",
-  "test": "ES opens only on click, in a new tab (no auto-send)",
+  "area": "No WhatsApp",
+  "test": "ES booking question → no WhatsApp link, no number",
   "ok": true,
   "detail": ""
  },
  {
-  "area": "WhatsApp",
-  "test": "FR message (destination, encoding, context, language)",
+  "area": "No WhatsApp",
+  "test": "FR booking question → no WhatsApp link, no number",
   "ok": true,
-  "detail": "Bonjour Exotic Fish Cabo ! J'ai une question depuis votre site web. | Ma question : Nous sommes 4 personnes, journée complète le 15 décembre, quel prix ? | Charter : Journée complète (8 h) | Date : 2026-12-15 | Personnes : 4"
+  "detail": ""
  },
  {
-  "area": "WhatsApp",
-  "test": "FR opens only on click, in a new tab (no auto-send)",
+  "area": "Late/bypass",
+  "test": "EN 8 bypass requests → polite refusal + booking calendar, no number / WhatsApp / contact",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "area": "Late/bypass",
+  "test": "ES 8 bypass requests → polite refusal + booking calendar, no number / WhatsApp / contact",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "area": "Late/bypass",
+  "test": "FR 8 bypass requests → polite refusal + booking calendar, no number / WhatsApp / contact",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "area": "Late/bypass",
+  "test": "\"Can I go fishing tomorrow?\" (before 15:00 Los Cabos, real clock) → normal booking help",
+  "ok": true,
+  "detail": "🎣 Happy to check the calendar! Please tell me 6 or 8 hours, how many people. 10:44"
+ },
+ {
+  "area": "Mobile",
+  "test": "iPhone 13: bottom bar button says CHAT WITH US, no WhatsApp link",
   "ok": true,
   "detail": ""
  },
@@ -548,6 +578,12 @@
  {
   "area": "Mobile",
   "test": "iPhone 13: closed chat leaves booking buttons usable",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "area": "Mobile",
+  "test": "Pixel 7: bottom bar button says CHAT WITH US, no WhatsApp link",
   "ok": true,
   "detail": ""
  },

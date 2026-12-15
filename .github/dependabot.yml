@@ -1,0 +1,17 @@
+# Fort Knox 2026-12-13 — free GitHub Dependabot, kept deliberately quiet (minutes and attention are scarce):
+# - security alerts/updates are switched on by the owner in Settings → Code security (no Actions minutes used);
+# - this file only proposes monthly, grouped updates; nothing is ever merged automatically.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule: { interval: "monthly" }
+    open-pull-requests-limit: 3
+    groups:
+      all-npm: { patterns: ["*"] }
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule: { interval: "monthly" }
+    open-pull-requests-limit: 2
+    groups:
+      all-actions: { patterns: ["*"] }

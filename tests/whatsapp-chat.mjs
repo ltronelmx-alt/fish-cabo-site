@@ -5,7 +5,7 @@
 // Usage: npm run build && node tests/whatsapp-chat.mjs [port=8799]   (screenshots in $SHOTS, default /tmp/cut-shots)
 import http from 'node:http';
 import { readFileSync, readdirSync, statSync, existsSync, mkdirSync } from 'node:fs';
-import { join, extname } from 'node:path';
+import { join, extname, relative } from 'node:path'; // relative: 2026-12-14 (translated phone bar)
 import { createRequire } from 'node:module';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 const PORT = Number(process.argv[2] || 8799), DIST = 'dist', SHOTS = process.env.SHOTS || '/tmp/cut-shots';
@@ -17,14 +17,21 @@ const files = []; const walk = (d) => { for (const f of readdirSync(d)) { const 
 walk(DIST);
 // confirmed-customer channel (kept on purpose, see docs/CUTOFF-15H.md §3): the status page shows the number only to a
 // customer whose booking is CONFIRMED / payment received (private ref + token link) — its script bundle is allowed.
-const ALLOWED = (f) => /_astro\/confirmation\.astro_astro_type_script/.test(f);
+// 2026-12-14 (six languages): translated status pages carry the same confirmed-customer texts in their page dictionary
+// (#efc-i18n), only on /xx/book-now/confirmation (noindex, private link) — same audience as the English script bundle.
+const ALLOWED = (f) => /_astro\/confirmation\.astro_astro_type_script/.test(f) || /(^|\/)(fr|de|zh|hi|ja)\/book-now\/confirmation\.html$/.test(f);
 const WA = /wa\.me\/|api\.whatsapp\.com|whatsapp\.com\/send|6241223506|624[ -]?122[ -]?3506/;
 const leaks = files.filter((f) => !ALLOWED(f) && WA.test(readFileSync(f, 'utf8').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')));
 t(`no WhatsApp link and no owner number in any public page or script (${files.length} files; JSON-LD business telephone excluded, see owner decision)`, leaks.length === 0, leaks.join(', '));
 const pages = files.filter((f) => f.endsWith('.html'));
 const html = (f) => readFileSync(f, 'utf8');
 const bar = pages.filter((f) => html(f).includes('class="efd-mbar"'));
-t(`phone bar: former WhatsApp button = CHAT WITH US + data-efc-chat-open, same class (efd-wa) — ${bar.length} pages`, bar.length > 50 && bar.every((f) => /<a class="efd-wa" href="\/contact" data-efc-chat-open[^>]*>[\s\S]*?<span>CHAT WITH US<\/span><\/a>/.test(html(f))), bar.filter((f) => !/<span>CHAT WITH US<\/span>/.test(html(f))).join(','));
+// 2026-12-14 (EXOTIC International): on /fr /de /zh /hi /ja pages the same button links to the page's own /<lang>/contact
+// and its label is translated (e.g. CHATTEN SIE MIT UNS); English pages keep exactly CHAT WITH US.
+const barOk = (f) => { const l = (relative(DIST, f).match(/^(fr|de|zh|hi|ja)[\/\\]/) || [])[1];
+  return l ? new RegExp(`<a class="efd-wa" href="/${l}/contact" data-efc-chat-open[^>]*>[\\s\\S]*?<span>[^<]+</span></a>`).test(html(f))
+    : /<a class="efd-wa" href="\/contact" data-efc-chat-open[^>]*>[\s\S]*?<span>CHAT WITH US<\/span><\/a>/.test(html(f)); };
+t(`phone bar: former WhatsApp button = CHAT WITH US + data-efc-chat-open, same class (efd-wa) — ${bar.length} pages`, bar.length > 50 && bar.every(barOk), bar.filter((f) => !barOk(f)).join(','));
 const bn = html(join(DIST, 'book-now.html'));
 t('/book-now: 6 "Questions?" buttons CHAT WITH US (former WHATSAPP) open the chat, next to CONTACT US', (bn.match(/<a href="\/contact" data-efc-chat-open aria-haspopup="dialog" data-track="booking_help_chat">CHAT WITH US<\/a>/g) || []).length === 6 && !/>WHATSAPP</.test(bn));
 t('/book-now: REQUEST AVAILABILITY opens the chat (no WhatsApp)', /id="req" href="\/contact" data-efc-chat-open/.test(bn) && !/Opens WhatsApp/.test(bn));

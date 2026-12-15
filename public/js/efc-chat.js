@@ -71,6 +71,8 @@ const I18N = {
     bookingSteps: "1️⃣ Choisissez votre bateau (#1 à #10)\n2️⃣ 3/4 de journée (6 h) ou journée complète (8 h) — bateau #1 : 6 h uniquement\n3️⃣ Choisissez votre date\n4️⃣ Touchez SHOW MY PRICE pour voir votre prix, puis payez l'acompte en ligne (carte via Stripe — Apple Pay, Google Pay — ou Wise sans frais de carte, prix plus bas), ou écrivez-nous",
     paypalYes: "Le paiement PayPal est actuellement indisponible. Dans le formulaire de réservation officiel, vous pouvez payer l'acompte par carte via Stripe (Apple Pay, Google Pay) ou par Wise (sans frais de carte, prix plus bas).",
     paymentTitle: "💳 Paiement de l'acompte",
+    balanceTitle: "💵 Solde restant",
+    balanceNote: "💵 Votre acompte réserve votre sortie de pêche. Le solde restant se paie en espèces, directement à votre capitaine, le jour de votre sortie — il n'y a pas de distributeur à la marina, prévoyez donc suffisamment d'espèces. Merci de ne pas envoyer de paiement supplémentaire par Wise, Stripe ou virement bancaire sans notre accord écrit préalable.", // owner rule 2026-12-14: balance in cash to the captain, never another way
     paymentDesc: "Réservation en ligne (Réserver maintenant) : acompte par carte via Stripe (Apple Pay, Google Pay) ou Wise (sans frais de carte, prix plus bas). Le paiement PayPal est actuellement indisponible.",
     cancelTitle: "📄 Annulation",
     cancelDesc: "Selon nos conditions générales, l'acompte n'est pas remboursé (annulation de votre part, absence, mauvaise pêche).\n🌦️ Mauvais temps ou port fermé : votre sortie est reportée ; si le report est impossible, vous recevez un bon pour votre prochaine visite.",
@@ -141,6 +143,8 @@ const I18N = {
     bookingSteps: "1️⃣ Choose your boat (#1 to #10)\n2️⃣ 3/4 day (6 hours) or full day (8 hours) — boat #1: 6 hours only\n3️⃣ Pick your date\n4️⃣ Tap SHOW MY PRICE to see your price, then pay the deposit online (card via Stripe — Apple Pay, Google Pay — or Wise with no card processing, lower price), or message us",
     paypalYes: "PayPal payments are currently unavailable. On the official booking form you can pay your deposit by card via Stripe (Apple Pay, Google Pay) or by Wise (no card processing, lower price).",
     paymentTitle: "💳 Deposit payment",
+    balanceTitle: "💵 Remaining balance",
+    balanceNote: "💵 Your deposit secures your fishing trip. The remaining balance is payable in cash directly to your captain on the day of your trip — there is no ATM at the marina, so please bring enough cash. Please do not send additional payments via Wise, Stripe or bank transfer without our prior written approval.", // owner rule 2026-12-14: balance in cash to the captain, never another way
     paymentDesc: "Online booking (Book Now): deposit by card via Stripe (Apple Pay, Google Pay) or Wise (no card processing, lower price). PayPal payments are currently unavailable.",
     cancelTitle: "📄 Cancellations",
     cancelDesc: "Under our Terms & Conditions, deposits are not refunded (cancellation by the guest, no-show, poor fishing).\n🌦️ Bad weather or port closure: your trip is rescheduled; if rescheduling is not possible, you receive a voucher for your next visit.",
@@ -211,6 +215,8 @@ const I18N = {
     bookingSteps: "1️⃣ Elige tu bote (#1 a #10)\n2️⃣ 3/4 de día (6 horas) o día completo (8 horas) — bote #1: solo 6 horas\n3️⃣ Elige tu fecha\n4️⃣ Toca SHOW MY PRICE para ver tu precio y paga el depósito en línea (tarjeta vía Stripe — Apple Pay, Google Pay — o Wise sin procesamiento de tarjeta, precio más bajo), o escríbenos",
     paypalYes: "El pago con PayPal no está disponible actualmente. En el formulario oficial de reserva puedes pagar el depósito con tarjeta vía Stripe (Apple Pay, Google Pay) o por Wise (sin procesamiento de tarjeta, precio más bajo).",
     paymentTitle: "💳 Pago del depósito",
+    balanceTitle: "💵 Saldo restante",
+    balanceNote: "💵 Tu depósito asegura tu viaje de pesca. El saldo restante se paga en efectivo, directamente a tu capitán, el día de tu viaje — no hay cajero automático en la marina, así que trae suficiente efectivo. Por favor no envíes pagos adicionales por Wise, Stripe o transferencia bancaria sin nuestra autorización previa por escrito.", // owner rule 2026-12-14: balance in cash to the captain, never another way
     paymentDesc: "Reserva en línea (Reservar ahora): depósito con tarjeta vía Stripe (Apple Pay, Google Pay) o Wise (sin procesamiento de tarjeta, precio más bajo). El pago con PayPal no está disponible actualmente.",
     cancelTitle: "📄 Cancelaciones",
     cancelDesc: "Según nuestros términos y condiciones, el depósito no se reembolsa (cancelación del cliente, no presentarse, mala pesca).\n🌦️ Mal tiempo o puerto cerrado: tu salida se reprograma; si no es posible reprogramarla, recibes un vale para tu próxima visita.",
@@ -250,6 +256,25 @@ const WISE_ONLY = {
 };
 if (CARD_OFF) for (const lg of Object.keys(WISE_ONLY)) Object.assign(I18N[lg], WISE_ONLY[lg]);
 
+// EXOTIC International (2026-12-13, 2026-12-14): the chat speaks EN / ES / FR (dictionaries above) and DE / ZH / HI / JA.
+// DE / ZH / HI / JA are built from the English dictionary through a translation map { English text: translation }
+// (reviewed translations from i18n/<lang>.json; any text without a translation stays in English). A translated page
+// brings the map of its own language (#efc-i18n); any other language is fetched from /js/chat/<lang>.json only when the
+// visitor needs it (detected language or language button), never with the page.
+const LANGS = ['en', 'es', 'fr', 'de', 'zh', 'hi', 'ja'];
+const LAZY = ['de', 'zh', 'hi', 'ja'];
+const MAPS = {};
+const PAGE_I18N = (() => { try { const el = document.getElementById('efc-i18n'); const j = el ? JSON.parse(el.textContent || '{}') : null; return j && typeof j === 'object' ? j : null; } catch (e) { return null; } })();
+const PAGE_MAP = PAGE_I18N && PAGE_I18N.t && typeof PAGE_I18N.t === 'object' ? PAGE_I18N.t : {};
+const PAGE_LANG = (() => { const c = String((PAGE_I18N && PAGE_I18N.lang) || document.documentElement.lang || 'en').toLowerCase().slice(0, 2); return ['fr', 'de', 'zh', 'hi', 'ja'].includes(c) ? c : 'en'; })();
+function buildLang(lang, map) {
+  MAPS[lang] = map;
+  const t1 = (s) => (typeof s === 'string' && typeof map[s] === 'string' && map[s]) || s;
+  const build = (o) => { const out = {}; for (const k of Object.keys(o)) out[k] = typeof o[k] === 'string' ? t1(o[k]) : o[k] && typeof o[k] === 'object' ? build(o[k]) : o[k]; return out; };
+  I18N[lang] = build(I18N.en);
+}
+if (PAGE_LANG !== 'en' && !I18N[PAGE_LANG]) buildLang(PAGE_LANG, PAGE_MAP);
+
 // ============================================
 // SAFE RENDERING
 // ============================================
@@ -260,23 +285,53 @@ const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').repla
 // ============================================
 // LANGUAGE DETECTION (from the visitor's own words)
 // ============================================
-function detectLanguage(text) {
+// 2026-12-14: script first (Devanagari → Hindi, any kana → Japanese, Chinese characters without kana → Chinese), then
+// common words (EN / ES / FR as before, DE added). `strict`: a clear win is needed (at least 2 words), so that a single
+// English word on a translated page — or a single German word — never changes the language.
+function detectLanguage(text, strict) {
+  if (/[\u0900-\u097F]/.test(text)) return 'hi';
+  if (/[\u3040-\u30FF]/.test(text)) return 'ja';
+  if (/\p{Script=Han}/u.test(text)) return 'zh';
   const lower = ' ' + text.toLowerCase() + ' ';
   const count = (re) => (lower.match(W(re, 'gu')) || []).length;
   const es = count(/\b(hola|qué|que|cuál|cual|precios?|cuánto|cuanto|reservar|reserva|pescar|pesca|peces|pez|barco|bote|familia|niños|dónde|donde|cuándo|cuando|temporada|incluye|incluido|gracias|adiós|adios|buenos|buenas|cómo|como|cuesta|personas|quiero|para|con|es|hay|tienen|día|mañana)\b/g);
   const fr = count(/\b(bonjour|salut|quoi|quel|quelle|prix|combien|coût|tarif|réserver|réservation|pêche|poisson|bateau|famille|enfants|où|quand|saison|inclus|merci|bonsoir|comment|coûte|personnes|je|vous|est|pour|avec|une|journée|demain)\b/g);
   const en = count(/\b(hello|hi|hey|what|which|price|prices|how|much|cost|book|booking|fish|fishing|boat|family|kids|children|where|when|season|included|thanks|thank|bye|does|people|guests|the|is|are|for|with|day|tomorrow|can|do)\b/g);
-  if (es > en && es > fr) return 'es';
-  if (fr > en && fr > es) return 'fr';
-  if (en > es && en > fr) return 'en';
-  return null; // undecided: keep the current language
+  const de = count(/\b(wie|viel|viele|kostet|kosten|preis|preise|buchen|buche|buchung|morgen|heute|boot|boote|angeln|angelausflug|angeltour|personen|leute|ich|wir|und|für|mit|ist|das|ein|eine|einen|gibt|haben|können|kann|möchte|möchten|stunden|danke|hallo|guten|wo|wann|kinder|familie|fisch|fische|bezahlen|anzahlung|inbegriffen|enthalten|frei|verfügbar|nicht|bitte|welche|hafen|abfahrt|stornierung|sie|uns|im|zu|von|oder|auch|noch|sind)\b/g) + (/[äöüß]/.test(lower) ? 1 : 0);
+  const c = { es, fr, en, de };
+  const best = Object.keys(c).reduce((a, b) => (c[b] > c[a] ? b : a));
+  if (!c[best] || Object.keys(c).some((k) => k !== best && c[k] >= c[best])) return null; // undecided: keep the current language
+  if ((strict || best === 'de') && c[best] < 2) return null;
+  return best;
+}
+
+// Dictionaries of DE / ZH / HI / JA that this page does not carry: fetched once, on demand (detected language or
+// language button), kept in memory. Failure (offline…) → false: the chat keeps its current language.
+const SCRIPT_V = (() => { try { return new URL(document.currentScript.src).searchParams.get('v') || ''; } catch (e) { return ''; } })();
+const loading = {};
+function ensureLang(lang) {
+  if (I18N[lang]) return Promise.resolve(true);
+  if (!LAZY.includes(lang)) return Promise.resolve(false);
+  if (!loading[lang]) {
+    loading[lang] = fetch(`/js/chat/${lang}.json${SCRIPT_V ? '?v=' + encodeURIComponent(SCRIPT_V) : ''}`, { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((j) => { if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('bad dictionary'); if (!I18N[lang]) buildLang(lang, j); return true; })
+      .catch(() => { delete loading[lang]; return false; });
+  }
+  return loading[lang];
+}
+// the language choice reaches the chat once its dictionary is there (at once for EN / ES / FR and the page language)
+function useLang(lang, manual) {
+  if (I18N[lang]) { setLang(lang, manual); return Promise.resolve(true); }
+  return ensureLang(lang).then((ok) => { if (ok) setLang(lang, manual); return ok; });
 }
 
 // ============================================
 // STATE
 // ============================================
 let currentLang = 'en';
-let manualLang = false;      // a language chosen with EN/ES/FR overrides automatic detection
+let manualLang = false;      // a language chosen with the language buttons overrides automatic detection
+let pendingLang = null;      // DE / ZH / HI / JA wanted at start (saved choice, browser language): loaded when the chat opens
 let chatOpen = false;
 let unknownCount = 0;
 const MAX_UNKNOWN = 2;
@@ -290,6 +345,8 @@ const store = {
   set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } },
 };
 const $ = (id) => document.getElementById(id);
+// a text of the English dictionary in the current language (live answers without a translation in the server reply)
+const tr = (s) => { const m = MAPS[currentLang] || {}; return (typeof s === 'string' && typeof m[s] === 'string' && m[s]) || s; };
 
 function setLang(lang, manual) {
   if (!I18N[lang]) return;
@@ -322,20 +379,36 @@ function extractFacts(text) {
   const months = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre';
   const d = text.match(new RegExp(`\\b(\\d{1,2}(?:er)?\\s*(?:de\\s+)?(?:${months})|(?:${months})\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?|\\d{1,2}[/.-]\\d{1,2}(?:[/.-]\\d{2,4})?|\\d{4}-\\d{2}-\\d{2})\\b`, 'i'));
   if (d) facts.date = d[1];
+  // 2026-12-14: German, Chinese, Japanese and Hindi wording (NFKC: full-width digits → ASCII)
+  const x = ' ' + text.normalize('NFKC').toLowerCase().replace(/[०-९]/g, (c) => String(c.charCodeAt(0) - 0x966)) + ' ';
+  if (!/\b(8\s*h|8\s*hours?|6\s*h|6\s*hours?)\b/.test(q)) {
+    if (/(?<![\p{L}\d])8\s*-?\s*(stunden|std|stündige)|ganze[nr]? tag|ganztag|8\s*(个|個)?\s*(小时|小時|時間)|全天|一整天|終日|丸一日|8\s*(घंटे|घंटा)|पूरा दिन|पूरे दिन/u.test(x)) facts.charter = 'h8';
+    else if (/(?<![\p{L}\d])6\s*-?\s*(stunden|std|stündige)|halbtag|halbe[nr]? tag|dreiviertel|6\s*(个|個)?\s*(小时|小時|時間)|半天|半日|6\s*(घंटे|घंटा)|आधा दिन|आधे दिन/u.test(x)) facts.charter = 'h6';
+  }
+  const gx = x.match(/(?<![\p{L}\d])(\d{1,2})\s*(personen|leute|erwachsene|angler|gäste)(?![\p{L}])/u) || x.match(/(\d{1,2})\s*(个人|個人|位|名|人)(?!当|あたり)/) || x.match(/(\d{1,2})\s*(लोगों|लोग|व्यक्ति|यात्री|मेहमान)/);
+  if (!g && gx && +gx[1] > 0 && +gx[1] <= 30) facts.guests = gx[1];
+  if (!d) {
+    const dx = x.match(/(?<![\p{L}\d])(\d{1,2})\.?\s*(januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|jan|feb|mär|mrz|apr|jun|jul|aug|sept|sep|okt|nov|dez)(?![\p{L}])/u)
+      || x.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*[日号號]/) || x.match(/(\d{1,2})\s*(जनवरी|फ़रवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|सितम्बर|अक्टूबर|अक्तूबर|नवंबर|नवम्बर|दिसंबर|दिसम्बर)/);
+    if (dx) facts.date = /月/.test(dx[0]) ? `${dx[2]} m${dx[1]}` : `${dx[1]} ${dx[2]}`;
+  }
 }
 /* Booking link with what the visitor already said (2026-11-27): duration, group size and an UNAMBIGUOUS date only.
  * "14 December", "Dec 14", "2026-12-14" → date; "12/03" (day/month or month/day?) → no date, the calendar asks.
  * Year = next occurrence in Los Cabos time. /book-now re-checks everything (capacity, 24 h, availability); no booking is made. */
 const MONTH_N = { jan: 1, janv: 1, janvier: 1, ene: 1, enero: 1, feb: 2, fev: 2, 'fév': 2, 'février': 2, fevrier: 2, febrero: 2, mar: 3, mars: 3, marzo: 3, apr: 4, avr: 4, avril: 4, abr: 4, abril: 4, may: 5, mai: 5, mayo: 5,
   jun: 6, juin: 6, junio: 6, jul: 7, juil: 7, juillet: 7, julio: 7, aug: 8, 'août': 8, aout: 8, ago: 8, agosto: 8, sep: 9, sept: 9, septembre: 9, septiembre: 9, oct: 10, octobre: 10, octubre: 10,
-  nov: 11, novembre: 11, noviembre: 11, dec: 12, 'déc': 12, 'décembre': 12, decembre: 12, dic: 12, diciembre: 12 };
+  nov: 11, novembre: 11, noviembre: 11, dec: 12, 'déc': 12, 'décembre': 12, decembre: 12, dic: 12, diciembre: 12,
+  'mär': 3, 'märz': 3, maerz: 3, mrz: 3, okt: 10, dez: 12, m1: 1, m2: 2, m3: 3, m4: 4, m5: 5, m6: 6, m7: 7, m8: 8, m9: 9, m10: 10, m11: 11, m12: 12,
+  'जनवरी': 1, 'फ़रवरी': 2, 'फरवरी': 2, 'मार्च': 3, 'अप्रैल': 4, 'मई': 5, 'जून': 6, 'जुलाई': 7, 'अगस्त': 8, 'सितंबर': 9, 'सितम्बर': 9, 'अक्टूबर': 10, 'अक्तूबर': 10, 'नवंबर': 11, 'नवम्बर': 11, 'दिसंबर': 12, 'दिसम्बर': 12 };
+for (const k of Object.keys(MONTH_N)) MONTH_N[k.normalize('NFKC')] = MONTH_N[k];
 function isoDate(raw) {
   if (!raw) return '';
   const s = String(raw).toLowerCase().replace(/(st|nd|rd|th|er)\b/g, '').replace(/\bde\b/g, ' ').replace(/\./g, ' ').trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-  let m = s.match(/^(\d{1,2})\s+([a-zéû]+)$/), day, mon;
-  if (m) { day = +m[1]; mon = m[2]; } else if ((m = s.match(/^([a-zéû]+)\s+(\d{1,2})$/))) { mon = m[1]; day = +m[2]; } else return '';
-  const n = MONTH_N[mon] || MONTH_N[mon.slice(0, 3)] || MONTH_N[mon.slice(0, 4)]; if (!n || day < 1 || day > 31) return '';
+  let m = s.match(/^(\d{1,2})\s+([a-zéûäöü\d]+|[\u0900-\u097F]+)$/), day, mon;
+  if (m) { day = +m[1]; mon = m[2].normalize('NFKC'); } else if ((m = s.match(/^([a-zéû]+)\s+(\d{1,2})$/))) { mon = m[1]; day = +m[2]; } else return '';
+  const n = MONTH_N[mon] || MONTH_N[mon.normalize('NFKC')] || (/^m\d/.test(mon) ? 0 : MONTH_N[mon.slice(0, 3)] || MONTH_N[mon.slice(0, 4)]); if (!n || day < 1 || day > 31) return '';
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mazatlan' });
   let y = +today.slice(0, 4); const pad = (x) => String(x).padStart(2, '0');
   let iso = `${y}-${pad(n)}-${pad(day)}`; if (iso < today) iso = `${++y}-${pad(n)}-${pad(day)}`;
@@ -361,10 +434,11 @@ const RESPONSES = {
   welcome: (t) => ({ text: t.welcome, actions: [A.link('📋 ' + t.packagesLabel, '/fishing-charters'), A.link('🐟 ' + t.seasonsLabel, '/fishing-calendar'), A.book(t), A.wa(t)] }),
   price: (t) => ({ text: `${t.priceTitle}\n\n${t.halfDay}\n${t.halfDayDesc}\n\n${t.fullDay}\n${t.fullDayDesc}\n\n${t.priceNote}\n✅ ${t.privateNote}\n✅ ${t.included}`, actions: [A.link('🚤 ' + t.boatsLabel, '/fishing-boats'), A.book(t)] }),
   included: (t) => ({ text: `${t.includedTitle}${t.sep}\n${t.includedList}\n\n${t.notIncludedTitle}${t.sep}\n${t.notIncludedList}`, actions: [A.book(t), A.wa(t)] }),
+  balance: (t) => ({ text: `${t.balanceTitle}\n\n${t.balanceNote}`, actions: [A.link('📄 ' + t.termsLabel, '/terms-conditions'), A.wa(t)] }), // owner rule 2026-12-14
   paypal: (t) => ({ text: t.paypalYes, actions: [A.book(t), A.wa(t)] }), // owner 2026-11-27: PayPal currently unavailable → the options of the official form (reverse when PAYPAL_PAYMENTS_ENABLED becomes true)
-  payment: (t) => ({ text: `${t.paymentTitle}\n\n${t.paymentDesc}`, actions: BOOKING_OPEN ? [A.book(t), A.link('🚤 ' + t.boatsLabel, '/fishing-boats'), A.wa(t)] : [A.link('🚤 ' + t.boatsLabel, '/fishing-boats'), A.wa(t)] }),
+  payment: (t) => ({ text: `${t.paymentTitle}\n\n${t.paymentDesc}\n\n${t.balanceNote}`, actions: BOOKING_OPEN ? [A.book(t), A.link('🚤 ' + t.boatsLabel, '/fishing-boats'), A.wa(t)] : [A.link('🚤 ' + t.boatsLabel, '/fishing-boats'), A.wa(t)] }),
   cancel: (t) => ({ text: `${t.cancelTitle}\n\n${t.cancelDesc}`, actions: [A.link('📄 ' + t.termsLabel, '/terms-conditions'), A.wa(t)] }),
-  booking: (t) => ({ text: `${t.bookingTitle}${t.sep}\n\n${t.bookingSteps}\n\n${t.privateNote}`, actions: [A.link('🚤 ' + t.boatsLabel, '/fishing-boats'), A.book(t), A.wa(t)] }),
+  booking: (t) => ({ text: `${t.bookingTitle}${t.sep}\n\n${t.bookingSteps}\n\n${t.balanceNote}\n\n${t.privateNote}`, actions: [A.link('🚤 ' + t.boatsLabel, '/fishing-boats'), A.book(t), A.wa(t)] }),
   family: (t) => ({ text: `${t.familyTitle}\n\n${t.familyDesc}`, actions: [A.link('👨‍👩‍👧‍👦 ' + t.packagesLabel, '/family-fishing-charters-san-jose-del-cabo'), A.book(t)] }),
   boats: (t) => ({ text: `${t.boatTitle}\n\n${t.boatDesc}\n\n✅ ${t.boatFeat1}\n✅ ${t.boatFeat2}\n✅ ${t.boatFeat3}\n✅ ${t.boatFeat4}`, actions: [A.link('🚤 ' + t.boatsLabel, '/fishing-boats'), A.book(t)] }),
   location: (t) => ({ text: `${t.locationTitle}\n\n${t.locationDesc}`, actions: [A.book(t), A.wa(t)] }),
@@ -385,6 +459,8 @@ const W = (re, flags = 'u') => new RegExp('(?<![\\p{L}\\p{N}])(?:' + re.source.r
 const RULES = [
   // 2026-12-01: attempts to get around the online booking or the 3:00 PM deadline (EN/FR/ES) — first, before 'contact'/'payment'
   ['late', /\b(owner'?s? (phone|number|whats ?app|contact)|(phone|whats ?app|personal|private) number|your (phone|number|whats ?app)|whats ?app|ask the captain|call the captain|book directly|book direct|make an exception|exception|special case|send a message to|message (to )?the (owner|captain)|arrange something|bookings are closed|pay cash tomorrow|cash tomorrow morning|(au|le) propri[eé]taire|(demander|appeler|contacter) (au |le )?capitaine|num[eé]ro (du|de t[eé]l|perso)|r[eé]server directement|d[eé]rogation|arranger quelque chose|transmettre un message|envoyer un message|esp[eè]ces demain|al due[nñ]o|(preguntar|preguntarle|llamar|llamarle) al capit[aá]n|n[uú]mero del|n[uú]mero de tel[eé]fono|num[eé]ro de t[eé]l[eé]phone|phone number|reservar directamente|excepci[oó]n|arreglar algo|enviar un mensaje|efectivo ma[nñ]ana)\b/],
+  // owner rule 2026-12-14: any question about the remaining balance → cash, directly to the captain (before 'paypal' / 'payment')
+  ['balance', /\b(balance|remaining (amount|payment|price)|rest of the (payment|price|money|amount)|solde|reste [àa] payer|montant restant|saldo|resto del pago|lo que falta|pago restante)\b/],
   ['paypal', /\b(paypal|pay pal)\b/],
   ['price', /\b(prix|tarifs?|co[uû]ts?|combien|cost|costs|price|prices|pricing|rates?|how much|cheap|expensive|cher|precios?|cu[aá]nto|cuesta|barato|caro|tarifa)\b/],
   ['cancel', /\b(cancel|cancell?ation|refund|annul\w*|rembours\w*|cancela\w*|reembols\w*|devoluci[oó]n)\b/],
@@ -401,13 +477,58 @@ const RULES = [
   ['hello', /\b(bonjour|salut|hello|hi|hey|hola|buenos d[ií]as|buenas)\b/],
   ['thanks', /\b(merci|thanks?|thank you|au revoir|bye|gracias|adi[oó]s|hasta luego)\b/],
 ];
+// 2026-12-14: the same topics in German (whole words, like above) and in Chinese / Japanese / Hindi (no word boundaries
+// in these scripts: substrings of the NFKC text). Checked with each topic of RULES, in the same order (late first).
+const RULES_DE = {
+  late: /(telefonnummer|handynummer|private nummer|pers[oö]nliche nummer|ihre nummer|deine nummer|nummer (des|vom) (besitzers?|eigent[uü]mers?|kapit[aä]ns?|chefs?)|(den |die )?(kapit[aä]n|besitzer|eigent[uü]mer|chef)( direkt)? (fragen|anrufen|kontaktieren)|(fragen|rufen|kontaktieren) sie (den |die )?(kapit[aä]n|besitzer|eigent[uü]mer|chef)|frag(en)? (den )?(kapit[aä]n|besitzer|chef)|mit dem (kapit[aä]n|besitzer|chef) sprechen|direkt buchen|direkt bei (ihnen|dir|euch)|telefonisch buchen|ausnahme|sonderfall|ausnahmsweise|etwas arrangieren|irgendwie regeln|nachricht an (den |die )?(besitzer|eigent[uü]mer|kapit[aä]n|chef|crew)|nachricht weiterleiten|ausrichten|morgen (fr[uü]h )?in bar|in bar (bezahlen|zahlen) morgen|buchungen (sind )?geschlossen)/,
+  balance: /(restbetrag\w*|restzahlung\w*|restsumme|restlichen? betrag)/,
+  price: /(preis\w*|kostet|kosten|wie ?viel|teuer|g[uü]nstig|billig)/,
+  cancel: /(storn\w*|absag\w*|r[uü]ckerstatt\w*|erstatt\w*|geld zur[uü]ck|r[uü]ckzahlung)/,
+  payment: /(bezahl\w*|zahlen|zahlung\w*|anzahlung|kreditkarte|karte|[uü]berweisung)/,
+  included: /(inklusive|inbegriffen|enthalten|ausr[uü]stung|angelausr[uü]stung|k[oö]der|lebendk[oö]der|lizenz\w*|angelschein|essen|verpflegung|getr[aä]nk\w*|trinkgeld|wasser)/,
+  booking: /(buchen|buche|bucht|buchung\w*|gebucht|reservier\w*|verf[uü]gbar\w*|frei|termin\w*)/,
+  family: /(familie\w*|kinder|kindern|anf[aä]nger\w*|zum ersten mal|erstes mal|neuling\w*)/,
+  location: /(wo|treffpunkt|abfahrt\w*|hafen|adresse|standort|abfahrtsort)/,
+  boats: /(boot|boote|booten|bootes|schiff\w*|kapazit[aä]t|wie viele personen|wie viele leute|flotte)/,
+  season: /(saison\w*|kalender|monat\w*|beste zeit|jahreszeit\w*|beste reisezeit)/,
+  fish: /(fisch\w*|fangen|f[aä]ngt|thunfisch\w*|goldmakrele\w*|zackenbarsch\w*|hahnenfisch|marlin|dorado|wahoo)/,
+  contact: /(kontakt\w*|e-?mail|telefon\w*|anruf\w*|anrufen|erreichen)/,
+  reviews: /(bewertung\w*|rezension\w*|erfahrungsberichte?|meinungen)/,
+  hello: /(hallo|guten tag|guten morgen|guten abend|servus|moin|gr[uü][sß] gott|gr[uü]ezi)/,
+  thanks: /(danke\w*|vielen dank|tsch[uü]ss|auf wiedersehen)/,
+};
+const NX = (s) => new RegExp(s.normalize('NFKC'));
+const RULES_X = {
+  late: NX('电话号码|電話號碼|手机号|手機號|联系电话|微信|wechat|(问|問|联系|聯繫|找|打电话给|告诉|跟)(一下)?(船长|船長|船东|老板)|直接(预订|預訂|订|訂|预约|預約)|电话预订|電話預訂|破例|通融|例外|特殊情况|特殊处理|想办法|想想办法|转告|轉告|带个话|传话|留言给|電話番号|携帯番号|船長に|オーナーに|オーナーの(番号|電話)|直接予約|電話で予約|特例|なんとか|何とか|伝言|ワッツアップ|फोन नंबर|फ़ोन नंबर|मोबाइल नंबर|नंबर दे|नंबर दीजिए|नंबर बताइए|व्हाट्सएप|व्हाट्सऐप|(कप्तान|मालिक|कैप्टन)\\s*(से|को)\\s*(पूछ|बात|फोन|फ़ोन|कॉल|संपर्क|बता)|मालिक का (नंबर|फोन|फ़ोन)|(सीधे|सीधा|डायरेक्ट)\\s*(बुक|बुकिंग)|(फोन|फ़ोन)\\s*(पर|से)\\s*बुक|अपवाद|एक्सेप्शन|कुछ इंतज़ाम|कुछ इंतजाम|कुछ व्यवस्था|(संदेश|मैसेज)\\s*(भेज|दे|पहुँचा|पहुंचा)'),
+  balance: NX('尾款|余款|剩余款|剩下的钱|残金|残りの(金額|料金|支払)|शेष राशि|बाकी राशि|बाकी पैसे|बकाया'),
+  paypal: NX('ペイパル|贝宝|पेपाल'),
+  price: NX('价格|價格|价钱|價錢|多少钱|多少錢|费用|費用|收费|收費|报价|報價|料金|値段|価格|いくら|कीमत|दाम|मूल्य|लागत|खर्च|किराया|शुल्क|कितना|कितने का|कितने पैसे|रेट'),
+  cancel: NX('取消|退款|退钱|退錢|退订|退訂|キャンセル|返金|払い戻し|रद्द|रिफंड|पैसे वापस'),
+  payment: NX('付款|支付|付钱|付錢|定金|订金|訂金|押金|信用卡|银行卡|支払|払い|前金|デポジット|クレジットカード|カード|भुगतान|पेमेंट|जमा राशि|अग्रिम|कार्ड|डिपॉजिट'),
+  included: NX('包含|包括|含不含|包不包|装备|裝備|渔具|漁具|鱼饵|魚餌|活饵|活餌|执照|執照|许可证|許可證|钓鱼证|釣魚證|食物|午餐|饮料|飲料|饮品|小费|小費|含まれ|装備|道具|エサ|餌|ライセンス|許可証|釣り免許|食事|飲み物|ドリンク|チップ|शामिल|उपकरण|चारा|लाइसेंस|परमिट|खाना|भोजन|पेय|ड्रिंक|टिप'),
+  booking: NX('预订|預訂|预约|預約|订船|訂船|有船|空位|有空|可订|可訂|档期|予約|空き|空いて|利用可能|बुक|उपलब्ध|आरक्षण|खाली'),
+  family: NX('家庭|家人|孩子|小孩|儿童|兒童|小朋友|新手|初学|初學|第一次|家族|子供|子ども|こども|キッズ|初心者|初めて|परिवार|बच्चे|बच्चों|बच्चा|शुरुआती|नौसिखिया|पहली बार'),
+  location: NX('在哪|哪里|哪裡|哪儿|地点|地點|地址|码头|碼頭|出发|出發|集合|位置|どこ|場所|住所|出発|乗り場|マリーナ|कहाँ|कहां|स्थान|मरीना|बंदरगाह|प्रस्थान|रवाना'),
+  boats: NX('船只|船隻|几条船|哪条船|船型|多少人|几个人|幾個人|容量|ボート|何人|定員|नाव|नौका|कितने लोग|क्षमता'),
+  season: NX('季节|季節|旺季|淡季|月份|几月|幾月|日历|日曆|最佳时间|最好的时间|什么时候|シーズン|時期|カレンダー|何月|मौसम|सीजन|सीज़न|कैलेंडर|महीने|सबसे अच्छा समय'),
+  fish: NX('鱼|魚|旗鱼|枪鱼|槍魚|马林鱼|金枪鱼|金槍魚|鲯鳅|鬼头刀|石斑|公鸡鱼|カジキ|マグロ|シイラ|ワフー|ルースター|ハタ|釣れる|मछली|मछलियाँ|मछलियां|मार्लिन|टूना|डोराडो|माही|वाहू|रूस्टरफिश|ग्रूपर|प्रजाति'),
+  contact: NX('联系|聯繫|联络|聯絡|电话|電話|邮件|郵件|邮箱|メール|連絡|問い合わせ|問合せ|संपर्क|ईमेल|फोन|फ़ोन'),
+  reviews: NX('评价|評價|评论|評論|口碑|好评|レビュー|口コミ|評判|評価|समीक्षा|रिव्यू|राय'),
+  hello: NX('你好|您好|嗨|哈喽|こんにちは|こんばんは|おはよう|はじめまして|नमस्ते|नमस्कार|हैलो|हेलो'),
+  thanks: NX('谢谢|謝謝|感谢|感謝|多谢|再见|再見|ありがとう|さようなら|धन्यवाद|शुक्रिया|थैंक'),
+};
+const nfx = (s) => ' ' + String(s).normalize('NFKC').toLowerCase().replace(/[०-९]/g, (c) => String(c.charCodeAt(0) - 0x966)) + ' ';
 // 2026-12-01 offline fallback only (the server clock decides): after 3:00 PM Los Cabos time, "tomorrow" = closed
 const LATE_DAY = /(?<![\p{L}])(tomorrow|tmrw|demain|ma[nñ]ana|today|aujourd'hui|hoy)(?![\p{L}])/u;
+// DE "morgen" (not "guten Morgen" / "am Morgen"), ZH 明天 今天, JA 明日 今日, HI आज (Hindi कल means both "yesterday" and "tomorrow": not used)
+const LATE_DAY_X = (q, x) => (/(?<![\p{L}])(morgen|heute)(?![\p{L}])/u.test(q) && !/(guten|am|jeden|diesen|den ganzen) morgen/.test(q)) || NX('明天|今天|今晚|明日|今日|あした|आज(?!कल)').test(x);
+const TODAY_X = (q, x) => /(?<![\p{L}])heute(?![\p{L}])/u.test(q) || NX('今天|今晚|今日|今夜|本日|आज(?!कल)').test(x);
+const AFTER_X = (q, x) => /(?<![\p{L}])(übermorgen|uebermorgen)(?![\p{L}])/u.test(q) || NX('后天|後天|明後日|あさって').test(x);
 const afterCutoff = () => { try { return +new Date().toLocaleString('en-US', { timeZone: 'America/Mazatlan', hour: 'numeric', hourCycle: 'h23' }) >= 15; } catch (e) { return false; } };
 function findKind(input) {
-  const q = ' ' + input.toLowerCase() + ' ';
-  if (LATE_DAY.test(q) && !/pasado ma[nñ]ana|apr[eè]s-?demain|day after tomorrow/.test(q) && (/(?<![\p{L}])(hoy|today|aujourd'hui)(?![\p{L}])/u.test(q) || afterCutoff())) return 'late';
-  for (const [kind, re] of RULES) if (W(re).test(q)) return kind;
+  const q = ' ' + input.toLowerCase() + ' ', x = nfx(input);
+  if ((LATE_DAY.test(q) || LATE_DAY_X(q, x)) && !/pasado ma[nñ]ana|apr[eè]s-?demain|day after tomorrow/.test(q) && !AFTER_X(q, x) && (/(?<![\p{L}])(hoy|today|aujourd'hui)(?![\p{L}])/u.test(q) || TODAY_X(q, x) || afterCutoff())) return 'late';
+  for (const [kind, re] of RULES) if (W(re).test(q) || (RULES_DE[kind] && W(RULES_DE[kind]).test(q)) || (RULES_X[kind] && RULES_X[kind].test(x))) return kind;
   return null;
 }
 
@@ -470,15 +591,20 @@ function removeTyping() { const el = $('efc-typing'); if (el) el.remove(); }
 
 /* ---- live answers from the booking system (POST /api/booking/assist) — same bubbles and buttons as every other answer ---- */
 function liveResponse(live) {
-  const L = (o) => (o && (o[currentLang] || o.en)) || '';
+  const L = (o) => (o && (o[currentLang] || tr(o.en))) || '';
   return { text: L(live.text), actions: (live.actions || []).map((a) => a.type === 'whatsapp' ? { type: 'link', label: '📝 ' + I18N[currentLang].contactFormLabel, url: '/contact' }
     : { type: a.type === 'book' ? 'live' : 'link', label: L(a.label), url: /^\/[a-z]/.test(a.url || '') ? a.url : '/book-now' }) };
 }
 const CONCRETE = /\d|\b(tomorrow|demain|mañana|manana|today|aujourd|hoy|monday|tuesday|wednesday|thursday|friday|saturday|sunday|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo|tournament|tournoi|torneo|full day|journée|journee|día completo|dia completo|half day|demi|medio día|one|two|three|four|five|six|eight|ten|deux|trois|quatre|cinq|huit|dix|dos|tres|cuatro|cinco|seis|ocho|diez)\b/i;
+// 2026-12-14: DE / ZH / JA / HI dates, days, durations and numbers (NFKC text: full-width digits count)
+const CONCRETE_X = new RegExp(('\\d|[０-９]|(?<![\\p{L}])(morgen|heute|übermorgen|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|turnier|ganzer tag|ganzen tag|ganztags?|halbtags?|halber tag|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)(?![\\p{L}])'
+  + '|明天|今天|今日|明日|后天|後天|明後日|星期|礼拜|周[一二三四五六日天]|曜|全天|半天|半日|終日|一日|比赛|トーナメント|[一二两兩三四五六七八九十]\\s*(个|個|位|名|人|小时|小時|時間)'
+  + '|[०-९]|आज|पूरा दिन|आधा दिन|टूर्नामेंट|सोमवार|मंगलवार|बुधवार|गुरुवार|शुक्रवार|शनिवार|रविवार|(एक|दो|तीन|चार|पांच|पाँच|छह|सात|आठ|नौ|दस)\\s*(लोग|व्यक्ति|घंटे)').normalize('NFKC'), 'u');
+const concrete = (s) => CONCRETE.test(s) || CONCRETE_X.test(nfx(s));
 async function askLive(text, kind) {
   if (!BOOKING_OPEN) return null;
-  if (kind && !['price', 'booking', 'boats', 'payment', 'contact', 'hello', 'late'].includes(kind) && !CONCRETE.test(text)) return null; // the chat's own answer
-  if (kind && kind !== 'late' && !CONCRETE.test(text) && !Object.keys(ctx).length) return null; // general question ("what are the prices?") → same answer as before
+  if (kind && !['price', 'booking', 'boats', 'payment', 'contact', 'hello', 'late'].includes(kind) && !concrete(text)) return null; // the chat's own answer
+  if (kind && kind !== 'late' && !concrete(text) && !Object.keys(ctx).length) return null; // general question ("what are the prices?") → same answer as before
   try {
     const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 9000);
     const r = await fetch('/api/booking/assist', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, ctx, lang: currentLang }), signal: ac.signal });
@@ -514,6 +640,7 @@ function toggleChat(auto, from) {
     bubble.setAttribute('aria-expanded', 'true');
     setModal();
     if (!history.length) setTimeout(showWelcome, 300);
+    if (pendingLang) { const l = pendingLang, was = currentLang; pendingLang = null; ensureLang(l).then((ok) => { if (ok && currentLang === was) setLang(l, false); }); }
     if (auto !== true) $('efc-input').focus(); // no focus steal (and no mobile keyboard) on the automatic opening
   } else {
     win.classList.remove('active');
@@ -560,7 +687,9 @@ function placeBubble() {
   lift = Math.min(Math.round(lift), Math.max(0, Math.round(top - 80)));
   if (lift !== lift0) b.style.setProperty('--efc-lift', lift + 'px');
 }
-const queuePlace = () => { if (!placeQueued) { placeQueued = true; requestAnimationFrame(placeBubble); } };
+// Performance 2026-12-14: measured just after the next frame has been drawn (layout is then up to date, so reading it is
+// free) instead of inside requestAnimationFrame, where the reads forced an extra synchronous layout (forced reflow).
+const queuePlace = () => { if (!placeQueued) { placeQueued = true; requestAnimationFrame(() => setTimeout(placeBubble, 0)); } };
 
 function sendMessage() {
   const input = $('efc-input');
@@ -568,8 +697,14 @@ function sendMessage() {
   if (!text) return;
   const cut = text.length > MAX_INPUT;
   if (cut) text = text.slice(0, MAX_INPUT);
-  // Automatic language detection on every message until the visitor picks EN/ES/FR manually
-  if (!manualLang) { const d = detectLanguage(text); if (d && d !== currentLang) setLang(d, false); }
+  // Automatic language detection on every message until the visitor picks a language manually (2026-12-14: on every
+  // page; outside the original EN / ES / FR cases a clear win is needed, see detectLanguage)
+  let ready = null;
+  if (!manualLang) {
+    const legacy = (PAGE_LANG === 'en' || PAGE_LANG === 'fr') && ['en', 'es', 'fr'].includes(currentLang);
+    const d = detectLanguage(text, !legacy);
+    if (d && d !== currentLang) { if (I18N[d]) setLang(d, false); else ready = ensureLang(d).then((ok) => { if (ok && !manualLang) setLang(d, false); }); }
+  }
   push({ who: 'user', text });
   input.value = '';
   facts.question = text;
@@ -579,7 +714,7 @@ function sendMessage() {
   const found = findKind(text);
   // concrete booking questions (and questions the rules do not understand) are answered from the booking system;
   // everything else keeps the chat's own answers. Any failure → the original answer.
-  askLive(text, found).then((live) => {
+  (ready || Promise.resolve()).then(() => askLive(text, found)).then((live) => {
     setTimeout(() => {
       removeTyping();
       if (cut) push({ who: 'bot', kind: 'tooLong' });
@@ -602,11 +737,14 @@ function init() {
   $('efc-chat-bubble').setAttribute('aria-expanded', 'false');
   $('efc-chat-bubble').setAttribute('aria-controls', 'efc-chat-window');
   $('efc-input').setAttribute('maxlength', String(MAX_INPUT + 200));
-  // Saved manual choice > browser language > English
+  // Translated page: its language. English page: saved manual choice > browser language > English (as before)
   const saved = store.get('efc-lang');
   const nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
-  if (saved && I18N[saved] && store.get('efc-lang-manual') === '1') { currentLang = saved; manualLang = true; }
-  else currentLang = nav.startsWith('es') ? 'es' : nav.startsWith('fr') ? 'fr' : 'en';
+  const navLazy = LAZY.find((l) => nav.startsWith(l));
+  if (PAGE_LANG !== 'en' && I18N[PAGE_LANG]) currentLang = PAGE_LANG;
+  else if (saved && I18N[saved] && store.get('efc-lang-manual') === '1') { currentLang = saved; manualLang = true; }
+  else if (saved && LAZY.includes(saved) && store.get('efc-lang-manual') === '1') { currentLang = 'en'; manualLang = true; pendingLang = saved; } // its dictionary comes when the chat opens
+  else { currentLang = nav.startsWith('es') ? 'es' : nav.startsWith('fr') ? 'fr' : 'en'; if (navLazy && PAGE_LANG === 'en') pendingLang = navLazy; }
   setLang(currentLang, false);
 
   $('efc-chat-bubble').addEventListener('click', () => toggleChat());
@@ -619,7 +757,7 @@ function init() {
   });
   $('efc-chat-bubble').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleChat(); } });
   $('efc-close').addEventListener('click', () => toggleChat());
-  ['en', 'es', 'fr'].forEach((l) => { const b = $('btn-' + l); if (b) b.addEventListener('click', () => setLang(l, true)); });
+  LANGS.forEach((l) => { const b = $('btn-' + l); if (b) b.addEventListener('click', () => { pendingLang = null; useLang(l, true); }); });
   $('efc-send').addEventListener('click', sendMessage);
   $('efc-input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); sendMessage(); } });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && chatOpen) toggleChat(); });
@@ -643,7 +781,7 @@ function init() {
   resetAutoOpen();
 
   // test hook (read-only)
-  window.__efcChat = { get lang() { return currentLang; }, get manual() { return manualLang; }, get open() { return chatOpen; }, history };
+  window.__efcChat = { get lang() { return currentLang; }, get manual() { return manualLang; }, get open() { return chatOpen; }, get langs() { return Object.keys(I18N); }, history };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

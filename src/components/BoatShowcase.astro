@@ -113,6 +113,7 @@ const sizes = '(min-width: 980px) 50vw, 100vw';
 </style>
 
 <script>
+  import { t } from '../lib/t';
   // Slideshows (owner, 2026-11-09). One controller per slideshow, ONE timer at most (re-armed only by schedule()).
   // Auto-advance every 3 s only while: ≥35 % on screen, tab visible, not paused with the Pause button, no manual
   // interaction in the last 8 s, no "reduce motion", more than one photo. Manual = arrows, dots, keyboard, or the
@@ -176,7 +177,7 @@ const sizes = '(min-width: 980px) 50vw, 100vw';
     play?.addEventListener('click', () => {
       paused = !paused;
       play.setAttribute('aria-pressed', String(paused));
-      play.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+      play.setAttribute('aria-label', paused ? t('Play slideshow') : t('Pause slideshow'));
       holdUntil = 0; schedule();
     });
     new IntersectionObserver((es) => { const e = es[es.length - 1]; const v = e.isIntersecting && e.intersectionRatio >= 0.34; if (v !== visible) { visible = v; if (v) eager(i + 1); schedule(); } }, { threshold: [0, 0.35] }).observe(ss);

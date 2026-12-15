@@ -37,10 +37,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned by SHA, Fort Knox 2026-12-13)
         with: { ref: main, persist-credentials: false }
       - name: Restore state
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0 (pinned by SHA)
         with:
           path: .gsc-state
           key: gsc-state-${{ github.run_id }}
@@ -48,7 +48,7 @@ jobs:
       - name: Google sign-in (Workload Identity Federation, no key)
         id: google
         continue-on-error: true
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2.1.13 (pinned by SHA)
         with:
           workload_identity_provider: ${{ env.GCP_WIF_PROVIDER }}
           service_account: ${{ env.GCP_SERVICE_ACCOUNT }}
@@ -62,7 +62,7 @@ jobs:
         run: node scripts/gsc.mjs .gsc-state/state.json
       - name: Save state
         if: always()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0 (pinned by SHA)
         with:
           path: .gsc-state
           key: gsc-state-${{ github.run_id }}

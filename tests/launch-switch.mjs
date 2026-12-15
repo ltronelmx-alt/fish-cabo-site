@@ -4,6 +4,7 @@
 // /booking-admin + readiness work before the launch, the Stripe webhook stays reachable.
 // Usage: node tests/launch-switch.mjs   (takes a few minutes; leaves dist/ as a STAGING build)
 import { spawn, execSync } from 'node:child_process';
+import { createHmac } from 'node:crypto';
 import { readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
@@ -21,15 +22,37 @@ function build(open, card = false) {
   execSync('npm run build:prod', { stdio: 'ignore' });
 }
 async function start(extra = []) {
-  rmSync('/tmp/wp-launch', { recursive: true, force: true });
+  rmSync('/tmp/wp-launch', { recursive: true, force: true }); twoFa = null;
   const p = spawn('npx', ['wrangler', 'dev', '--local', '--port', String(PORT), '--persist-to', '/tmp/wp-launch', ...['ADMIN_PASSWORD:' + PASS, 'CONTACT_TO:owner@example.test', 'STRIPE_WEBHOOK_SECRET:whsec_launch_test', ...extra].flatMap((v) => ['--var', v])], { stdio: 'ignore', detached: true });
   for (let i = 0; i < 60; i++) { try { if ((await fetch(BASE + '/')).ok) return p; } catch {} await sleep(1000); }
   throw new Error('wrangler dev did not start');
 }
 const stop = async (p) => { try { process.kill(-p.pid); } catch {} await sleep(1500); };
+// 2026-12-14 (Fort Knox): a PRODUCTION Worker refuses the admin API until two-factor authentication is set up, and the
+// ADMIN_2FA_DISABLED bypass is ignored in production by design. The test therefore enrols 2FA exactly like the owner
+// (password → 2fa-setup → 2fa-enable with a real TOTP code) and then signs in with password + code. Nothing is weakened:
+// the same readiness assertions run, now behind the full production login.
+const b32d = (s) => { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; let bits = '', out = []; for (const c of s.replace(/[\s=]/g, '').toUpperCase()) bits += A.indexOf(c).toString(2).padStart(5, '0'); for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2)); return Buffer.from(out); };
+const totp = (secret, step) => { const m = Buffer.alloc(8); m.writeBigUInt64BE(BigInt(step)); const h = createHmac('sha1', b32d(secret)).update(m).digest(); const o = h[19] & 15; return String((((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1e6).padStart(6, '0'); };
+let twoFa = null; // { port-run: secret } — one fresh database per start(), so enrolment happens once per server
+const H = { 'content-type': 'application/json', 'x-efc-admin': '1', origin: BASE };
+async function login(code) {
+  const r = await fetch(BASE + '/api/admin/login', { method: 'POST', headers: H, body: JSON.stringify({ password: PASS, ...(code ? { code } : {}) }) });
+  return { r, cookie: (r.headers.get('set-cookie') || '').split(';')[0] };
+}
 async function adminGet(path) {
-  const r = await fetch(BASE + '/api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json', 'x-efc-admin': '1', origin: BASE }, body: JSON.stringify({ password: PASS }) });
-  const cookie = (r.headers.get('set-cookie') || '').split(';')[0];
+  const step = () => Math.floor(Date.now() / 30000);
+  if (!twoFa) {
+    const { cookie } = await login();
+    const s = await fetch(BASE + '/api/admin/2fa-setup', { method: 'POST', headers: { ...H, cookie }, body: '{}' }).then((x) => x.json());
+    const en = await fetch(BASE + '/api/admin/2fa-enable', { method: 'POST', headers: { ...H, cookie }, body: JSON.stringify({ code: totp(s.secret, step()) }) }).then((x) => x.json());
+    if (!s.ok || !en.ok) throw new Error('2FA enrolment failed: ' + JSON.stringify({ s: s.ok, en }));
+    twoFa = { secret: s.secret, used: step() };
+  }
+  // a code already used is refused (replay protection): take the next time step when needed
+  let st = step(); if (st <= twoFa.used) st = twoFa.used + 1; while (st > step() + 1) await sleep(2000); twoFa.used = st;
+  const { r, cookie } = await login(totp(twoFa.secret, st));
+  if (!r.ok) throw new Error('admin login with 2FA failed: ' + r.status);
   return fetch(BASE + '/api/admin/' + path, { headers: { cookie } }).then((x) => x.json());
 }
 async function chatAnswer(q) {
@@ -65,7 +88,7 @@ async function chatBookLink() {
   const hrefs = await p.locator('#efc-messages .efc-bot').last().locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   await b.close(); return { txt, hrefs };
 }
-const reserveForm = () => { const f = new FormData(); for (const [k, v] of Object.entries({ fname: 'L', lname: 'T', email: 'l@example.test', phone: '+1 555 010 0000', date: new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10), people: '2', duration: '6', boat: 'boat-03', payment: 'stripe', 'cf-turnstile-response': 'x' })) f.append(k, v); return f; };
+const reserveForm = () => { const f = new FormData(); for (const [k, v] of Object.entries({ fname: 'L', lname: 'T', email: 'l@example.test', phone: '+1 555 010 0000', date: new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10), people: '2', duration: '6', boat: 'boat-03', payment: 'stripe', 'cf-turnstile-response': 'x' , balance_policy: 'accepted', balance_policy_version: 'balance-cash-2026-12-14b' /* 2026-12-14: new mandatory cash-balance acceptance (owner rule) */ })) f.append(k, v); return f; };
 
 try {
   // ---------------- switch OFF (state of production until the owner-authorised launch)

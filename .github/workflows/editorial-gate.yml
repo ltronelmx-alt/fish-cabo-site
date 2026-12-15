@@ -1,0 +1,31 @@
+# Fort Knox 2026-12-13 — editorial gate for the Fishing Log agents (prepared; becomes the only way in once the owner
+# applies docs/fort-knox/ruleset-main.json). Agents push to the `editorial` branch instead of main. This job checks that
+# the new commits ONLY touch editorial files and pass the Fishing Log lock, then fast-forwards main. Business code,
+# workflows, config and data can never reach production through this path. ~1 minute per Fishing Log (hosted runner).
+name: Editorial gate (Fishing Logs → main)
+on:
+  push:
+    branches: [editorial]
+permissions:
+  contents: write
+concurrency: { group: editorial-gate, cancel-in-progress: false }
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned by SHA)
+        with: { fetch-depth: 0 }
+      - name: Only editorial files, fast-forward only
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          BASE=$(git merge-base origin/main HEAD)
+          [ "$BASE" = "$(git rev-parse origin/main)" ] || { echo "::error::editorial is not based on the latest main (rebase it)"; exit 1; }
+          BAD=$(git diff --name-only "$BASE" HEAD | grep -vE '^(src/content/fishing-reports/[a-z0-9-]+\.md|media-src/cms/[a-z0-9-]+\.(webp|jpg|jpeg|png)|src/content/fishing-reports/i18n/(fr|de|zh|hi|ja)/[a-z0-9-]+\.md)$' || true)
+          [ -z "$BAD" ] || { echo "::error::files outside the editorial area: $BAD"; exit 1; }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0 (pinned by SHA)
+        with: { node-version: 22 }
+      - name: Fishing Log lock (names, links, duplicates, weights)
+        run: node scripts/check-reports.mjs
+      - name: Publish (fast-forward main)
+        run: git push origin HEAD:refs/heads/main

@@ -258,8 +258,12 @@ const SOCIAL = [
         for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
       }, { rootMargin: '0px 0px -40px 0px' });
       // Arm only cards that are still below the viewport, so nothing already visible ever blinks.
-      ftr.classList.add('is-armed');
-      cards.forEach((c) => { if (c.getBoundingClientRect().top < innerHeight) c.classList.add('is-in'); else io.observe(c); });
+      // Performance 2026-12-14: done when the footer comes near the screen, not during start-up, where measuring the
+      // cards forced a layout of the whole page.
+      // (a card already on screen when this runs — very short pages — simply stays visible, so it can never blink)
+      const arm = () => { ftr.classList.add('is-armed'); cards.forEach((c) => { if (c.getBoundingClientRect().top < innerHeight) { c.style.animation = 'none'; c.classList.add('is-in'); } else io.observe(c); }); };
+      const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { near.disconnect(); arm(); } }, { rootMargin: '0px 0px 600px 0px' });
+      near.observe(ftr);
     }
     if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
       for (const card of cards) {

@@ -2,7 +2,7 @@
 
 > Private sportfishing charters (6 or 8 hours) departing only from Puerto Los Cabos Marina, San José del Cabo, Baja California Sur, Mexico. In business since 2014. Booking is online at https://fish-cabo.com/book-now; bookings close at 3:00 PM (Los Cabos local time) the day before the trip.
 
-Last updated: 2026-12-01
+Last updated: 2026-12-14
 
 ## Key facts
 - Official name: Exotic Fish Cabo (website: fish-cabo.com).
@@ -10,11 +10,23 @@ Last updated: 2026-12-01
 - Departure: Puerto Los Cabos Marina, San José del Cabo (not Cabo San Lucas Marina). Meeting time normally 6:30 AM; a team member welcomes guests at the marina.
 - 10 private boats, from a 23 ft panga to a 44 ft flybridge, for up to 10 guests depending on the boat. Every charter is private (no shared trips).
 - Trip length: private 6-hour (3/4-day) or 8-hour (full-day) charters, depending on the boat.
-- Prices: 6-hour charters from $350 and 8-hour charters from $600. The exact price for a boat and date is shown only on the Book Now page (SHOW MY PRICE).
+- Prices: 6-hour charters from $350 and 8-hour charters from $600, per boat (not per person). The exact price for a boat and date is shown only on the Book Now page (SHOW MY PRICE).
 - Booking: online with real-time availability; bookings close at 3:00 PM (Los Cabos local time) the day before the trip. Deposit paid online (card, Apple Pay or Google Pay through Stripe at the card price, or Wise bank transfer at a lower price with no card processing). Balance paid in cash on the day at the marina; there is no ATM at the marina.
 - Included: captain and crew, rods, reels and basic tackle, bottled water and soft drinks. Fishing licenses (if applicable) and live bait are not included.
+- Release: roosterfish are always released; release of marlin and other billfish is strongly encouraged but not mandatory, within applicable regulations.
 - Bad weather or port closure: the trip is rescheduled; if rescheduling is not possible, a voucher is issued for a future trip. No refunds.
 - Fishing Reports are written from our own trips and from regional fishing conditions around San José del Cabo. No catch is guaranteed.
+
+## Languages
+The whole site is published in six languages with the same facts. English is the reference version (original URLs, no prefix); each page has a translated equivalent linked with hreflang:
+- English: https://fish-cabo.com/
+- Français: https://fish-cabo.com/fr/
+- Deutsch: https://fish-cabo.com/de/
+- 简体中文: https://fish-cabo.com/zh/
+- हिन्दी: https://fish-cabo.com/hi/
+- 日本語: https://fish-cabo.com/ja/
+Captains and crews speak English and Spanish only: the translations are for planning and booking, trips are run in English and Spanish.
+Translated legal pages state which version prevails; they are not certified legal translations.
 
 ## About and planning
 - [About Exotic Fish Cabo](https://fish-cabo.com/about-exotic-fish-cabo): who we are, key facts, how a trip works, policies

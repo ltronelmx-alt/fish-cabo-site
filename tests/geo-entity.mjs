@@ -43,7 +43,9 @@ for (const [slug, h1] of Object.entries(NEW)) {
   t(`${slug}: business entity in graph`, h.includes('"@id":"https://fish-cabo.com/#business","name":"Exotic Fish Cabo"'));
   t(`${slug}: no exact price (only From $350 / From $600)`, !/\$\s?(?!350\b|600\b)\d{2,}/.test(h.replace(/<script[\s\S]*?<\/script>/g, '').replace(/"priceRange":"[^"]*"/g, '')));
   t(`${slug}: no captain/boat name, no founder name`, !/Captain [A-Z][a-z]+|Lo[iï]c/.test(h.replace(/<script[\s\S]*?<\/script>/g, '')));
-  t(`${slug}: linked from the footer of every page`, files.every((f) => fs.readFileSync(f, 'utf8').includes(`href="/${slug}"`)));
+  // 2026-12-14 (EXOTIC International): pages under /fr /de /zh /hi /ja link to their own language version of the page.
+  const langOf = (f) => (path.relative(DIST, f).match(/^(fr|de|zh|hi|ja)\//) || [])[1];
+  t(`${slug}: linked from the footer of every page`, files.every((f) => fs.readFileSync(f, 'utf8').includes(langOf(f) ? `href="/${langOf(f)}/${slug}"` : `href="/${slug}"`)));
 }
 
 // 3. FAQ / CSL direct answers + GEO-009
@@ -97,7 +99,11 @@ for (const [n, h] of [['About', aboutTxt], ['FAQ', faqTxt], ['CSL', csl], ['Comp
 }
 t('About: no distance figure (owner 2026-12-01)', !/\d\s*(miles?|km)\b|half an hour/i.test(aboutTxt));
 const sitemapPages = [...fs.readFileSync(`${DIST}/sitemap.xml`, 'utf8').matchAll(/<loc>https:\/\/fish-cabo\.com(\/[^<]*)<\/loc>/g)].map((m) => m[1]).filter((p) => p !== '/' && !p.startsWith('/fishing-reports/') && !p.startsWith('/cabo-fishing-videos/v/'));
-const missing = sitemapPages.filter((p) => !llms.includes(`https://fish-cabo.com${p})`));
+// 2026-12-14 (EXOTIC International): llms.txt lists the English reference pages and, in its "Languages" section, the root of
+// each translated version (/fr/ /de/ /zh/ /hi/ /ja/); translated pages are reached through hreflang, not listed one by one.
+const LANG = /^\/(fr|de|zh|hi|ja)\//;
+const missing = sitemapPages.filter((p) => !LANG.test(p) && !llms.includes(`https://fish-cabo.com${p})`))
+  .concat(['fr', 'de', 'zh', 'hi', 'ja'].filter((l) => sitemapPages.includes(`/${l}/`) && !llms.includes(`https://fish-cabo.com/${l}/`)).map((l) => `/${l}/`));
 t('llms.txt lists every indexable main page of the sitemap', missing.length === 0, missing.join(' '));
 t('llms.txt: no founder first name, no distance figure', !/Lo[iï]c/i.test(llms) && !/\d\s*(miles?|km)\b/i.test(llms));
 

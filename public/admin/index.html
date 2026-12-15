@@ -9,6 +9,9 @@
 <body>
   <!-- Sveltia CMS (free, open source, Git-based). Content is saved as commits in the GitHub repository;
        Cloudflare rebuilds the site automatically after each change. -->
-  <script src="https://unpkg.com/@sveltia/cms@0.104/dist/sveltia-cms.js"></script>
+  <!-- Fort Knox 2026-12-13: served from our own site (exact version 0.104.3, copied from the official npm package) with an
+       integrity hash, instead of a floating version from a third-party CDN. To upgrade: npm pack @sveltia/cms@<version>,
+       copy dist/sveltia-cms.js here under a new name and update src + integrity. -->
+  <script src="/admin/sveltia-cms-0.104.3.js" integrity="sha384-6rom6IbDYZ1ALFa8Fkbb39/kFvC0EQJjEMHNCa5tphlgSFvPh0dY8Rj+A9Mx+LuH"></script>
 </body>
 </html>

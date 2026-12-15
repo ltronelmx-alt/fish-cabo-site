@@ -13,6 +13,9 @@ import { mkdirSync } from 'node:fs';
 // its keep-alive socket; a request that fails on such a stale socket never reached the Worker, so it is sent once more.
 { const f0 = globalThis.fetch; globalThis.fetch = async (...a) => { try { return await f0(...a); } catch (e) { if (e?.cause?.code === 'UND_ERR_SOCKET') return f0(...a); throw e; } }; }
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
+// 2026-12-14 (balance payment policy, owner rule): the deposit button stays disabled until the separate cash-balance checkbox is
+// ticked — ticked here right before each click, only because the new mandatory checkbox made these clicks fail.
+const tickPolicy = async (p) => { const c = p.locator('#bpol-ok'); if (await c.count() && !(await c.isChecked())) await c.check(); };
 
 const BASE = process.argv[2] || 'http://127.0.0.1:8787';
 const PERSIST = process.env.PERSIST || '/tmp/wpb';
@@ -34,6 +37,7 @@ const srv = http.createServer((req, res) => {
 });
 await new Promise((r) => srv.listen(8788, '127.0.0.1', r));
 
+await fetch(BASE + '/api/booking/boats'); // Fort Knox 2026-12-13: a fresh local database creates its tables on the first API call
 sql('DELETE FROM rate_limits'); // all browser requests share one local IP: start each run with clean per-IP counters
 const RUN = randomBytes(3).toString('hex'); // unique emails per run (the local database keeps earlier runs)
 const browser = await chromium.launch();
@@ -107,7 +111,7 @@ async function journey(label, ctxOpts) {
   await p.goto(`${BASE}/contact`, { waitUntil: 'domcontentloaded' }); await p.goBack({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
   t('Wise chosen, detour to /contact and back → Wise still selected, notice shown again, details kept', (await p.locator('input[name=payment][value=wise]').isChecked()) && (await p.locator('#wise-note').isVisible()) && (await p.inputValue('input[name=fname]')) === 'Ana');
   await admin('block', { boat: 'boat-03', date, block: true, reason: 'test: taken during checkout' });
-  await p.locator('.bk-go').click(); await p.waitForSelector('#qalts:not([hidden])');
+  await tickPolicy(p); await p.locator('.bk-go').click(); await p.waitForSelector('#qalts:not([hidden])');
   const msg = await p.locator('#qmsg').innerText();
   // 2026-11-27: other boats on the same date, duration and group size come first (dates only when no boat fits)
   const alts = await p.locator('#qalts [data-ob]').evaluateAll((els) => els.map((e) => e.getAttribute('data-ob')));
@@ -117,7 +121,7 @@ async function journey(label, ctxOpts) {
   const sum = await p.locator('#sum').innerText(); const newDate = date;
   t('picking another boat re-checks it and goes straight back to the payment step with the same date and details', sum.includes(`#${Number(newBoat.slice(5))} `) && sum.includes(new Date(date + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })) && (await p.inputValue('input[name=fname]')) === 'Ana' && (await p.inputValue('select[name=people]')) === '3', sum);
   await p.locator('input[name=payment][value=wise]').check();
-  await p.locator('.bk-go').click(); await p.waitForURL(/\/book-now\/confirmation/);
+  await tickPolicy(p); await p.locator('.bk-go').click(); await p.waitForURL(/\/book-now\/confirmation/);
   const r = sql(`SELECT date, boat_id, status, people, message FROM reservations WHERE email='ana-${RUN}@example.test'`);
   t('…and the booking is created on the other boat, same date (one reservation)', r.length === 1 && r[0].date === newDate && r[0].boat_id === newBoat && r[0].status === 'AWAITING_PAYMENT_VERIFICATION' && r[0].people === 3 && r[0].message === 'Two kids aboard', JSON.stringify(r));
   await admin('block', { boat: 'boat-03', date, block: false });
@@ -129,12 +133,12 @@ async function journey(label, ctxOpts) {
   const { ctx, p } = await journey('mobile', { ...devices['Pixel 7'] });
   await p.fill('input[name=email]', `ben-${RUN}@example.test`); await p.locator('input[name=email]').dispatchEvent('change');
   await p.locator('input[name=payment][value=stripe]').check();
-  await p.locator('.bk-go').click(); await p.waitForURL(/127\.0\.0\.1:8788\/pay\//);
+  await tickPolicy(p); await p.locator('.bk-go').click(); await p.waitForURL(/127\.0\.0\.1:8788\/pay\//);
   const first = [...sessions.values()].at(-1);
   await p.goBack({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
   t('mobile: back from Stripe → booking restored with a "previous payment not completed" note', (await p.locator('#s-pay').isVisible()) && /previous payment was not completed \(no deposit was taken\)/.test(await p.locator('#pmsg').innerText()) && (await p.inputValue('input[name=fname]')) === 'Ana');
   await p.locator('input[name=payment][value=stripe]').check();
-  await p.locator('.bk-go').click(); await p.waitForURL(/127\.0\.0\.1:8788\/pay\//);
+  await tickPolicy(p); await p.locator('.bk-go').click(); await p.waitForURL(/127\.0\.0\.1:8788\/pay\//);
   const rows = sql(`SELECT status, holds_slot FROM reservations WHERE email='ben-${RUN}@example.test' ORDER BY created_at`);
   t('mobile: retry closes the first checkout (expired at Stripe, released) → exactly one active reservation, one open session', first.status === 'expired' && rows.length === 2 && rows[0].status === 'CANCELED' && rows[0].holds_slot === 0 && rows[1].holds_slot === 1 && [...sessions.values()].filter((s) => s.status === 'open').length === 1, JSON.stringify(rows));
   await ctx.close();

@@ -6,6 +6,7 @@
 // could not be confirmed (PAYMENT_EXCEPTION) — the owner must act (refund or move the date).
 import { cardProvisionUsd } from './pricing';
 import { esc, usd, usdCents, longDate, localDateTime, localToday, addDays } from './util';
+import { tl, longDateIn, localDateTimeIn } from './i18n';
 /** Owner 2026-12-01 (§6): subject/first line of the owner notification for a confirmed booking for tomorrow. */
 export const URGENT_TOMORROW = 'URGENT — NEW BOOKING FOR TOMORROW — DEPARTURE 6:30 AM';
 
@@ -26,11 +27,23 @@ const resendBase = (env: Env) => (env.SITE_ENV !== 'production' && /^http:\/\/12
 const isCard = (r: Res) => r.payment_method === 'stripe';
 const cardPrice = (r: Res) => r.total_usd + Math.round(r.fee_cents) / 100; // card price = total + provision
 const provPct = (r: Res) => (cardProvisionUsd(r.deposit_usd, 7.5) * 100 === r.fee_cents ? '7.5% ' : ''); // label only (internal assumption, not Stripe's rate)
-const B = (r: Res) => `Boat #${r.boat_number} (${r.boat_size_ft} ft)`;
-const PAY = (r: Res) => (r.payment_method === 'stripe' ? 'Card via Stripe' : r.payment_method === 'wise' ? 'Wise' : r.payment_method === 'paypal' ? 'PayPal' : 'Received directly (verified by the owner)');
+const B = (r: Res, lang?: string | null) => tl(lang, 'Boat #{n} ({size} ft)', { n: r.boat_number, size: r.boat_size_ft });
+const PAY = (r: Res, lang?: string | null) => (r.payment_method === 'stripe' ? tl(lang, 'Card via Stripe') : r.payment_method === 'wise' ? 'Wise' : r.payment_method === 'paypal' ? 'PayPal' : tl(lang, 'Received directly (verified by the owner)'));
 export const ADMIN_URL = 'https://fish-cabo.com/booking-admin';
 export const WISE_PAY_URL = 'https://wise.com/pay/me/loict92'; // the Wise link already published on every boat page
 const WHATSAPP = '+52 624 122 3506';
+/* Balance payment policy (owner rule 2026-12-14; calm wording, owner update the same day) — same sentences as
+ * src/lib/balance-policy.ts (tests/balance-policy.mjs checks they stay identical). Written as literals so that
+ * scripts/i18n/emails.mjs collects them for translation. No threat wording in customer e-mails (Terms only). */
+const P_CASH = (lang?: string | null) => tl(lang, 'Your deposit secures your fishing trip. The remaining balance is payable in cash directly to your captain on the day of your trip.');
+const P_NO_EXTRA = (lang?: string | null) => tl(lang, 'Please do not send additional payments via Wise, Stripe or bank transfer without our prior written approval.');
+const P_BRING = (lang?: string | null) => tl(lang, 'Please make sure you bring enough cash for the balance.');
+const P_DEPOSIT_ONLY = (lang?: string | null) => tl(lang, 'Online payments by Stripe or Wise are for the deposit only.');
+const P_AMOUNT = (lang: string | null | undefined, r: Res) => tl(lang, 'Cash to bring for the balance: {amount}', { amount: usd(r.balance_usd) });
+/** Payment information paragraph: exact balance, cash to the captain, bring enough cash, no additional payment. */
+const policyLines = (r: Res, deposit = false) => [...(deposit ? [P_DEPOSIT_ONLY(r.lang)] : []), P_CASH(r.lang), P_AMOUNT(r.lang, r), P_BRING(r.lang), P_NO_EXTRA(r.lang)];
+const policyText = (r: Res, deposit = false) => `${tl(r.lang, 'Payment information')}\n${policyLines(r, deposit).join('\n')}`;
+const policyHtml = (r: Res, deposit = false) => `<div style="margin:16px 0;padding:12px 14px;background:#f4f1ea;border-left:5px solid #111"><p style="margin:0 0 6px;font-weight:700">${esc(tl(r.lang, 'Payment information'))}</p>${policyLines(r, deposit).map((x) => `<p style="margin:0 0 4px">${esc(x)}</p>`).join('')}</div>`;
 
 export async function sendEmail(env: Env, to: string, subject: string, text: string, html: string, replyTo?: string): Promise<{ ok: boolean; dryRun?: boolean; status?: number }> {
   if (!env.RESEND_API_KEY) return { ok: true, dryRun: true }; // local tests / unconfigured: nothing is sent (callers record it)
@@ -42,7 +55,7 @@ export async function sendEmail(env: Env, to: string, subject: string, text: str
   return { ok: !!r?.ok, status: r?.status };
 }
 
-const wrap = (title: string, body: string, foot = 'Exotic Fish Cabo · Puerto Los Cabos Marina, San José del Cabo, B.C.S., Mexico · fish-cabo.com') => `<!doctype html><html><body style="margin:0;background:#f4f1ea;font-family:Arial,Helvetica,sans-serif;color:#111">
+const wrap = (title: string, body: string, foot = 'Exotic Fish Cabo · Puerto Los Cabos Marina, San José del Cabo, B.C.S., Mexico · fish-cabo.com', lang = 'en') => `<!doctype html><html${lang !== 'en' ? ` lang="${lang}"` : ''}><body style="margin:0;background:#f4f1ea;font-family:Arial,Helvetica,sans-serif;color:#111">
 <div style="max-width:600px;margin:0 auto;padding:24px"><div style="background:#111;color:#fff;padding:18px 22px;border-radius:12px 12px 0 0;font-weight:700;letter-spacing:.04em">EXOTIC FISH CABO</div>
 <div style="background:#fff;padding:24px 22px;border-radius:0 0 12px 12px"><h1 style="font-size:20px;margin:0 0 16px">${esc(title)}</h1>${body}</div>
 <p style="font-size:12px;color:#666;text-align:center;margin-top:16px">${esc(foot)}</p></div></body></html>`;
@@ -50,17 +63,18 @@ const table = (rows: [string, string][]) => `<table style="width:100%;border-col
 const lines = (rows: [string, string][]) => rows.map(([k, v]) => `${k}: ${v}`).join('\n');
 const test = (r: Res) => (r.is_test ? '[TEST] ' : '');
 
-function tripRows(r: Res): [string, string][] {
+function tripRows(r: Res, lang?: string | null): [string, string][] {
+  const L = (s: string, v?: Record<string, string | number>) => tl(lang, s, v);
   return [
-    ['Booking reference', r.ref],
-    ['Boat', B(r)],
-    ['Fishing date', longDate(r.date)],
-    ['Trip duration', `${r.hours} HOURS`],
-    ['Total charter price', isCard(r) ? `${usd(cardPrice(r))} (card price)` : usd(r.total_usd)],
-    isCard(r) ? ['Deposit paid online by card', usdCents(r.charge_cents)]
-      : ['Deposit', usd(r.deposit_usd) + (r.fee_cents ? ` + ${usdCents(r.fee_cents)} PayPal processing fee` : '')],
-    ['Remaining balance', usd(r.balance_usd)],
-    ['Payment method', PAY(r)],
+    [L('Booking reference'), r.ref],
+    [L('Boat'), B(r, lang)],
+    [L('Fishing date'), lang ? longDateIn(lang, r.date) : longDate(r.date)],
+    [L('Trip duration'), L('{h} HOURS', { h: r.hours })],
+    [L('Total charter price'), isCard(r) ? L('{amount} (card price)', { amount: usd(cardPrice(r)) }) : usd(r.total_usd)],
+    isCard(r) ? [L('Deposit paid online by card'), usdCents(r.charge_cents)]
+      : [L('Deposit'), usd(r.deposit_usd) + (r.fee_cents ? L(' + {fee} PayPal processing fee', { fee: usdCents(r.fee_cents) }) : '')],
+    [L('Remaining balance'), usd(r.balance_usd)],
+    [L('Payment method'), PAY(r, lang)],
   ];
 }
 function customerRows(r: Res): [string, string][] {
@@ -165,26 +179,30 @@ export function ownerWiseExpired(r: Res, adminUrl = ADMIN_URL) {
 /** Automatic customer email after a verified deposit (owner decision 2026-11-08): a deposit RECEIPT only.
  * No meeting time, no marina directions, not the official confirmation (Loïc sends that one personally). */
 export function customerDepositReceipt(r: Res) {
+  const L = (s: string, v?: Record<string, string | number>) => tl(r.lang, s, v);
   const received = r.payment_method === 'stripe'
-    ? `${usdCents(r.charge_cents)} (paid online by card)`
+    ? L('{amount} (paid online by card)', { amount: usdCents(r.charge_cents) })
     : r.payment_method === 'paypal'
-      ? `${usdCents(r.deposit_usd * 100)} (PayPal payment of ${usdCents(r.charge_cents)} including the ${usdCents(r.fee_cents)} PayPal processing fee)`
+      ? L('{amount} (PayPal payment of {charged} including the {fee} PayPal processing fee)', { amount: usdCents(r.deposit_usd * 100), charged: usdCents(r.charge_cents), fee: usdCents(r.fee_cents) })
       : usdCents(r.deposit_usd * 100);
   const rows: [string, string][] = [
-    ['Booking reference', r.ref],
-    ['Boat', `Boat #${r.boat_number}`],
-    ['Trip date', longDate(r.date)],
-    ['Trip duration', `${r.hours} hours`],
-    ['Total charter price', isCard(r) ? `${usd(cardPrice(r))} (card price)` : usd(r.total_usd)],
-    ['Deposit received', received],
-    ['Remaining balance', usd(r.balance_usd)],
+    [L('Booking reference'), r.ref],
+    [L('Boat'), L('Boat #{n}', { n: r.boat_number })],
+    [L('Trip date'), longDateIn(r.lang, r.date)],
+    [L('Trip duration'), L('{h} hours', { h: r.hours })],
+    [L('Total charter price'), isCard(r) ? L('{amount} (card price)', { amount: usd(cardPrice(r)) }) : usd(r.total_usd)],
+    [L('Deposit received'), received],
+    [L('Remaining balance'), usd(r.balance_usd)],
   ];
-  const p1 = 'Thank you for your deposit. Your booking has been received and your fishing date has been reserved.';
-  const p2 = 'Our team will personally send you a separate official booking confirmation email, including your departure time, meeting point, marina directions, and all necessary information for your fishing trip.';
-  const p3 = 'Please wait for this personal confirmation email before making your way to the marina.';
-  const text = `Dear ${r.first_name},\n\n${p1}\n\n${lines(rows)}\n\n${p2}\n\n${p3}\n\nQuestions? WhatsApp ${WHATSAPP} or https://fish-cabo.com/contact\n\nExotic Fish Cabo`;
-  const html = wrap('Deposit received', `<p>Dear ${esc(r.first_name)},</p><p>${esc(p1)}</p>${table(rows)}<p style="margin-top:18px">${esc(p2)}</p><p><strong>${esc(p3)}</strong></p><p>Questions? WhatsApp ${WHATSAPP} or <a href="https://fish-cabo.com/contact">fish-cabo.com/contact</a></p><p>Exotic Fish Cabo</p>`, 'Exotic Fish Cabo · San José del Cabo, B.C.S., Mexico · fish-cabo.com'); // no marina in the receipt (meeting point comes from Loïc)
-  return { subject: `${test(r)}Exotic Fish Cabo — Deposit Received`, text, html };
+  const p1 = L('Thank you for your deposit. Your booking has been received and your fishing date has been reserved.');
+  const p2 = L('Our team will personally send you a separate official booking confirmation email, including your departure time, meeting point, marina directions, and all necessary information for your fishing trip.');
+  const p3 = L('Please wait for this personal confirmation email before making your way to the marina.');
+  const dear = L('Dear {name},', { name: r.first_name }), q = L('Questions? WhatsApp {phone} or {url}', { phone: WHATSAPP, url: 'https://fish-cabo.com/contact' });
+  const pol = policyText(r); // owner rule 2026-12-14 — no payment details of any kind in this receipt (never Wise details)
+  const text = `${dear}\n\n${p1}\n\n${lines(rows)}\n\n${pol}\n\n${p2}\n\n${p3}\n\n${q}\n\nExotic Fish Cabo`;
+  const qHtml = esc(L('Questions? WhatsApp {phone} or {url}', { phone: WHATSAPP })).replace('{url}', '<a href="https://fish-cabo.com/contact">fish-cabo.com/contact</a>');
+  const html = wrap(L('Deposit received'), `<p>${esc(dear)}</p><p>${esc(p1)}</p>${table(rows)}${policyHtml(r)}<p style="margin-top:18px">${esc(p2)}</p><p><strong>${esc(p3)}</strong></p><p>${qHtml}</p><p>Exotic Fish Cabo</p>`, 'Exotic Fish Cabo · San José del Cabo, B.C.S., Mexico · fish-cabo.com', r.lang || 'en'); // no marina in the receipt (meeting point comes from Loïc)
+  return { subject: `${test(r)}${L('Exotic Fish Cabo — Deposit Received')}`, text, html };
 }
 
 export const MARINA_URL = 'https://maps.app.goo.gl/CXbVM7vW1abnT1cbA';
@@ -222,38 +240,63 @@ Loïc`;
   return { subject: `${test(r)}Your Fishing Trip Confirmation – Exotic Fish Cabo`, text, html };
 }
 
-export function customerWisePending(r: Res) {
+export function customerWisePending(r: Res, statusUrl?: string) {
+  // statusUrl (2026-12-14): booking created by the owner — the guest first confirms the payment information on the status
+  // page (mandatory balance-policy checkbox), which then shows the Wise link; the e-mail itself carries no payment link.
+  const L = (s: string, v?: Record<string, string | number>) => tl(r.lang, s, v);
   const amount = usd(r.deposit_usd);
-  const intro = `Hi ${r.first_name}, we have reserved ${B(r)} on ${longDate(r.date)} for you while we wait for your Wise deposit.`;
-  const steps = `1. Pay ${amount} with Wise: ${WISE_PAY_URL}\n2. Write your booking reference ${r.ref} in the payment note.\n3. Once we have verified the payment, you receive a deposit receipt by email, and our team then personally sends your official booking confirmation.\nThe date is held until ${localDateTime(r.hold_expires_at!)} (24 hours). After that it is released.`;
+  const intro = L('Hi {name}, we have reserved {boat} on {date} for you while we wait for your Wise deposit.', { name: r.first_name, boat: B(r, r.lang), date: longDateIn(r.lang, r.date) });
+  const steps = [
+    statusUrl ? L('1. Open your booking page, confirm the payment information, then pay {amount} with Wise: {url}', { amount, url: statusUrl }) : L('1. Pay {amount} with Wise: {url}', { amount, url: WISE_PAY_URL }),
+    L('2. Write your booking reference {ref} in the payment note.', { ref: r.ref }),
+    L('3. Once we have verified the payment, you receive a deposit receipt by email, and our team then personally sends your official booking confirmation.'),
+    L('The date is held until {until} (24 hours). After that it is released.', { until: localDateTimeIn(r.lang, r.hold_expires_at!) }),
+  ].join('\n');
+  const pol = policyText(r, true);
   return {
-    subject: `${test(r)}Complete your deposit with Wise — ${r.ref}`,
-    text: `${intro}\n\n${steps}\n\n${lines(tripRows(r))}`,
-    html: wrap('Complete your deposit with Wise', `<p>${esc(intro)}</p><p style="white-space:pre-line">${esc(steps)}</p><p><a href="${WISE_PAY_URL}" style="display:inline-block;background:#111;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:700">Pay ${esc(amount)} with Wise</a></p>${table(tripRows(r))}`),
+    subject: `${test(r)}${L('Complete your deposit with Wise — {ref}', { ref: r.ref })}`,
+    text: `${intro}\n\n${pol}\n\n${steps}\n\n${lines(tripRows(r, r.lang))}`,
+    html: wrap(L('Complete your deposit with Wise'), `<p>${esc(intro)}</p>${policyHtml(r, true)}<p style="white-space:pre-line">${esc(steps)}</p><p><a href="${statusUrl || WISE_PAY_URL}" style="display:inline-block;background:#111;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:700">${esc(statusUrl ? L('Open your booking page') : L('Pay {amount} with Wise', { amount }))}</a></p>${table(tripRows(r, r.lang))}`, undefined, r.lang || 'en'),
   };
 }
 
 /** Second trip recorded by the owner (admin override): the customer still has to pay the deposit; nothing is confirmed yet. */
 export function customerPaymentRequest(r: Res, payUrl: string) {
-  const intro = `Good news ${r.first_name}: we can take you out on ${B(r)} on ${longDate(r.date)} (${r.hours} hours). Pay your deposit to confirm the booking — the date is held for you until ${localDateTime(r.hold_expires_at!)}.`;
+  const L = (s: string, v?: Record<string, string | number>) => tl(r.lang, s, v);
+  const intro = L('Good news {name}: we can take you out on {boat} on {date} ({h} hours). Pay your deposit to confirm the booking — the date is held for you until {until}.', { name: r.first_name, boat: B(r, r.lang), date: longDateIn(r.lang, r.date), h: r.hours, until: localDateTimeIn(r.lang, r.hold_expires_at!) });
   const pay = r.payment_method === 'stripe'
-    ? `Pay your ${usdCents(r.charge_cents)} deposit by card (Apple Pay & Google Pay accepted): ${payUrl}`
-    : `Pay ${usd(r.deposit_usd)} with Wise: ${WISE_PAY_URL} — write ${r.ref} in the payment note.`;
+    ? L('Pay your {amount} deposit by card (Apple Pay & Google Pay accepted): {url}', { amount: usdCents(r.charge_cents), url: payUrl })
+    : L('Pay {amount} with Wise: {url} — write {ref} in the payment note.', { amount: usd(r.deposit_usd), url: WISE_PAY_URL, ref: r.ref });
   const btn = r.payment_method === 'stripe' ? payUrl : WISE_PAY_URL;
-  return { subject: `${test(r)}Your date is available — pay your deposit (${r.ref})`, text: `${intro}\n\n${pay}\nYou receive a deposit receipt by email once the deposit is received.\n\n${lines(tripRows(r))}`, html: wrap('Your date is available', `<p>${esc(intro)}</p><p><a href="${btn}" style="display:inline-block;background:#111;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:700">Pay the deposit</a></p><p>${esc(pay)}</p><p>You receive a deposit receipt by email once the deposit is received.</p>${table(tripRows(r))}`) };
+  const rec = L('You receive a deposit receipt by email once the deposit is received.');
+  const pol = policyText(r, true);
+  return { subject: `${test(r)}${L('Your date is available — pay your deposit ({ref})', { ref: r.ref })}`, text: `${intro}\n\n${pol}\n\n${pay}\n${rec}\n\n${lines(tripRows(r, r.lang))}`, html: wrap(L('Your date is available'), `<p>${esc(intro)}</p>${policyHtml(r, true)}<p><a href="${btn}" style="display:inline-block;background:#111;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:700">${esc(L('Pay the deposit'))}</a></p><p>${esc(pay)}</p><p>${esc(rec)}</p>${table(tripRows(r, r.lang))}`, undefined, r.lang || 'en') };
 }
 
 export function customerCanceled(r: Res, reason: string) {
-  const intro = `Hi ${r.first_name}, your booking ${r.ref} (${B(r)}, ${longDate(r.date)}) has been canceled. ${reason}`;
-  return { subject: `${test(r)}Booking canceled — ${r.ref}`, text: `${intro}\nQuestions? WhatsApp ${WHATSAPP}.`, html: wrap('Booking canceled', `<p>${esc(intro)}</p><p>Questions? WhatsApp ${WHATSAPP}.</p>`) };
+  const L = (s: string, v?: Record<string, string | number>) => tl(r.lang, s, v);
+  const intro = L('Hi {name}, your booking {ref} ({boat}, {date}) has been canceled.', { name: r.first_name, ref: r.ref, boat: B(r, r.lang), date: longDateIn(r.lang, r.date) }) + ' ' + L(reason);
+  const q = L('Questions? WhatsApp {phone}.', { phone: WHATSAPP });
+  return { subject: `${test(r)}${L('Booking canceled — {ref}', { ref: r.ref })}`, text: `${intro}\n${q}`, html: wrap(L('Booking canceled'), `<p>${esc(intro)}</p><p>${esc(q)}</p>`, undefined, r.lang || 'en') };
 }
 
 export function customerWiseExpired(r: Res) {
-  const intro = `Hi ${r.first_name}, we did not receive your Wise deposit for ${r.ref} within 24 hours, so the date has been released. If you already paid, reply to this email with your Wise receipt and we will sort it out.`;
-  return { subject: `${test(r)}Reservation released — ${r.ref}`, text: intro, html: wrap('Reservation released', `<p>${esc(intro)}</p>`) };
+  const L = (s: string, v?: Record<string, string | number>) => tl(r.lang, s, v);
+  const intro = L('Hi {name}, we did not receive your Wise deposit for {ref} within 24 hours, so the date has been released. If you already paid, reply to this email with your Wise receipt and we will sort it out.', { name: r.first_name, ref: r.ref });
+  return { subject: `${test(r)}${L('Reservation released — {ref}', { ref: r.ref })}`, text: intro, html: wrap(L('Reservation released'), `<p>${esc(intro)}</p>`, undefined, r.lang || 'en') };
 }
 
 /** Exceptions only (payment received for a date that is no longer available, etc.) — needs owner action. */
+/** A SECOND card payment arrived for a booking that is already CONFIRMED (two payment tabs, or a Stripe expiry that
+ * failed). The booking keeps its date and status; only the extra charge needs the owner's attention (Fort Knox, 2026-12-13). */
+export function ownerDuplicatePayment(r: Res, details: string, adminUrl = ADMIN_URL) {
+  // owner rule 2026-12-14: Stripe / Wise = deposit only, balance in cash to the captain. An extra payment may be an
+  // unauthorized balance payment: the owner decides (cancel or not, refund or not). Nothing is changed automatically.
+  const head = 'ACTION REQUIRED — possible unauthorized balance payment — owner decision required, nothing was changed automatically. A second card payment was received for a booking that is ALREADY CONFIRMED. The booking, its status and its date are unchanged, and no automatic refund was made. Under the balance payment policy (deposit only by Stripe / Wise; balance in cash directly to the captain on the fishing day), you decide whether to refund the extra payment in Stripe and whether the trip is maintained.';
+  const rows: [string, string][] = [['CUSTOMER EMAIL', r.email || '(no email given)'], ['Status', `${r.status} — unchanged, date still held`], ['Original payment', r.stripe_payment_intent || r.payment_ref || '(see Stripe)'], ...tripRows(r), ...customerRows(r)];
+  return { subject: `${test(r)}⚠️ ACTION REQUIRED — duplicate payment on confirmed booking (possible unauthorized balance payment) — ${r.ref}`, text: `${head}\n\n${details}\n\n${lines(rows)}\n\n${adminUrl}`, html: wrap('ACTION REQUIRED — duplicate payment', `<p style="padding:12px 14px;background:#fef3c7;border-left:5px solid #b45309;font-weight:700">${esc(head)}</p><p><strong>${esc(details)}</strong></p>${table(rows)}<p><a href="${esc(adminUrl)}">${esc(adminUrl)}</a></p>`) };
+}
+
 export function ownerException(r: Res, problem: string, adminUrl = ADMIN_URL) {
   const head = 'ACTION REQUIRED — money was received but this booking is NOT confirmed. The customer has NOT received a deposit receipt. No automatic refund was made: refund the customer or offer another date yourself.';
   const rows: [string, string][] = [['CUSTOMER EMAIL', r.email || '(no email given)'], ['Status', `${r.status} — NOT CONFIRMED`], ['Payment reference', r.payment_ref || r.stripe_payment_intent || '(see Stripe)'], ...tripRows(r), ...customerRows(r)];

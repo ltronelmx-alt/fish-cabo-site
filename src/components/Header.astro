@@ -6,6 +6,12 @@ import { media } from '../lib/media';
 import '../styles/efd-home.css';
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '') || '/';
 const logo = media(SITE.logo)!;
+// EXOTIC International (2026-12-13): language switcher. Links are filled per page by scripts/i18n/render.mjs (same page in
+// the chosen language when it exists, otherwise that language's home page); a language is offered only once published.
+const LANGS: [string, string, string][] = [['en', 'en', 'English'], ['fr', 'fr', 'Français'], ['de', 'de', 'Deutsch'], ['zh', 'zh-Hans', '简体中文'], ['hi', 'hi', 'हिन्दी'], ['ja', 'ja', '日本語']];
+const langHref = (c: string) => (c === 'en' ? path : `/${c}${path === '/' ? '/' : path}`);
+const LANG_LABEL = 'Language · Langue · Sprache · 语言 · भाषा · 言語';
+const globe = 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.9a15.6 15.6 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4.1c.8 1.2 1.5 2.5 1.9 3.9h-3.8c.4-1.4 1.1-2.7 1.9-3.9zM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4H4.3zm.8 2h2.9c.3 1.3.8 2.5 1.4 3.6A8 8 0 0 1 5.1 16zM8 8H5.1a8 8 0 0 1 4.3-3.6C8.8 5.5 8.3 6.7 8 8zm4 11.9A14 14 0 0 1 10.1 16h3.8A14 14 0 0 1 12 19.9zM14.3 14H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6zM16.3 14a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4h-3.4z';
 const cal = 'M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2zm12 8H5v9h14v-9zM5 6v2h14V6H5zm2 6h3v3H7v-3z';
 ---
 <a class="skip-link" href="#main">Skip to Content</a>
@@ -29,6 +35,12 @@ const cal = 'M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5
         )
       )}
     </ul>
+    <div class="efd-dd efc-lang" id="efc-lang" data-efc-lang data-i18n-skip translate="no">
+      <button class="efd-dd-btn efc-lang-btn" type="button" aria-expanded="false" aria-controls="efc-lang-panel" aria-label={LANG_LABEL}><svg class="efc-globe" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={globe}/></svg><span data-lang-current>EN</span><svg class="efd-caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.2 5 6.8l3.5-3.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      <ul class="efd-dd-panel efc-lang-panel" id="efc-lang-panel">
+        {LANGS.map(([c, h, n]) => <li><a data-lang={c} href={langHref(c)} hreflang={h} lang={h} aria-current={c === 'en' ? 'true' : undefined}>{n}</a></li>)}
+      </ul>
+    </div>
     <a class="efd-btn efd-btn-ghost" href={SITE.gpsUrl} target="_blank" rel="noopener" data-track="marina_gps"><span>Marina GPS</span></a>
     <a class="efd-btn efd-btn-orange" href={SITE.bookUrl} data-track="book_now_header"><span class="efd-btn-in"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={cal}/></svg>Book Now</span></a>
   </nav>
@@ -48,6 +60,9 @@ const cal = 'M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5
       )
     )}
   </nav>
+  <div class="efd-mm-lang" data-efc-lang data-i18n-skip translate="no" role="group" aria-label={LANG_LABEL}>
+    {LANGS.map(([c, h, n]) => <a data-lang={c} href={langHref(c)} hreflang={h} lang={h} aria-current={c === 'en' ? 'true' : undefined}>{n}</a>)}
+  </div>
   <div class="efd-mm-cta">
     <a class="efd-btn efd-btn-ghost" href={SITE.gpsUrl} target="_blank" rel="noopener" data-track="marina_gps_menu"><span>Marina GPS</span></a>
     <a class="efd-btn efd-btn-orange" href={SITE.bookUrl} data-track="book_now_menu"><span class="efd-btn-in"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={cal}/></svg>Book Now</span></a>
@@ -97,6 +112,18 @@ const cal = 'M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5
     #efc-chat-bubble { display: none !important; }
     body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   }
+  /* language switcher (2026-12-13): same dropdown look as the Fishing menu; native names in their own script */
+  .efc-lang-btn { gap: .35em; }
+  .efc-lang-btn .efc-globe { width: 1.05em; height: 1.05em; }
+  .efc-lang-panel { min-width: 180px; left: auto; right: -12px; }
+  .efc-lang-panel a { text-transform: none; font-style: normal; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 600; letter-spacing: 0; }
+  .efc-lang-panel a[aria-current="true"] { color: var(--efd-orange-hot); }
+  .efd-mm-lang { display: none; }
+  @media (max-width: 860px) {
+    .efd-mm-lang { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 22px; }
+    .efd-mmenu .efd-mm-lang a { min-height: 44px; justify-content: center; border: 1px solid rgba(255,255,255,.25); border-radius: 8px; font: 600 15px/1 system-ui, -apple-system, "Segoe UI", sans-serif; text-transform: none; color: #e9ecf2; }
+    .efd-mmenu .efd-mm-lang a[aria-current="true"] { border-color: var(--efd-orange); color: var(--efd-orange-hot); }
+  }
   html.efd-menu-open, html.efd-menu-open body { overflow: hidden; }
   html.efd-menu-open .efd-hdr { background: rgb(5 7 11); box-shadow: 0 1px 0 rgb(251 119 4 / .35); }
   html.efd-menu-open .efd-hdr::before { opacity: 0; }
@@ -104,6 +131,7 @@ const cal = 'M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5
 </style>
 
 <script>
+  import { t } from '../lib/t';
   const root = document.documentElement;
   const onScroll = () => root.classList.toggle('scrolled', scrollY > 40);
   // first check after the first frame (reading scrollY during start-up forced an early layout: PERF-005)
@@ -128,11 +156,26 @@ const cal = 'M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5
     document.addEventListener('click', (e) => { if (!dd.contains(e.target as Node)) setDD(false); });
   }
 
+  // language switcher (desktop): click/tap or keyboard; closes on Escape, outside click and focus leaving
+  const lg = document.getElementById('efc-lang'), lgBtn = lg?.querySelector<HTMLButtonElement>('.efc-lang-btn');
+  if (lg && lgBtn) {
+    const setLG = (on: boolean) => { lg.classList.toggle('open', on); lgBtn.setAttribute('aria-expanded', String(on)); };
+    lgBtn.addEventListener('click', () => setLG(!lg.classList.contains('open')));
+    lg.addEventListener('keydown', (e) => {
+      const items = [...lg.querySelectorAll<HTMLAnchorElement>('a')], i = items.indexOf(document.activeElement as HTMLAnchorElement);
+      if (e.key === 'Escape') { setLG(false); lgBtn.focus(); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); setLG(true); items[Math.min(i + 1, items.length - 1)]?.focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); if (i <= 0) lgBtn.focus(); else items[i - 1].focus(); }
+    });
+    lg.addEventListener('focusout', (e) => { if (!lg.contains(e.relatedTarget as Node)) setLG(false); });
+    document.addEventListener('click', (e) => { if (!lg.contains(e.target as Node)) setLG(false); });
+  }
+
   // mobile menu: open/close, closes after a link is chosen, page scroll locked while open
   const burger = document.querySelector<HTMLButtonElement>('.efd-burger'), mm = document.getElementById('efd-mmenu');
   if (burger && mm) {
     const setMM = (on: boolean) => {
-      mm.hidden = !on; burger.setAttribute('aria-expanded', String(on)); burger.setAttribute('aria-label', on ? 'Close menu' : 'Open menu');
+      mm.hidden = !on; burger.setAttribute('aria-expanded', String(on)); burger.setAttribute('aria-label', on ? t('Close menu') : t('Open menu'));
       root.classList.toggle('efd-menu-open', on);
       if (!on) mm.querySelectorAll('details[open]').forEach((d) => d.removeAttribute('open'));
     };

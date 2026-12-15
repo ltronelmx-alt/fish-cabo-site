@@ -12,7 +12,8 @@ let ipN = 0; const D0 = 140 + Math.floor(Math.random() * 150); // fresh dates on
 async function book(boat, days, payment = 'wise') {
   const f = new FormData();
   const date = new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
-  for (const [k, v] of Object.entries({ fname: 'Wise', lname: 'Owner', email: 'wise@example.test', phone: '+1 555 010 0000', date, people: '2', duration: '6', boat, payment, message: 'admin wise test', 'cf-turnstile-response': 'x' })) f.append(k, v);
+  for (const [k, v] of Object.entries({ fname: 'Wise', lname: 'Owner', email: 'wise@example.test', phone: '+1 555 010 0000', date, people: '2', duration: '6', boat, payment, message: 'admin wise test', 'cf-turnstile-response': 'x',
+    balance_policy: 'accepted', balance_policy_version: 'balance-cash-2026-12-14b' /* 2026-12-14: new mandatory cash-balance acceptance (owner rule) */ })) f.append(k, v);
   const r = await fetch(BASE + '/api/booking/reserve', { method: 'POST', body: f, headers: { origin: BASE, 'cf-connecting-ip': `192.0.2.${++ipN}` } });
   const j = await r.json(); const ref = j.ref || new URL(j.redirect, BASE).searchParams.get('ref');
   return { ref, id: sql(`SELECT id FROM reservations WHERE ref='${ref}'`)[0].id };
