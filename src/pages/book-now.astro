@@ -24,6 +24,8 @@ const boats = catalogue.boats.map((b) => { const m = media(b.image.path); const 
 const boatFocus: Record<string, string> = { 'boat-01': '60%', 'boat-02': '62%', 'boat-04': '55%', 'boat-05': '100%', 'boat-08': '40%' };
 const boatSizes = '(min-width: 1300px) min(300px, 19vw), (min-width: 900px) 31vw, (min-width: 560px) 46vw, 42vw';
 const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
+// 2026-12-14: versioned so /js/* can be cached for a year
+const VT = (await import('node:crypto')).createHash('sha1').update((await import('node:fs')).readFileSync('public/js/efc-turnstile.js')).digest('hex').slice(0, 8);
 ---
 <Base title={title} description={description} solidHeader>
   <Fragment slot="head">
@@ -181,7 +183,7 @@ const isProd = import.meta.env.PUBLIC_SITE_ENV === 'production';
     </div>
   </section>
 </Base>
-<script is:inline src="/js/efc-turnstile.js" defer></script>
+<script is:inline src={`/js/efc-turnstile.js?v=${VT}`} defer></script>
 <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
 <script>
   import { t, lang, locale } from '../lib/t';

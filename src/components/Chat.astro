@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync as rfs, existsSync } from 'node:fs';
 // cache-busting version of the chat script and of its on-demand dictionaries /js/chat/<lang>.json (2026-12-14: the
 // translations of i18n/<lang>.json are part of the version, so a new translation is never hidden by a cached file)
-const V = createHash('sha1').update(rfs('public/js/efc-chat.js')).update(['de', 'zh', 'hi', 'ja'].map((l) => (existsSync(`i18n/${l}.json`) ? rfs(`i18n/${l}.json`, 'utf8') : '')).join('|')).digest('hex').slice(0, 8);
+const V = createHash('sha1').update(rfs('public/js/efc-chat.js')).update(rfs('public/js/efc-motion.js')).update(rfs('public/css/efc-motion.css')).update(rfs('public/js/lenis.min.js')).update(['de', 'zh', 'hi', 'ja'].map((l) => (existsSync(`i18n/${l}.json`) ? rfs(`i18n/${l}.json`, 'utf8') : '')).join('|')).digest('hex').slice(0, 8);
 // Original multilingual chat assistant (EN/ES/FR + WhatsApp handoff), ported verbatim from fish-cabo.com; DE/ZH/HI/JA added 2026-12-14.
 const VB = createHash('sha1').update(rfs('public/js/efc-chat-boot.js')).digest('hex').slice(0, 8);
 import '../styles/chat.css';

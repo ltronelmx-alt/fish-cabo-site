@@ -70,12 +70,23 @@ https://www.fish-cabo.com/*
   Cache-Control: public, max-age=31536000, immutable
 
 /js/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=31536000, immutable
 
 /favicon.ico
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=31536000
 `;
 writeFileSync(join(DIST, '_headers'), headers);
+
+// 2026-12-15: the motion loader inside efc-chat.js gets the real hash of each file it loads (/js and /css are cached a year)
+{
+  const { createHash } = await import('node:crypto');
+  const h = (f) => createHash('sha1').update(readFileSync(join(DIST, f))).digest('hex').slice(0, 8);
+  const p = join(DIST, 'js/efc-chat.js');
+  const src = readFileSync(p, 'utf8');
+  const out = src.replace('__EFC_V_MCSS__', h('css/efc-motion.css')).replace('__EFC_V_MJS__', h('js/efc-motion.js')).replace('__EFC_V_LENIS__', h('js/lenis.min.js'));
+  if (/__EFC_V_/.test(out)) throw new Error('postbuild: motion loader version token left in efc-chat.js');
+  writeFileSync(p, out);
+}
 
 // Quota standard 2026-12-14: old-URL 301s (src/data/redirects.json) are applied by Workers Static Assets (_redirects),
 // before any Worker — same single hop to https://fish-cabo.com<new path> as worker/index.ts did, with or without a final slash.
