@@ -51,7 +51,7 @@ const sizes = '(min-width: 980px) 50vw, 100vw';
       {boat.paras.map((t) => <p>{t}</p>)}
       {boat.priceTier && <p class="sc-tier" aria-label={`Price range: ${'$'.repeat(boat.priceTier)} out of $$$$, ${(showcase.priceTiers as Record<string, string>)[boat.priceTier]}`}><b>{'$'.repeat(boat.priceTier)}</b><span aria-hidden="true">{'$'.repeat(4 - boat.priceTier)}</span> · {(showcase.priceTiers as Record<string, string>)[boat.priceTier]}</p>}
       <ul class="sc-hl">{boat.highlights.map((h) => <li>{h}</li>)}</ul>
-      <p class="sc-incl">{included}</p>
+      {included && <p class="sc-incl">{included}</p>}
       <a class="btn btn-primary sc-book" href={`/book-now?boat=${boat.id}`} data-booking data-track={`book_this_boat_${boat.id}`}>BOOK THIS BOAT</a>
     </div>
   </div>

@@ -116,7 +116,7 @@ const SOCIAL = [
   .ftr-book {
     position: relative; overflow: hidden; display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 64px; padding: 18px 24px;
     background: linear-gradient(135deg, #ffa133 0%, var(--orange-ui) 45%, var(--orange) 100%); color: var(--ink) !important;
-    border-radius: 14px; font-family: var(--font-ui); font-size: 15px; font-weight: 800; letter-spacing: 0.08em;
+    border-radius: var(--radius-sm); font-family: var(--font-ui); font-size: 15px; font-weight: 800; letter-spacing: 0.08em;
     box-shadow: 0 10px 30px -10px rgb(var(--glow) / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.35);
     transition: transform 0.25s var(--ease), box-shadow 0.25s ease;
   }
@@ -132,7 +132,7 @@ const SOCIAL = [
   .ftr-book:hover .ftr-arrow { transform: translateX(4px); }
   .ftr-dir {
     display: flex; justify-content: center; align-items: center; gap: 10px; min-height: 52px; padding: 14px 20px;
-    border: 1px solid rgb(255 255 255 / 0.22); border-radius: 14px; background: rgb(255 255 255 / 0.03);
+    border: 1px solid rgb(255 255 255 / 0.22); border-radius: var(--radius-sm); background: rgb(255 255 255 / 0.03);
     font-family: var(--font-ui); font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-align: center;
     transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s var(--ease);
   }
@@ -212,7 +212,7 @@ const SOCIAL = [
     .ftr-logo img { max-width: 175px; max-height: 90px; }
     .ftr-nav, .ftr-side { grid-template-columns: 1fr; gap: 12px; }
     .ftr-grid { gap: 12px; }
-    .ftr-card { padding: 4px 18px; border-radius: 16px; }
+    .ftr-card { padding: 4px 18px; border-radius: var(--radius); }
     .ftr-loc, .ftr-rev { padding: 20px 18px; }
     .ftr-menu summary { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; cursor: pointer; pointer-events: auto; }
     .ftr-menu summary::after { content: '+'; font-size: 22px; font-weight: 400; line-height: 1; transition: transform 0.3s var(--ease); }
