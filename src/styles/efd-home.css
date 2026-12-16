@@ -30,7 +30,7 @@
 .efd-fleet { aspect-ratio: 4796 / 1628; }
 
 
-.efd-logo-hit { position: absolute; left: calc(280 * var(--efd-u)); top: calc(30 * var(--efd-u)); width: calc(990 * var(--efd-u)); height: calc(690 * var(--efd-u)); border-radius: 12px; z-index: 5; transition: filter .25s; }
+.efd-logo-hit { position: absolute; left: calc(280 * var(--efd-u)); top: calc(30 * var(--efd-u)); width: calc(990 * var(--efd-u)); height: calc(690 * var(--efd-u)); border-radius: var(--radius-sm); z-index: 5; transition: filter .25s; }
 .efd-logo-hit:hover { filter: drop-shadow(0 0 18px rgba(251,119,4,.45)); background: radial-gradient(closest-side, rgba(251,119,4,.10), transparent); }
 .efd-nav { position: absolute; z-index: 20; right: calc(96 * var(--efd-u)); top: calc(48 * var(--efd-u)); height: calc(170 * var(--efd-u)); display: flex; align-items: center; gap: calc(70 * var(--efd-u)); }
 .efd-nav ul { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: calc(78 * var(--efd-u)); }
@@ -43,7 +43,7 @@
 .efd-dd.open .efd-caret { transform: rotate(180deg); }
 .efd-dd { position: relative; }
 .efd-dd-panel { position: absolute; top: calc(100% + 14px); left: -16px; min-width: 240px; padding: 10px; list-style: none; margin: 0; display: block !important;
-  background: rgba(8,10,15,.96); border: 1px solid rgba(251,119,4,.35); border-radius: 12px; box-shadow: 0 18px 40px rgba(0,0,0,.6);
+  background: rgba(8,10,15,.96); border: 1px solid rgba(251,119,4,.35); border-radius: var(--radius-sm); box-shadow: 0 18px 40px rgba(0,0,0,.6);
   opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .2s, transform .2s, visibility .2s; }
 .efd-dd.open .efd-dd-panel { opacity: 1; visibility: visible; transform: none; }
 .efd-dd-panel a { display: block; padding: 9px 12px; border-radius: 8px; font: italic 600 17px/1.2 var(--efd-cond); text-transform: uppercase; color: #e9ecf2; transition: background .18s, color .18s, padding .18s; }
@@ -235,7 +235,7 @@
 
 /* ---- scroll cue: the site's original mouse (.efc-cue, efc-motion.css), placed under the title on desktop ---- */
 /* same rules as .efc-cue in public/css/efc-motion.css (that file loads late, after the page), positioned for this hero */
-.efd .efd-cue { position: absolute; width: 28px; height: 46px; margin-left: -14px; border: 2px solid rgb(255 255 255 / 0.75); border-radius: 16px; pointer-events: none;
+.efd .efd-cue { position: absolute; width: 28px; height: 46px; margin-left: -14px; border: 2px solid rgb(255 255 255 / 0.75); border-radius: var(--radius); pointer-events: none;
   left: calc(2175 * var(--efd-u)); top: calc(2110 * var(--efd-u)); bottom: auto; z-index: 4; display: block; }
 .efd .efd-cue::after { content: ''; position: absolute; left: 50%; top: 9px; width: 4px; height: 9px; margin-left: -2px; border-radius: 2px; background: var(--efd-orange); animation: efcCue 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; }
 @keyframes efcCue { 0% { opacity: 0; transform: translateY(-4px); } 30% { opacity: 1; } 80% { opacity: 0; transform: translateY(14px); } 100% { opacity: 0; } }
@@ -325,3 +325,6 @@
 /* 2026-12-14: the swoosh has a smaller copy (swoosh-400.webp, 400×70) in its srcset; keep the original 580×102 proportions
    whichever copy the browser picks, so its box (and everything under it) stays exactly the same size. */
 .efd-swoosh, .efd-fl-swoosh { aspect-ratio: 580 / 102; }
+
+/* 2026-12-14 design audit: no mouse scroll cue on touch screens */
+@media (hover: none) { .efd .efd-cue { display: none; } }

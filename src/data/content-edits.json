@@ -2925,6 +2925,30 @@
    "find": " Bring cash to settle the balance before you head out.",
    "replace": " Bring enough cash: the balance is paid in cash directly to your captain on the day of your trip.",
    "note": "2026-12-14 owner order: no licence/bait amounts (obsolete pricing risk); only the validated rule 'not included, paid in cash at the marina'; balance paid in cash directly to the captain (balance policy)."
+  },
+  {
+   "page": "home",
+   "find": "Our goal is simple: clear communication, suitable boat options, and a private fishing experience tailored to your group.",
+   "replace": "You get clear answers before you book, a boat matched to your group from our ten private boats (23 to 44 ft), and a crew focused only on your party.",
+   "note": "2026-12-15 design audit (owner GO): generic phrase replaced by concrete, verified facts; headings unchanged."
+  },
+  {
+   "page": "home",
+   "find": "We believe guests should know where they are departing from, what their charter includes, and what to expect before arriving at the marina.",
+   "replace": "Before you arrive, you know where you depart from (Puerto Los Cabos Marina, 6:30 AM), what your charter includes and what to expect on board.",
+   "note": "2026-12-15 design audit (owner GO): generic phrase replaced by concrete, verified facts; headings unchanged."
+  },
+  {
+   "page": "cabo-fishing",
+   "find": "Our goal is simple: clear communication, suitable boat options, and a private fishing experience tailored to your group.",
+   "replace": "You get clear answers before you book, a boat matched to your group from our ten private boats (23 to 44 ft), and a crew focused only on your party.",
+   "note": "2026-12-15 design audit (owner GO): generic phrase replaced by concrete, verified facts; headings unchanged."
+  },
+  {
+   "page": "cabo-fishing",
+   "find": "We believe guests should know where they are departing from, what their charter includes, and what to expect before arriving at the marina.",
+   "replace": "Before you arrive, you know where you depart from (Puerto Los Cabos Marina, 6:30 AM), what your charter includes and what to expect on board.",
+   "note": "2026-12-15 design audit (owner GO): generic phrase replaced by concrete, verified facts; headings unchanged."
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"

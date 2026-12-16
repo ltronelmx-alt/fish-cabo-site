@@ -36,7 +36,7 @@ const faq = s4.blocks.filter((b) => b.ga[3] - b.ga[1] > 12);
 
   <!-- Online booking open: 10 large boat showcases (owner 2026-11-09). Closed: the original cards below. -->
   {BOOKING_OPEN && <div class="container ps-wrap"><PriceScale /><p class="ps-more"><a href="/fishing-charter-cost-san-jose-del-cabo">How charter prices work</a> · exact price online with SHOW MY PRICE</p></div>}
-  {BOOKING_OPEN && showcase.boats.map((b, k) => <BoatShowcase boat={b} included={showcase.included} flip={k % 2 === 1} first={k === 0} />)}
+  {BOOKING_OPEN && showcase.boats.map((b, k) => <BoatShowcase boat={b} included={k === 0 ? showcase.included : ''} flip={k % 2 === 1} first={k === 0} />)}
 
   <!-- Boat sections (booking closed): blocks in ORIGINAL DOM order; each boat card is assembled visually with CSS grid -->
   {!BOOKING_OPEN && [s1, s2, s3, s4].map((sec, si) => {

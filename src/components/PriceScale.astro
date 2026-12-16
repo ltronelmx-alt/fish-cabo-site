@@ -10,7 +10,7 @@ const { class: cls = '' } = Astro.props as { class?: string };
 </p>
 <style>
   .price-scale { font-family: var(--font-ui); font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: baseline; margin: 0 0 18px; }
-  .ps-intro { color: var(--ink, #111); font-weight: 600; }
+  .ps-intro { color: var(--ink, #111); font-weight: 600; font-family: var(--font-body); }
   .ps-item b { color: var(--orange); letter-spacing: .05em; margin-right: 3px; }
   @media (max-width: 560px) { .price-scale { gap: 4px 16px; } .ps-intro { flex-basis: 100%; } }
 </style>
