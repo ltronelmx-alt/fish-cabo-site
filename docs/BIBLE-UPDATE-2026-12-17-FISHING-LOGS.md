@@ -134,3 +134,9 @@ Toute publication reste réversible par `git revert` du commit concerné.
   corriger lui-même. **Cette lecture seule repose sur une consigne, pas sur un verrou technique.** Toute anomalie
   éditoriale ou information non vérifiable bloque la publication jusqu'à correction.
 - À intégrer à la Bible Maître EXOTIC lorsqu'elle sera retrouvée.
+- LA POLICE officielle (17/12/2026, GO du propriétaire, option B) : l'environnement « EXOTIC Fishing Logs » installe à chaque
+  session une copie exacte de sa définition (plugin web-agents 1.0.3, empreinte SHA-256 vérifiée ; copie retirée si
+  l'empreinte diffère). Sa définition n'est pas dans ce dépôt public. Dans les tâches, elle s'appelle `la-police` ; ses
+  outils sont techniquement limités à la lecture (Read, Grep, Glob, WebFetch, WebSearch) et elle a un droit de veto. Contrôle
+  du 17/12/2026 : chargée dans les deux tâches ; écriture de fichier et shell impossibles (vérifié dans la tâche
+  hebdomadaire). Le contrôleur indépendant sur consigne reste le secours si elle ne se charge pas.
