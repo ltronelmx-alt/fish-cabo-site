@@ -116,3 +116,21 @@ EXOTIC reste gelé (version finale f9466ed, 15/12/2026). Les automatisations Fis
 `src/content/fishing-reports/<nouveau>.md`, `i18n/<lang>.json` et `i18n/report.json`. Aucune refonte, aucun changement de
 design, de modèle, de chatbot, de réservation, de paiement ni de protection FORT KNOX, aucun audit général, aucune dépense.
 Toute publication reste réversible par `git revert` du commit concerné.
+
+## 11. Clôture de la configuration (17/12/2026, décision du propriétaire)
+- Le propriétaire a ajouté `ltronelmx-alt/fish-cabo-site` aux deux tâches. Contrôle du 17/12/2026 :
+  `git push --dry-run origin HEAD:main` et un essai à blanc vers une nouvelle branche réussissent (code 0) dans les deux
+  tâches ; l'erreur 403 a disparu. Limite : un essai à blanc ne prouve pas une publication réelle ; la preuve sera la
+  première publication autonome (hebdomadaire du 21/12/2026).
+- Les trois anciennes automatisations ChatGPT (Fishing Log hebdomadaire, Fishing Log mensuel, Stories Fishing Log Facebook
+  et Instagram) sont désactivées (vérifié par le propriétaire). Seul le suivi SEO/GEO ChatGPT reste actif, en lecture
+  seule. Claude a l'exclusivité des Fishing Logs et de Social Media Master ; aucune nouvelle automatisation sociale en
+  doublon de Social Media Master.
+- Horaires définitifs (Los Cabos) : hebdomadaire chaque lundi 10 h 41 ; mensuel chaque 1er du mois 11 h 23.
+  Prochaines échéances : 21/12/2026 (14 au 20 déc.), 28/12/2026 (21 au 27 déc.), 01/01/2027 (récap de décembre),
+  04/01/2027 (28 déc. au 3 janv.).
+- Contrôle indépendant : LA POLICE reste prioritaire. Si elle n'est pas chargée dans la session programmée (cas constaté
+  le 17/12/2026), un agent indépendant au contexte séparé applique la même grille (§6), en lecture seule, sans rien
+  corriger lui-même. **Cette lecture seule repose sur une consigne, pas sur un verrou technique.** Toute anomalie
+  éditoriale ou information non vérifiable bloque la publication jusqu'à correction.
+- À intégrer à la Bible Maître EXOTIC lorsqu'elle sera retrouvée.
