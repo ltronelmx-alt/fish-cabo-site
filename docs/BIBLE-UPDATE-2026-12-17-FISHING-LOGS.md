@@ -92,6 +92,14 @@ Toute anomalie est corrigée avant publication.
   du propriétaire), environnement « EXOTIC Fishing Logs » : réseau limité à gordobanks.com, www.gordobanks.com,
   fish-cabo.com, www.fish-cabo.com, plus GitHub et les registres npm (build). Aucune autre source éditoriale.
 - Hebdomadaire : chaque lundi matin (heure de Los Cabos). Mensuelle : chaque 1er du mois.
+- Tâches : « EXOTIC — Fishing Log hebdomadaire (lundi) » (lundi 10 h 41, heure de Los Cabos) et « EXOTIC — Fishing Log
+  mensuel (1er du mois) » (le 1er à 11 h 23). Notification push au propriétaire à la fin de chaque exécution.
+- Essai réel du 17/12/2026 (exécution manuelle de la tâche hebdomadaire) : démarrage dans le cloud OK, clone du dépôt
+  OK, accès gordobanks.com et fish-cabo.com OK, garde-fou anti-doublon OK (rien publié pour une semaine déjà en ligne).
+  **Limite constatée : push GitHub refusé (403, dépôt non autorisé en écriture pour la tâche) et agent LA POLICE non
+  chargé.** Correctif : le propriétaire ajoute `ltronelmx-alt/fish-cabo-site` aux dépôts de chaque tâche, avec l'accès en
+  écriture (page de la tâche sur claude.ai/code/routines). En attendant, la tâche ne publie rien et alerte le
+  propriétaire. LA POLICE est alors assurée par un agent indépendant en lecture seule avec la même grille (§6).
 - Aucune dépense, aucun abonnement, aucune nouvelle GitHub Action. Le build de contrôle tourne dans la session Claude,
   pas dans GitHub Actions ; seul `publish-notify.yml` (existant) s'exécute après publication.
 
