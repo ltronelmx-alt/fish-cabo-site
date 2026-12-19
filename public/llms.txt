@@ -89,3 +89,5 @@ Translated legal pages state which version prevails; they are not certified lega
 ## Policies
 - [Terms & Conditions](https://fish-cabo.com/terms-conditions)
 - [Privacy Policy](https://fish-cabo.com/privacy-policy)
+- [Términos y Condiciones (Spanish contractual version)](https://fish-cabo.com/terminos-y-condiciones)
+- [Aviso de Privacidad (Spanish reference version)](https://fish-cabo.com/aviso-de-privacidad)
