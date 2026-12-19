@@ -46,7 +46,7 @@ export { isProductionHost, isProductionEnv, isStagingEnv, adminUrl, bookingOpen,
 /** Terms & Privacy versions presented with the booking form ("Last updated" dates of the published pages), stored in
  * reservations.terms_version when the request is created. Since 2026-12-19 the full evidence (language of the page,
  * SHA-256 of each text, acceptance only once the deposit is verified) is in booking_consents (consent.ts). */
-export const TERMS_VERSION = 'terms:2026-03;privacy:2026-02';
+export const TERMS_VERSION = 'terms:2026-12;privacy:2026-12';
 /** Public boat reference: "Boat #3 (27 ft)" — boat numbers and sizes only, never vessel or captain names. */
 export const boatLabel = (r: { boat_number: number; boat_size_ft: number }) => `Boat #${r.boat_number} (${r.boat_size_ft} ft)`;
 

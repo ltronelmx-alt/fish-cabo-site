@@ -20,12 +20,12 @@
    "ja": "/ja/terms-conditions"
   },
   "sha256": {
-   "en": "65b3c20e98df8f16ddc35328278f5d9b77532824ef28837fce10089e09657690",
-   "fr": "2145ee65a7d53ed7afdea01322d1ea28fb2158f3bfc8fb2c654ac6df53bbcd0f",
-   "de": "228849306da3d7066a16768b9470349078d3fcd41e4cab7fa676404b0df1cadf",
-   "zh": "53050d31400fd755d8a01150d251dbc55d3445336cf47073ef6fd9c1c0ccfa7f",
-   "hi": "d4e063afb0db4b35385bac6e3d487db8da0514426461cf528ce1e7c70b868644",
-   "ja": "f946b8e952ef4cbcd52529e563c6e988ceccfa1417c0f1e5f4357eec33a67843"
+   "en": "50d5040db026bce9bc1f37f581eaa161befb95e3ac9f25ff9cd7e2308b876cf6",
+   "fr": "0a20b35b28f1f4ee854bce5c80375f8685dc0e89e8bb284ff37af8d8ca26fb74",
+   "de": "ab0503a0f6bc59d31ec78a7fd9522a3fb84934f9cfd6bb2427e0e51471d8972a",
+   "zh": "7daff7171e337f9e030949e7236c5a22b98f7cfa4220523ee0d7819f5dc1f967",
+   "hi": "917210a94775d1f1f3ef23926ec30fbce137f45d13527cec31f3dc78cf8835a2",
+   "ja": "5d513fef3b4446b2f9713ea6061d69e0579491a8e6b0057431a724ae47e431e9"
   }
  },
  "privacy": {
@@ -88,7 +88,7 @@
  "spanish_reference": {
   "terms": {
    "served": "/terminos-y-condiciones",
-   "sha256": "1e3f6575040f544d04e513003f9e98feac10210a436698845f7514ce9d77b0f9"
+   "sha256": "cf5a675a89205762730f92e3e24507901b1a41d954b0b60f62b84341df3e9243"
   },
   "privacy": {
    "served": "/aviso-de-privacidad",

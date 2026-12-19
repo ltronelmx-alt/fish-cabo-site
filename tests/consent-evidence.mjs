@@ -28,11 +28,11 @@ const LANGS = ['en', 'fr', 'de', 'zh', 'hi', 'ja'];
 // ---------- 0. manifest (generated at build) ----------
 t('manifest: Terms, Privacy, acceptance line and balance checkbox hashed for each of the 6 languages',
   ['terms', 'privacy', 'acceptance_line', 'balance_clause'].every((k) => LANGS.every((L) => /^[a-f0-9]{64}$/.test(MAN[k]?.sha256?.[L] || ''))), JSON.stringify(MAN).slice(0, 400));
-t('manifest: versions (Last updated dates of the published pages, balance clause version)', MAN.terms.version === 'terms:2026-03' && MAN.privacy.version === 'privacy:2026-02' && MAN.balance_clause.version === VERSION && /^accept-line:[a-f0-9]{12}$/.test(MAN.acceptance_line.version), `${MAN.terms.version} ${MAN.privacy.version} ${MAN.acceptance_line.version}`);
+t('manifest: versions (Last updated dates of the published pages, balance clause version)', MAN.terms.version === 'terms:2026-12' && MAN.privacy.version === 'privacy:2026-12' && MAN.balance_clause.version === VERSION && /^accept-line:[a-f0-9]{12}$/.test(MAN.acceptance_line.version), `${MAN.terms.version} ${MAN.privacy.version} ${MAN.acceptance_line.version}`);
 const printed = (doc, L) => execFileSync('node', ['scripts/legal-manifest.mjs', '--print', doc, L], { encoding: 'utf8' });
 t('manifest is reproducible from dist/ (--print gives back the hashed text: en + fr acceptance line, ja Terms)',
   sha(printed('acceptance_line', 'en')) === MAN.acceptance_line.sha256.en && sha(printed('acceptance_line', 'fr')) === MAN.acceptance_line.sha256.fr && sha(printed('terms', 'ja')) === MAN.terms.sha256.ja);
-t('the hashed acceptance line is the text displayed next to the pay button (en)', printed('acceptance_line', 'en') === 'By completing your booking, you agree to our Terms & Conditions and acknowledge our Privacy Policy.', printed('acceptance_line', 'en'));
+t('the hashed acceptance line is the text displayed next to the pay button (en)', printed('acceptance_line', 'en') === 'By paying your deposit, you confirm that you have read and agree to our Terms & Conditions and acknowledge our Privacy Policy.', printed('acceptance_line', 'en'));
 t('the French page has its own hashes (translated texts, not the English ones)', MAN.terms.sha256.fr !== MAN.terms.sha256.en && MAN.acceptance_line.sha256.fr !== MAN.acceptance_line.sha256.en && MAN.balance_clause.sha256.fr !== MAN.balance_clause.sha256.en);
 
 // ---------- mock Stripe ----------

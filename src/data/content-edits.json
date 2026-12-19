@@ -3147,6 +3147,12 @@
    "find": "guaranteeing that every angler enjoys an unforgettable adventure",
    "replace": "so that every angler can enjoy an unforgettable adventure",
    "note": "2026-12-19 FORT KNOX JURIDIQUE, arbitrage of the passages flagged by LOT 6 (owner GO, with THE CLOSER and LA POLICE): no promise of result."
+  },
+  {
+   "page": "cabo-fishing-faq",
+   "find": "Deposits are not refunded. See our",
+   "replace": "Deposits are not refunded, except during the legal withdrawal period described in our Terms &amp; Conditions. See our",
+   "note": "2026-12-19 FORT KNOX JURIDIQUE (LA POLICE): legal withdrawal right (Ley Federal de Protección al Consumidor art. 51 and 56) must not be denied by an unconditional statement."
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"
