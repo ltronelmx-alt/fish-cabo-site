@@ -3135,6 +3135,18 @@
    "find": "Our fleet has two flybridge boats:",
    "replace": "Our selection has two flybridge boats:",
    "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our fleet\" read as an owned fleet; \"our selection\" keeps the comparison."
+  },
+  {
+   "page": "cabo-fishing-faq",
+   "find": "20% of any winnings is paid to the crew; this is our own tournament policy",
+   "replace": "20% of any winnings is paid to the crew",
+   "note": "2026-12-19 FORT KNOX JURIDIQUE, arbitrage of the passages flagged by LOT 6 (owner GO, with THE CLOSER and LA POLICE): removed the clause that read as Exotic Fish Cabo setting crew pay."
+  },
+  {
+   "page": "fishing-calendar",
+   "find": "guaranteeing that every angler enjoys an unforgettable adventure",
+   "replace": "so that every angler can enjoy an unforgettable adventure",
+   "note": "2026-12-19 FORT KNOX JURIDIQUE, arbitrage of the passages flagged by LOT 6 (owner GO, with THE CLOSER and LA POLICE): no promise of result."
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"

@@ -73,10 +73,10 @@ const graphOf = (h) => [...h.matchAll(/<script[^>]*application\/ld\+json[^>]*>([
 const about = fs.readFileSync(`${DIST}/about-exotic-fish-cabo.html`, 'utf8');
 const aboutTxt = strip(about);
 t('About: answer-first summary', /<strong>In short: Exotic Fish Cabo is a private sportfishing charter business/.test(aboutTxt));
-for (const f of ['since 2014', 'more than 10 years of hands-on experience as a fishing guide in Baja California', 'built a fishing boat from a bare hull', '10 private boats', 'Puerto Los Cabos Marina', '6:30 AM'])
+for (const f of ['since 2014', 'more than 10 years of hands-on experience as a fishing guide in Baja California', 'captain and owner of his own fishing boat', '10 private boats', 'Puerto Los Cabos Marina', '6:30 AM'])
   t(`About key facts: "${f}"`, aboutTxt.includes(f) || aboutTxt.includes(f.replace('since', 'In business since:</strong>')));
 t('About: Key Facts list', /<h3[^>]*>Key Facts About Exotic Fish Cabo<\/h3>/.test(aboutTxt));
-t('About: visible Last updated date', /Last updated: <time datetime="2026-12-01">/.test(aboutTxt));
+t('About: visible Last updated date', /Last updated: <time datetime="2026-12-19">/.test(aboutTxt));
 const ag = graphOf(about);
 const aFaq = ag.find((n) => n['@type'] === 'FAQPage');
 t('About: FAQPage = visible question headings', !!aFaq && aFaq.mainEntity.length >= 8 && aFaq.mainEntity.every((q) => q.name.endsWith('?') && aboutTxt.includes(q.name)));
@@ -84,7 +84,7 @@ const how = ag.find((n) => n['@type'] === 'HowTo');
 t('About: HowTo steps = visible steps', !!how && how.step.length === 5 && how.step.every((x, i) => aboutTxt.includes(`${i + 1}. ${x.name}`)));
 const svc = ag.find((n) => n['@type'] === 'Service');
 t('About: Service offers only the public lead prices as minimum prices', !!svc && svc.provider['@id'] === E.business['@id'] && svc.offers.map((o) => o.priceSpecification.minPrice).join() === '350,600' && svc.offers.every((o) => !('price' in o)));
-t('About: AboutPage dateModified', ag.some((n) => n['@type'] === 'AboutPage' && n.dateModified === '2026-12-01'));
+t('About: AboutPage dateModified', ag.some((n) => n['@type'] === 'AboutPage' && n.dateModified === '2026-12-19'));
 const faqTxt = strip(faq);
 t('FAQ: Quick Answers block before the first question', faqTxt.indexOf('Quick Answers') > 0 && faqTxt.indexOf('Quick Answers') < faqTxt.indexOf('Where do the fishing charters depart?'));
 t('FAQ: visible Last reviewed + FAQPage dateModified', /Last reviewed: <time datetime="2026-12-01">/.test(faqTxt) && graphOf(faq).some((n) => n['@type'] === 'FAQPage' && n.dateModified === '2026-12-01'));
