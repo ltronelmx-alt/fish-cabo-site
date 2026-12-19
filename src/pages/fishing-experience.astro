@@ -1,0 +1,101 @@
+---
+// NEW PAGE (owner 2026-12-19, home split): "The Exotic Fishing Experience".
+// The detailed homepage sections moved here VERBATIM (same original text, same components, same layout CSS):
+// About, Why Choose (full cards), Fishing Areas, What Makes Our Fishing Experience Different, Fish species, Boats for groups + Family trips, FAQ.
+// Only the hero (H1 + 2 short intro paragraphs) is new; it adds no new fact and links to the specialised pages
+// (About, species, techniques, calendar, full FAQ) so this page does not compete with them.
+// The home keeps the commercial intent (charters, boats, prices, booking); this page is the informational companion.
+import Base from '../layouts/Base.astro';
+import OriginalPage from '../components/OriginalPage.astro';
+import Rich from '../components/Rich.astro';
+import OImg from '../components/OImg.astro';
+import OBtn from '../components/OBtn.astro';
+import { PAGES, byH2 } from '../lib/original';
+import { entityScript } from '../lib/geo-ld';
+import { media } from '../lib/media';
+import '../styles/home-sections.css';
+
+const URL_ = 'https://fish-cabo.com/fishing-experience';
+const TITLE = 'The Exotic Fishing Experience | San José del Cabo';
+const DESC = 'Fishing with Exotic Fish Cabo in San José del Cabo: who we are, fishing areas, fish species, equipment, responsible fishing, family trips and FAQ.';
+// own H2 for the full cards (SEO 2026-12-19): the short version on the home keeps "Why Choose Exotic Fish Cabo?"
+const WHY_H2 = 'Since 2014: Local Captains and Private Charters';
+const H1 = 'The Exotic Fishing Experience in San José del Cabo';
+const HERO = { path: '1762995762950-518K5X7NK9ADDTOV6H61/fishing+gordo+banks+on+a+panga+for+striped+marlin.webp', alt: 'Angler holding a striped marlin on an Exotic Fish Cabo panga off San José del Cabo' };
+const ogM = media(HERO.path);
+const ogImg = ogM ? `https://fish-cabo.com${ogM.at(1500)}` : '';
+
+const S = PAGES.home.sections;
+const [, s1, , , s4, s5, s6] = S;
+const txt = (s: typeof s1) => s.blocks.filter((b) => b.kind === 'text');
+const img = (s: typeof s1) => s.blocks.filter((b) => b.kind === 'img');
+const btn = (s: typeof s1) => s.blocks.filter((b) => b.kind === 'button');
+const c1 = byH2(txt(s1)[0].html!); // intro · why choose · about · book ("why choose" + "about" are used here)
+const c4 = byH2(txt(s4)[0].html!); // areas · different · fish
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebPage', '@id': `${URL_}#webpage`, url: URL_, name: TITLE, description: DESC, isPartOf: { '@id': 'https://fish-cabo.com/#website' }, about: { '@id': 'https://fish-cabo.com/#business' } },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://fish-cabo.com/' },
+      { '@type': 'ListItem', position: 2, name: 'The Exotic Fishing Experience', item: URL_ },
+    ] },
+  ],
+};
+const head = [
+  `<title>${esc(TITLE)}</title>`, `<meta name="description" content="${esc(DESC)}"/>`, `<link rel="canonical" href="${URL_}"/>`,
+  `<meta property="og:site_name" content="Exotic Fish Cabo"/>`, `<meta property="og:title" content="${esc(TITLE)}"/>`, `<meta property="og:description" content="${esc(DESC)}"/>`,
+  `<meta property="og:type" content="website"/>`, `<meta property="og:url" content="${URL_}"/>`, `<meta property="og:locale" content="en_US"/>`,
+  ...(ogImg ? [`<meta property="og:image" content="${ogImg}"/>`, `<meta property="og:image:alt" content="${esc(HERO.alt)}"/>`, `<meta name="twitter:image" content="${ogImg}"/>`] : []),
+  `<meta name="twitter:card" content="summary_large_image"/>`, `<meta name="twitter:title" content="${esc(TITLE)}"/>`, `<meta name="twitter:description" content="${esc(DESC)}"/>`,
+  `<script type="application/ld+json">${JSON.stringify(ld)}</script>`,
+  entityScript('business'), // Fort Knox 2026-12-13: the single business entity is on every indexable page
+];
+const intro = `<h1>${H1}</h1>`
+  + '<p>Everything about fishing with Exotic Fish Cabo, on one page: who we are, the fishing areas around San José del Cabo, the species you can catch, how we fish, responsible fishing, family trips and practical answers.</p>'
+  + '<p>For more detail, read our guides to <a href="/fish-species">fish species</a>, <a href="/cabo-fishing-techniques">fishing techniques</a> and the <a href="/fishing-calendar">fishing calendar</a>, or the <a href="/cabo-fishing-faq">full FAQ</a>. To compare boats and prices, see our <a href="/fishing-boats">fishing boats</a>.</p>';
+const page = { lang: 'en-US', head, bodyLd: [], sections: [
+  { theme: 'black', bg: HERO, blocks: [
+    { kind: 'text' as const, html: intro, ga: [1, 2, 10, 26], dom: 0 },
+    { kind: 'button' as const, href: '/book-now', text: 'Book Now', ga: [0, 0, 0, 0], dom: 1 },
+    { kind: 'button' as const, href: '/fishing-boats', text: 'Fishing Boats', ga: [0, 0, 0, 0], dom: 2 },
+  ] },
+] };
+---
+<Base original={page}>
+  <OriginalPage page={page as any} slug="fishing-experience" />
+
+  <!-- About + Why Choose (full cards; the homepage keeps a short version) -->
+  <section class="section bg-sand"><div class="container"><Rich html={c1[2]} class="two-col reveal" /></div></section>
+  <section class="section bg-white"><div class="container"><Rich html={c1[1].replace('<h2>Why Choose Exotic Fish Cabo?</h2>', `<h2>${WHY_H2}</h2>`)} mode="cards" class="center-head" /></div></section>
+
+  <!-- Fishing areas · experience · species (homepage section 4, original DOM order kept) -->
+  <section class="section bg-white s4">
+    <div class="container s4grid">
+      <Rich html={c4[0]} class="s4a reveal" />
+      <Rich html={c4[1]} mode="cards" class="s4b band band-sand" />
+      <Rich html={c4[2]} mode="cards" class="s4c band band-black dark species" />
+      <OImg block={img(s4)[0]} class="s4img ratio-3x2 reveal" sizes="(min-width: 900px) 46vw, 92vw" />
+      <div class="btn-row s4btn">{btn(s4).map((b) => <OBtn block={b} />)}</div>
+    </div>
+  </section>
+
+  <!-- Boats for couples, families and groups · family trips (homepage section 5) -->
+  <section class="section bg-white">
+    <div class="container split top">
+      <OImg block={img(s5)[0]} class="ratio-4x3 sticky reveal" sizes="(min-width: 1090px) 1000px, 92vw" />
+      <Rich html={txt(s5)[0].html!} class="reveal" />
+    </div>
+  </section>
+
+  <!-- FAQ (homepage section 6, original DOM order: image, text, buttons) -->
+  <section class="section bg-sand">
+    <div class="container s6grid">
+      <OImg block={img(s6)[0]} class="s6img ratio-4x3 reveal" sizes="(min-width: 900px) 46vw, 92vw" />
+      <Rich html={txt(s6)[0].html!} class="s6txt faq-list reveal" />
+      <div class="btn-row s6btn">{btn(s6).map((b, i) => <OBtn block={b} primary={i === 0} track={i === 0 ? 'experience_faq_book' : undefined} />)}</div>
+    </div>
+  </section>
+</Base>

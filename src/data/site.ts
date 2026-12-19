@@ -50,6 +50,7 @@ export const NAV = [
   {
     label: 'Explore Fishing',
     children: [
+      { label: 'Fishing Experience', href: '/fishing-experience' }, // home split 2026-12-19 (owner)
       { label: 'Fishing Calendar', href: '/fishing-calendar' },
       { label: 'Fishing Reports', href: '/fishing-reports' },
       { label: 'Family Charters', href: '/family-fishing-charters-san-jose-del-cabo' },
@@ -83,6 +84,7 @@ export const FOOTER_NAV = [
       ['Deep Sea Fishing Charters', '/deep-sea-fishing-charters'],
       ['Cabo San Lucas Charters', '/cabo-san-lucas-fishing-charters'],
       ['About Exotic Fish Cabo', '/about-exotic-fish-cabo'],
+      ['The Exotic Fishing Experience', '/fishing-experience'], // home split 2026-12-19 (owner)
       ['Contact', '/contact'],
     ],
   },

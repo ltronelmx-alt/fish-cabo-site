@@ -62,7 +62,7 @@ if (SMALL) {
   t('heading text exact', (await p.locator('#rv-h').textContent()) === 'Real Fishing Experiences. Real 5-Star Reviews.');
   t('subtitle text exact', (await p.locator('.rv-sub').textContent()) === 'See what our guests say about their fishing adventures with Exotic Fish Cabo.');
   const next = await p.evaluate(() => document.querySelector('.rv-section').nextElementSibling?.textContent || '');
-  t('placed immediately before the final section with the "Book Now" CTA (FAQ)', /Frequently Asked Questions/.test(next) && /Book Now/.test(next));
+  t('placed immediately before the final section with the "Book Now" CTA (home split 2026-12-19: final booking band)', /Book Your Private Cabo Fishing Charter/.test(next) && /Book Now/.test(next));
   t('two independent carousels (Google, Tripadvisor)', (await p.locator('.rv-google').count()) === 1 && (await p.locator('.rv-tripadvisor').count()) === 1);
   t(`${N} real cards each (= reviews.json)`, (await p.locator('.rv-google .rv-card:not(.rv-clone)').count()) === N && (await p.locator('.rv-tripadvisor .rv-card:not(.rv-clone)').count()) === RD.tripadvisor.items.length);
   t('non-5-star reviews never displayed', !/MUST NOT APPEAR|SCAM|horrible experience|scammer/i.test(await p.content()));

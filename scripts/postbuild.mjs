@@ -150,7 +150,7 @@ const removedImgs = JSON.parse(readFileSync('src/data/removed-images.json', 'utf
 const cleanImg = removedImgs.reduce((x, id) => x.replace(new RegExp(`\\s*<image:image>\\s*<image:loc>[^<]*${id}[^<]*</image:loc>[\\s\\S]*?</image:image>`, 'g'), ''), fixedImg);
 // New pages created after the migration (audit 2026-12-01): the cost page (SEO-002) and the 2 report categories (SEO-006: the
 // only complete list of each series, kept indexable). Tag pages stay out of the sitemap (noindex, follow).
-const NEW_PAGES = ['/fishing-charter-cost-san-jose-del-cabo'];
+const NEW_PAGES = ['/fishing-charter-cost-san-jose-del-cabo', '/fishing-experience']; // + home split 2026-12-19
 for (const p of NEW_PAGES) { try { readFileSync(join(DIST, p.slice(1) + '.html')); if (!known.has(p)) extra.push(`<url><loc>${SITE}${p}</loc></url>`); } catch {} }
 try { for (const f of readdirSync(join(DIST, 'fishing-reports', 'category'))) if (f.endsWith('.html')) extra.push(`<url><loc>${SITE}/fishing-reports/category/${encodeURIComponent(f.replace(/\.html$/, ''))}</loc></url>`); } catch {}
 const sitemap0 = extra.length ? cleanImg.replace('</urlset>', extra.join('') + '</urlset>') : cleanImg;

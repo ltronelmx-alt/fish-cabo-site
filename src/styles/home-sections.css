@@ -1,0 +1,54 @@
+/* Home sections layout (moved verbatim from src/pages/index.astro on 2026-12-19, home split):
+   shared by the homepage and /fishing-experience so both render the original sections identically. */
+  /* Performance 2026-12-01: screen-reader-only text (never visible) does not need a web font download */
+  .efd .efd-sr { font-family: system-ui, sans-serif; }
+  .hero-text h1 { margin-bottom: 0.4em; }
+  .hero-text p { max-width: 900px; font-size: var(--fs-lead); line-height: 1.6; }
+  .hero-text p strong { font-weight: 400; color: #f0f0f0; }
+  .intro h2 { max-width: none; }
+  .center-head > h2 { text-align: center; max-width: 20ch; margin-inline: auto; }
+  .center-head > h2::before { margin-inline: auto; }
+  .two-col { display: block; }
+  .two-col > h2 { grid-column: 1; grid-row: 1 / span 20; margin-top: 0; }
+  .two-col > :not(h2) { grid-column: 2; }
+  @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } .two-col > * { grid-column: 1 !important; grid-row: auto !important; } }
+  .cta-links p:has(> a) { display: inline-block; margin: 18px 12px 0 0; }
+  .cta-links p > a:only-child { display: inline-flex; align-items: center; min-height: 54px; padding: 15px 26px; border: 1.5px solid currentColor; border-radius: var(--radius-sm); text-decoration: none; font-size: 13px; letter-spacing: 0.06em; }
+  .cta-links p:has(> a:only-child):first-of-type > a, .cta-links p:has(> a[href='/fishing-boats']) > a { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+  .cta-links p > a:only-child strong { color: inherit; }
+  .after-img { margin-top: clamp(40px, 5vw, 72px); }
+  .species .card { border-color: rgb(255 255 255 / 0.1); }
+  .faq-list h3 { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 24px; }
+  .faq-list h2 + h3 { margin-top: 32px; }
+  .s4grid { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .s4a { grid-column: 1; grid-row: 1; }
+  .s4img { grid-column: 1; grid-row: 2; margin-top: 40px; }
+  .s4btn { grid-column: 1; grid-row: 3; align-self: start; position: relative; z-index: 2; margin-bottom: 24px; }
+  .s4b { grid-column: 1; grid-row: 4; }
+  .s4c { grid-column: 1; grid-row: 5; }
+  .band { position: relative; margin-top: var(--section-pad); padding-block: var(--section-pad); }
+  /* sand band runs straight into the black band (no empty white strip between them) */
+  .band-sand + .band-black { margin-top: -1px; }
+  @media (min-width: 900px) { .cta-links > p:has(> strong:first-child):not(.sub) { min-height: 8.2em; } }
+  .s4b { margin-top: var(--section-pad); }
+  .band-sand { box-shadow: 0 0 0 100vmax var(--sand); clip-path: inset(0 -100vmax); background: var(--sand); }
+  .band-black { box-shadow: 0 0 0 100vmax var(--ink); clip-path: inset(0 -100vmax); background: var(--ink); margin-bottom: calc(-1 * var(--section-pad)); }
+  .s4c h2, .s4c h3, .s4c strong { color: var(--white); }
+  .s6grid { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .s6img { grid-column: 1; grid-row: 1; }
+  .s6btn { grid-column: 1; grid-row: 3; align-self: start; }
+  .s6txt { grid-column: 1; grid-row: 2; margin-top: 40px; }
+  @media (max-width: 900px) {
+    .s4grid, .s6grid { grid-template-columns: 1fr; }
+    .s4grid > *, .s6grid > * { grid-column: 1 !important; grid-row: auto !important; }
+    /* phones: button right after its text (as on desktop), never at the edge of the black band */
+    .s4a { order: 1; } .s4img { order: 2; } .s4btn { order: 3; margin-bottom: 0; } .s4b { order: 4; } .s4c { order: 5; }
+    .s4img { margin-top: 32px; }
+
+  }
+  .faq-list > h3, .faq-list > p { max-width: none; }
+  /* Book-your-charter facts shown as tiles (original paragraphs, CSS only) */
+  .cta-links > p:has(> strong:first-child):not(.sub) { display: inline-block; vertical-align: top; width: calc(50% - 10px); margin: 0 6px 12px 0; padding: 20px 24px; border: 1px solid rgb(255 255 255 / 0.12); border-radius: var(--radius-sm); background: rgb(255 255 255 / 0.04); }
+  .cta-links > p:has(> strong:first-child):not(.sub) strong { display: block; color: var(--orange); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 4px; }
+  @media (min-width: 1100px) { .cta-links > p:has(> strong:first-child):not(.sub) { width: calc(25% - 10px); } }
+  @media (max-width: 640px) { .cta-links > p:has(> strong:first-child):not(.sub) { width: 100%; } }
