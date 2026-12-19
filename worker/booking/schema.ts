@@ -5,6 +5,10 @@ import { PRICING } from './pricing';
 
 type Boat = { id: string; number: number; name: string; sizeFt: number; slug: string; url: string; capacity: number };
 
+// reservations.consent_at / terms_version (kept for compatibility, documented 2026-12-19): for an ONLINE booking, the time
+// the request was created and the versions of the texts presented then — NOT an acceptance (an abandoned payment keeps
+// them). For a booking recorded by the owner (source phone / override) created from 2026-12-19: consent_at = record time
+// (column is NOT NULL), terms_version NULL — no customer acceptance. The acceptance is booking_consents.accepted_at (M3).
 const M1 = `
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS boats (
@@ -77,7 +81,27 @@ CREATE TABLE IF NOT EXISTS balance_policy_acceptances (
 );
 `;
 
-const MIGRATIONS = [M1, M2];
+/* Booking evidence (2026-12-19): steps of each NEW reservation — request created with the texts presented (language of the
+ * page + version and SHA-256 of Terms, Privacy, acceptance line, balance checkbox: src/data/legal-versions.json), payment
+ * initiated, payment verified, confirmed. accepted_at is filled ONLY when the deposit is received and verified (signed
+ * Stripe webhook, PayPal capture, owner Wise check) and only for bookings made on the booking form: an abandoned payment is
+ * never an acceptance; an owner phone booking / second trip never carries a customer acceptance. One row per reservation,
+ * never backfilled (no row = booking before 2026-12-19). Separate table: reservations / RES_COLUMNS / the PayPal rebuild are
+ * untouched. operator_ref = optional service-provider reference typed later by the owner (no customer UI). See consent.ts. */
+const M3 = `
+CREATE TABLE IF NOT EXISTS booking_consents (
+  reservation_id TEXT PRIMARY KEY,
+  via TEXT NOT NULL CHECK (via IN ('booking_form', 'owner_phone', 'owner_second_trip')),
+  stage TEXT NOT NULL CHECK (stage IN ('request_created', 'payment_initiated', 'payment_verified', 'confirmed')),
+  presented_lang TEXT, terms_version TEXT, terms_sha256 TEXT, privacy_version TEXT, privacy_sha256 TEXT,
+  acceptance_line_version TEXT, acceptance_line_sha256 TEXT, balance_clause_sha256_presented TEXT,
+  created_at TEXT NOT NULL, payment_initiated_at TEXT, payment_verified_at TEXT, payment_verified_by TEXT,
+  accepted_at TEXT, confirmed_at TEXT, operator_ref TEXT, updated_at TEXT NOT NULL,
+  CHECK (accepted_at IS NULL OR (via = 'booking_form' AND payment_verified_at IS NOT NULL))
+);
+`;
+
+const MIGRATIONS = [M1, M2, M3];
 
 const DEFAULT_SETTINGS: Record<string, string> = {
   min_lead_hours: '24', // UNUSED since 2026-12-01 (kept for old databases): the deadline is 15:00 the day before (util.ts cutoffPassed), not editable

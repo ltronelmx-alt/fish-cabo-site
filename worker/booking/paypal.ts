@@ -18,6 +18,7 @@
 //   PAYPAL_LIVE                             must be "approved" (owner) before live credentials are used
 //   launch.json PAYPAL_PAYMENTS_ENABLED     production switch (owner)
 import { json, nowIso, rateLimit } from './util';
+import { consentPaymentInitiated, consentPaid } from './consent';
 import { getSettings, ensurePaypalSchema } from './schema';
 import { paypalEnabled, isProductionEnv, isLocalHost } from './envmode';
 import type { BEnv } from './core';
@@ -117,6 +118,7 @@ export async function createPaypalOrder(env: BEnv, d: D1Database, r: Res, origin
   await d.batch([
     d.prepare(`UPDATE reservations SET paypal_order_id = ?, status = 'AWAITING_PAYMENT', hold_expires_at = ?, updated_at = ? WHERE id = ? AND status IN ('HELD','AWAITING_PAYMENT')`).bind(id, exp, nowIso(), r.id),
     D.audit(d, 'system', 'paypal_order_created', r.id, { order: id, amount_cents: r.charge_cents }),
+    consentPaymentInitiated(d, r.id), // booking evidence: payment channel opened
   ]);
   return { ok: true, url: link };
 }
@@ -174,7 +176,8 @@ export async function handleCapture(env: BEnv, d: D1Database, reservationId: str
   const cents = toCents(c.value);
   await d.prepare(`INSERT INTO payments (reservation_id, provider, amount_cents, currency, status, external_id, created_at) VALUES (?, 'paypal', ?, ?, 'paid', ?, ?)`)
     .bind(r.id, cents, String(c.currency || '').toLowerCase(), c.id, now).run();
-  const problem = (msg: string) => D.markException(env, d, r, msg, { capture: c.id, order: c.order, amount: c.value, currency: c.currency });
+  // capture read back from PayPal (server-side): deposit received and verified (booking evidence), even if not confirmable
+  const problem = async (msg: string) => { await consentPaid(d, r.id, 'paypal_capture', false, now).run(); return D.markException(env, d, r, msg, { capture: c.id, order: c.order, amount: c.value, currency: c.currency }); };
   if (cents !== r.charge_cents || String(c.currency).toUpperCase() !== 'USD') return problem(`Amount mismatch: received ${c.value} ${c.currency}, expected ${usd(r.charge_cents)} USD.`);
   let ok = await d.prepare(`UPDATE reservations SET status = 'CONFIRMED', hold_expires_at = NULL, updated_at = ? WHERE id = ? AND holds_slot = 1 AND status IN ('HELD','AWAITING_PAYMENT') RETURNING id`).bind(now, r.id).first();
   if (!ok && (r.status === 'EXPIRED' || r.status === 'CANCELED')) {
@@ -187,7 +190,7 @@ export async function handleCapture(env: BEnv, d: D1Database, reservationId: str
     await D.audit(d, actor, 'late_payment_confirmed', r.id).run();
   }
   if (!ok) return problem(`Payment received for a booking in status ${r.status}.`);
-  await D.audit(d, actor, 'confirmed', r.id, { capture: c.id, order: c.order, amount_cents: cents }).run();
+  await d.batch([D.audit(d, actor, 'confirmed', r.id, { capture: c.id, order: c.order, amount_cents: cents }), consentPaid(d, r.id, 'paypal_capture', true, now)]);
   await D.notifyConfirmed(env, d, r.id);
   return { result: 'confirmed' };
 }
