@@ -18,7 +18,7 @@ export const EN = { code: 'en', hreflang: 'en', html: 'en-US', og: 'en_US', nati
 export const ALL = [EN, ...LANGS];
 
 // Pages that are never translated (private tools, staging-only pages).
-export const SKIP_PAGE = (rel) => /^(admin\/|booking-admin|404\.html$|google[0-9a-f]+\.html$|d74706d7e26ba1d352181d85c748023c)/.test(rel) || /^(fr|de|zh|hi|ja)\//.test(rel);
+export const SKIP_PAGE = (rel) => /^(admin\/|booking-admin|404\.html$|google[0-9a-f]+\.html$|d74706d7e26ba1d352181d85c748023c|terminos-y-condiciones\.html$|aviso-de-privacidad\.html$)/.test(rel) || /^(fr|de|zh|hi|ja)\//.test(rel);
 
 // A segment = the inner HTML of a "leaf block" (an element with text and no block-level child).
 const BLOCK = new Set(['address', 'article', 'aside', 'blockquote', 'details', 'dialog', 'dd', 'div', 'dl', 'dt', 'fieldset', 'figcaption', 'figure', 'footer', 'form', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hr', 'li', 'main', 'nav', 'ol', 'p', 'pre', 'section', 'table', 'tbody', 'thead', 'tfoot', 'tr', 'td', 'th', 'ul', 'summary', 'label', 'button', 'select', 'option', 'caption', 'legend', 'picture', 'body', 'html', 'head', 'template', 'menu', 'time']);

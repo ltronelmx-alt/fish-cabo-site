@@ -1,0 +1,28 @@
+---
+// FORT KNOX JURIDIQUE (owner GO 2026-12-19): Spanish legal reference version (LFPC art. 85), not a commercial page.
+// Excluded from the 6-language translation pipeline (scripts/i18n/lib.mjs SKIP_PAGE). Text: src/data/legal-texts.json.
+import Base from '../layouts/Base.astro';
+import OriginalPage from '../components/OriginalPage.astro';
+import texts from '../data/legal-texts.json';
+import { entityScript } from '../lib/geo-ld';
+
+const t = texts.privacyEs;
+const URL_ = 'https://fish-cabo.com/aviso-de-privacidad';
+const TITLE = 'Aviso de Privacidad | Exotic Fish Cabo';
+const DESC = 'Aviso de Privacidad de Exotic Fish Cabo: datos que tratamos, finalidades, derechos ARCO y conservación. Versión de referencia en español.';
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+const head = [
+  `<title>${esc(TITLE)}</title>`, `<meta name="description" content="${esc(DESC)}"/>`, `<link rel="canonical" href="${URL_}"/>`,
+  `<meta property="og:site_name" content="Exotic Fish Cabo"/>`, `<meta property="og:title" content="${esc(TITLE)}"/>`, `<meta property="og:description" content="${esc(DESC)}"/>`,
+  `<meta property="og:type" content="website"/>`, `<meta property="og:url" content="${URL_}"/>`, `<meta property="og:locale" content="es_MX"/>`,
+  entityScript('business'),
+];
+const body = t.body.replace(/^<p>(Versión [^<]*)<\/p>/, '<p><strong>$1</strong></p>');
+const page = { lang: 'es-MX', head, bodyLd: [], sections: [{ theme: 'light', bg: null, blocks: [
+  { kind: 'text' as const, html: `<h1>${t.h1}</h1>`, ga: [0, 0, 0, 0], dom: 0 },
+  { kind: 'text' as const, html: body, ga: [0, 0, 0, 0], dom: 1 },
+] }] };
+---
+<Base original={page as any} solidHeader>
+  <OriginalPage page={page as any} slug="aviso-de-privacidad" />
+</Base>

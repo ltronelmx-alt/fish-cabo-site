@@ -13,8 +13,14 @@
       },
       "rfc": null,
       "publishRfc": false,
-      "address": { "line": null, "city": "San José del Cabo", "state": "Baja California Sur", "zip": null, "country": "México" },
-      "phone": null,
+      "address": {
+        "line": null,
+        "city": "San José del Cabo",
+        "state": "Baja California Sur",
+        "zip": null,
+        "country": "México"
+      },
+      "phone": "+52 624 122 3506",
       "email": "contact@fish-cabo.com",
       "rnt": null,
       "dataController": "self",
@@ -22,8 +28,17 @@
     }
   },
   "documents": {
-    "terms": { "version": "2027-01", "effectiveFrom": null },
-    "privacy": { "version": "2027-01", "effectiveFrom": null },
-    "acceptanceLine": { "version": "2027-01", "effectiveFrom": null }
+    "terms": {
+      "version": "2026-12",
+      "effectiveFrom": "2026-12-19"
+    },
+    "privacy": {
+      "version": "2026-12",
+      "effectiveFrom": "2026-12-19"
+    },
+    "acceptanceLine": {
+      "version": "2026-12",
+      "effectiveFrom": "2026-12-19"
+    }
   }
 }

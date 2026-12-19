@@ -1,0 +1,15 @@
+---
+// FORT KNOX JURIDIQUE (owner GO 2026-12-19): new text, same URL, same H1, same SEO head as the original page.
+// Text: src/data/legal-texts.json (EN translation; the Spanish version prevails). Identity: src/data/legal-entity.json.
+import Base from '../layouts/Base.astro';
+import OriginalPage from '../components/OriginalPage.astro';
+import original from '../data/original/privacy-policy.json';
+import texts from '../data/legal-texts.json';
+
+const t = texts.privacyEn;
+const body = t.body.replace(/^<p>(Version [^<]*)<\/p>/, '<p><strong>$1</strong></p>');
+const page = { ...original, sections: [{ ...original.sections[0], blocks: [original.sections[0].blocks[0], { ...original.sections[0].blocks[1], html: body }] }] };
+---
+<Base original={page as any} solidHeader>
+  <OriginalPage page={page as any} slug="privacy-policy" />
+</Base>

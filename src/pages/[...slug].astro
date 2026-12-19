@@ -8,7 +8,7 @@ import { faqPageLd } from '../lib/geo-ld';
 
 export function getStaticPaths() {
   const files = import.meta.glob<{ default: Page }>('../data/original/**/*.json', { eager: true });
-  const CUSTOM = new Set(['home', 'fishing-charters', 'fishing-boats', 'fishing-reports']);
+  const CUSTOM = new Set(['home', 'fishing-charters', 'fishing-boats', 'fishing-reports', 'terms-conditions', 'privacy-policy']); // legal pages: dedicated files since 2026-12-19
   return Object.entries(files)
     .map(([p, m]) => [p.replace('../data/original/', '').replace(/\.json$/, ''), m.default] as const)
     .filter(([slug]) => !CUSTOM.has(slug) && !slug.startsWith('fishing-reports/'))

@@ -1,15 +1,13 @@
 // Legal identity helpers (owner decision 2026-12-19). Reads src/data/legal-entity.json only.
-// A missing value is rendered as a visible placeholder in a draft and blocked in production by scripts/legal-guard.mjs.
+// A value not yet validated by the owner (null) is simply omitted: it is never shown as a placeholder
+// (scripts/legal-guard.mjs also blocks any placeholder in a production build).
 import data from '../data/legal-entity.json';
 
-export type Entity = (typeof data.entities)[keyof typeof data.entities];
 export const LEGAL = data;
 export const entityId = data.current as keyof typeof data.entities;
-export const entity: Entity = data.entities[entityId];
-const ph = (label: string) => `[${label}]`;
-export const legalName = () => entity.legalName ?? ph('legal name');
-export const addressLine = () => {
-  const a = entity.address;
-  return [a.line ?? ph('address'), a.city].join(', ');
+export const entity = data.entities[entityId];
+/** " (Legal Name, address line, City)" when validated, otherwise "" */
+export const identityParen = () => {
+  const parts = [entity.legalName, entity.address.line].filter(Boolean) as string[];
+  return parts.length ? ` (${[...parts, entity.address.city].join(', ')})` : '';
 };
-export const phone = () => entity.phone ?? ph('phone');
