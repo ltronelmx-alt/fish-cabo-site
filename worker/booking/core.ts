@@ -21,6 +21,7 @@ import { tl, pathIn, langOf } from './i18n';
 import { notifyOwnerWhatsApp, OWNER_ALERT_KIND, type AlertEnv } from './owner-alert';
 import type { Res } from './emails';
 import { BALANCE_POLICY_VERSION, BALANCE_POLICY_CLAUSE } from '../../src/lib/balance-policy';
+import { consentInsert, consentPaymentInitiated, consentPaid, pageLangOf } from './consent';
 
 export interface BEnv extends PayPalEnv, AlertEnv {
   DB?: D1Database;
@@ -42,7 +43,9 @@ export const HOLDING = ['HELD', 'AWAITING_PAYMENT', 'AWAITING_PAYMENT_VERIFICATI
 const TEST_TURNSTILE_SECRET = '1x0000000000000000000000000000000AA'; // Cloudflare's public test secret (pairs with test site key 1x00000000000000000000AA)
 import { isProductionHost, isProductionEnv, isStagingEnv, isLocalHost as isLocal, adminUrl, bookingOpen, cardEnabled } from './envmode';
 export { isProductionHost, isProductionEnv, isStagingEnv, adminUrl, bookingOpen, cardEnabled };
-/** Terms & Privacy versions the customer accepts by completing a booking ("Last updated" dates of the published pages). */
+/** Terms & Privacy versions presented with the booking form ("Last updated" dates of the published pages), stored in
+ * reservations.terms_version when the request is created. Since 2026-12-19 the full evidence (language of the page,
+ * SHA-256 of each text, acceptance only once the deposit is verified) is in booking_consents (consent.ts). */
 export const TERMS_VERSION = 'terms:2026-03;privacy:2026-02';
 /** Public boat reference: "Boat #3 (27 ft)" — boat numbers and sizes only, never vessel or captain names. */
 export const boatLabel = (r: { boat_number: number; boat_size_ft: number }) => `Boat #${r.boat_number} (${r.boat_size_ft} ft)`;
@@ -345,6 +348,7 @@ export async function apiReserve(request: Request, env: BEnv) {
     firstName: get('fname', 80), lastName: get('lname', 80), email: get('email', 120).toLowerCase() /* new bookings only */, phone: get('phone', 40), date: get('date', 10),
     people: Number(get('people', 3)), hours: Number(get('duration', 2)), boatId: get('boat', 10), message: get('message', 5000),
     payment: get('payment', 10), lang: langOf(get('lang', 5)), // only a supported language code is stored (EXOTIC International 2026-12-13)
+    pageLang: pageLangOf(get('page_lang', 5)), // language of the PAGE displayed (booking evidence 2026-12-19); missing/unknown → null (never guessed)
   };
   const err = (error: string, field?: string, status = 400) => json({ ok: false, error, field }, status);
   if (!f.firstName || !f.lastName) return err('Please enter your first and last name.', 'fname');
@@ -356,7 +360,9 @@ export async function apiReserve(request: Request, env: BEnv) {
   // PayPal is a permanent option; until the owner's account is connected and authorised no PayPal order can be created
   if (f.payment === 'paypal' && !paypalPaymentsOn(env)) return json({ ok: false, code: 'PAYPAL_UNAVAILABLE', field: 'payment', error: PAYPAL_UNAVAILABLE_MSG }, 503);
   // No checkbox (owner, 2026-11-08): the statement next to the pay button says completing the booking = acceptance.
-  // The accepted versions and the time are recorded with the reservation (terms_version, consent_at).
+  // The versions presented and the time are recorded with the reservation (terms_version, consent_at) and, with the
+  // hashes of the texts of the page language, in booking_consents; the acceptance itself (booking_consents.accepted_at)
+  // is recorded only once the deposit is received and verified (2026-12-19).
   // Balance payment policy (owner rule 2026-12-14): the separate, mandatory checkbox must be ticked for EVERY deposit
   // method. Checked before Turnstile and before anything is written: no hold, no Stripe session, no Wise instructions.
   if (!policyAccepted(fd)) return policyRefused();
@@ -391,8 +397,9 @@ export async function apiReserve(request: Request, env: BEnv) {
         is_test, source, created_at, updated_at) VALUES (?,?,?,?,?,?,0,1,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'online',?,?)`)
         .bind(id, ref, token, boat.id, f.date, f.hours, new Date(Date.now() + holdMs).toISOString(), f.payment === 'wise' ? 'AWAITING_PAYMENT_VERIFICATION' : 'HELD', f.payment,
           total, boat.deposit_usd, total - boat.deposit_usd, fee, boat.deposit_usd * 100 + fee, f.firstName, f.lastName, f.email, f.phone, f.people, f.message, now, TERMS_VERSION, f.lang, isTest, now, now),
-      audit(d, 'customer', 'reserve', id, { payment: f.payment, boat: boat.id, date: f.date, hours: f.hours, terms_accepted: TERMS_VERSION, balance_policy: BALANCE_POLICY_VERSION }),
+      audit(d, 'customer', 'reserve', id, { payment: f.payment, boat: boat.id, date: f.date, hours: f.hours, terms_presented: TERMS_VERSION, page_lang: f.pageLang, balance_policy: BALANCE_POLICY_VERSION }),
       await policyStmt(d, id, f.lang, 'booking_form', now), // same atomic batch: no reservation without its proof of acceptance
+      consentInsert(d, { reservationId: id, via: 'booking_form', pageLang: f.pageLang, at: now, paymentInitiated: f.payment === 'wise' }), // evidence row (Wise: instructions issued now)
     ]);
   } catch (e) {
     if (/UNIQUE/i.test(String(e))) return json({ ok: false, code: 'UNAVAILABLE', field: 'date', error: UNAVAILABLE_MSG }, 409);
@@ -495,7 +502,7 @@ export async function createCheckout(env: BEnv, d: D1Database, r: Res, origin: s
     await audit(d, 'system', 'stripe_session_discarded', r.id, { session: res.body.id }).run();
     return { ok: false, status: 409 };
   }
-  await audit(d, 'system', 'stripe_session_created', r.id, { session: res.body.id }).run();
+  await d.batch([audit(d, 'system', 'stripe_session_created', r.id, { session: res.body.id }), consentPaymentInitiated(d, r.id)]);
   return { ok: true, url: res.body.url };
 }
 
@@ -570,7 +577,8 @@ async function handleStripeEvent(env: BEnv, d: D1Database, ev: { type: string; l
     if (env.CONTACT_TO) await sendOnce(env, d, r, `owner_duplicate_${o.payment_intent || o.id}`, env.CONTACT_TO, M.ownerDuplicatePayment(r, `Extra payment ${o.payment_intent || o.id}: ${(Number(o.amount_total) / 100).toFixed(2)} ${String(o.currency).toUpperCase()} (Checkout session ${o.id}).`, adminUrl(env)), r.email || undefined);
     return { result: 'duplicate_payment', reservationId: r.id };
   }
-  const problem = (msg: string) => markException(env, d, r, msg, { session: o.id, payment_intent: o.payment_intent, amount_total: o.amount_total });
+  // signed webhook + paid: the deposit is received and verified (booking evidence), even when the booking cannot be confirmed
+  const problem = async (msg: string) => { await consentPaid(d, r.id, 'stripe_webhook', false, now).run(); return markException(env, d, r, msg, { session: o.id, payment_intent: o.payment_intent, amount_total: o.amount_total }); };
   if (o.amount_total !== r.charge_cents || String(o.currency).toLowerCase() !== 'usd') return problem(`Amount mismatch: received ${o.amount_total} ${o.currency}, expected ${r.charge_cents} usd.`);
   if (r.stripe_session_id !== o.id) await d.prepare(`UPDATE reservations SET stripe_session_id = ? WHERE id = ?`).bind(o.id, r.id).run();
 
@@ -593,7 +601,7 @@ async function handleStripeEvent(env: BEnv, d: D1Database, ev: { type: string; l
     await audit(d, 'stripe', 'late_payment_confirmed', r.id).run();
   }
   if (!ok) return problem(`Payment received for a booking in status ${r.status}.`);
-  await audit(d, 'stripe', 'confirmed', r.id, { payment_intent: o.payment_intent, amount: o.amount_total }).run();
+  await d.batch([audit(d, 'stripe', 'confirmed', r.id, { payment_intent: o.payment_intent, amount: o.amount_total }), consentPaid(d, r.id, 'stripe_webhook', true, now)]);
   await notifyConfirmed(env, d, r.id);
   return { result: 'confirmed', reservationId: r.id };
 }

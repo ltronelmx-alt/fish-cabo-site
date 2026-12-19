@@ -9,8 +9,9 @@ import { paypalEnabled } from './envmode';
 import { json, nowIso, newId, newRef, newToken, hmacHex, sha256Hex, safeEqual, rateLimit, isDate, localToday, addDays, cutoffPassed } from './util';
 /** Owner rule 2026-12-01: no manual last-minute booking either — the 15:00-day-before deadline applies in /booking-admin too. */
 const ADMIN_CUTOFF = 'Booking deadline passed: bookings close at 3:00 PM (Los Cabos time) the day before the trip — no manual last-minute booking (owner rule 2026-12-01).';
-import { db, boats, audit, loadRes, runSweep, cron, isProductionEnv, isStagingEnv, adminUrl, bookingOpen, cardPaymentsOn, cardEnabled, stripeMode as stripeModeOf, notifyConfirmed, sendLogged, sendOnce, findOptions, parseSel, chargeCents, dayStates, priceOf, durationsOf, BOOKED_MSG, TERMS_VERSION, policyOf, type BEnv, type Boat } from './core';
+import { db, boats, audit, loadRes, runSweep, cron, isProductionEnv, isStagingEnv, adminUrl, bookingOpen, cardPaymentsOn, cardEnabled, stripeMode as stripeModeOf, notifyConfirmed, sendLogged, sendOnce, findOptions, parseSel, chargeCents, dayStates, priceOf, durationsOf, BOOKED_MSG, policyOf, type BEnv, type Boat } from './core';
 import * as M from './emails';
+import { consentInsert, consentPaid, consentOf } from './consent';
 import type { Res } from './emails';
 import { ADMIN_HTML } from './admin-page';
 import { ownerAlertMode, ntfyPush, ownerAlertDiag, type AlertEnv } from './owner-alert';
@@ -137,16 +138,18 @@ export async function adminApi(request: Request, env: BEnv): Promise<Response> {
   if (path === 'booking' && request.method === 'GET') {
     const r = await loadRes(d, 'r.id = ?', u.searchParams.get('id'));
     if (!r) return json({ ok: false, error: 'Not found' }, 404);
-    const [a, e, p, bp] = await Promise.all([
+    const [a, e, p, bp, ev] = await Promise.all([
       d.prepare(`SELECT at, actor, action, details FROM audit_log WHERE reservation_id = ? ORDER BY id`).bind(r.id).all(),
       d.prepare(`SELECT kind, recipient, subject, status, at, body FROM email_log WHERE reservation_id = ? ORDER BY id`).bind(r.id).all(),
       d.prepare(`SELECT provider, amount_cents, currency, status, external_id, created_at FROM payments WHERE reservation_id = ? ORDER BY id`).bind(r.id).all(),
       policyOf(d, r.id), // balance payment policy acceptance (owner 2026-12-14) — read-only, never backfilled
+      consentOf(d, r.id), // booking evidence (2026-12-19) — read-only here, never backfilled
     ]);
     const { token, ...safe } = r; void token;
     // the owner's official confirmation, pre-filled for copy/paste (never sent automatically)
     const official = r.status === 'CONFIRMED' ? M.customerConfirmed(r) : null;
     return json({ ok: true, booking: safe, audit: a.results, emails: e.results, payments: p.results,
+      evidence: ev ?? null,
       balancePolicy: bp ? { acceptedAt: bp.accepted_at, lang: bp.lang, version: bp.clause_version, textSha256: bp.text_sha256, via: bp.via } : null, official: official && { subject: official.subject.replace(/^\[TEST\] /, ''), text: official.text } });
   }
   // "Needs action" (2026-11-27): one short list built from the real statuses and the email log — each line opens the booking.
@@ -248,9 +251,17 @@ export async function adminApi(request: Request, env: BEnv): Promise<Response> {
   }
   if (path === 'export.csv' && request.method === 'GET') {
     const { results } = await d.prepare(`SELECT r.ref, b.number boat_number, b.name boat, r.date, r.hours, r.slot, r.status, r.payment_method, r.total_usd, r.deposit_usd, r.balance_usd,
-        printf('%.2f', r.charge_cents / 100.0) charged_usd, r.first_name, r.last_name, r.email, r.phone, r.people, r.message, r.source, r.is_test, r.created_at, r.updated_at, r.admin_note
-      FROM reservations r JOIN boats b ON b.id = r.boat_id ORDER BY r.date, b.number`).all<Record<string, unknown>>();
-    const cols = ['ref', 'boat_number', 'boat', 'date', 'hours', 'slot', 'status', 'payment_method', 'total_usd', 'deposit_usd', 'balance_usd', 'charged_usd', 'first_name', 'last_name', 'email', 'phone', 'people', 'message', 'source', 'is_test', 'created_at', 'updated_at', 'admin_note'];
+        printf('%.2f', r.charge_cents / 100.0) charged_usd, r.first_name, r.last_name, r.email, r.phone, r.people, r.message, r.source, r.is_test, r.created_at, r.updated_at, r.admin_note,
+        c.via evidence_via, c.stage evidence_stage, c.presented_lang evidence_presented_lang, c.terms_version evidence_terms_version, c.terms_sha256 evidence_terms_sha256,
+        c.privacy_version evidence_privacy_version, c.privacy_sha256 evidence_privacy_sha256, c.acceptance_line_version evidence_acceptance_line_version,
+        c.acceptance_line_sha256 evidence_acceptance_line_sha256, c.balance_clause_sha256_presented evidence_balance_clause_sha256, c.payment_initiated_at evidence_payment_initiated_at,
+        c.payment_verified_at evidence_payment_verified_at, c.payment_verified_by evidence_payment_verified_by, c.accepted_at evidence_accepted_at, c.confirmed_at evidence_confirmed_at, c.operator_ref
+      FROM reservations r JOIN boats b ON b.id = r.boat_id LEFT JOIN booking_consents c ON c.reservation_id = r.id ORDER BY r.date, b.number`).all<Record<string, unknown>>();
+    const cols = ['ref', 'boat_number', 'boat', 'date', 'hours', 'slot', 'status', 'payment_method', 'total_usd', 'deposit_usd', 'balance_usd', 'charged_usd', 'first_name', 'last_name', 'email', 'phone', 'people', 'message', 'source', 'is_test', 'created_at', 'updated_at', 'admin_note',
+      // booking evidence (2026-12-19; empty for older bookings, never backfilled)
+      'evidence_via', 'evidence_stage', 'evidence_presented_lang', 'evidence_terms_version', 'evidence_terms_sha256', 'evidence_privacy_version', 'evidence_privacy_sha256',
+      'evidence_acceptance_line_version', 'evidence_acceptance_line_sha256', 'evidence_balance_clause_sha256', 'evidence_payment_initiated_at', 'evidence_payment_verified_at',
+      'evidence_payment_verified_by', 'evidence_accepted_at', 'evidence_confirmed_at', 'operator_ref'];
     // leading = + - @ neutralised (CSV formula injection)
     const cell = (v: unknown) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; return `"${s.replace(/"/g, '""')}"`; };
     const csv = [cols.join(','), ...results.map((r) => cols.map((c) => cell(r[c])).join(','))].join('\r\n');
@@ -390,6 +401,7 @@ async function action(request: Request, env: BEnv, d: D1Database, body: Record<s
       await d.batch([
         d.prepare(`INSERT INTO payments (reservation_id, provider, amount_cents, currency, status, external_id, created_at) VALUES (?, 'wise', ?, 'usd', 'verified', ?, ?)`).bind(r.id, amount, String(body.wiseRef || '').slice(0, 100) || null, now),
         audit(d, 'admin', 'wise_verified', r.id, { amount_cents: amount, wiseRef: body.wiseRef || null }),
+        consentPaid(d, r.id, 'owner_wise_check', true, now), // booking evidence: deposit verified by the owner → (online booking) acceptance recorded now
       ]);
       await notifyConfirmed(env, d, r.id);
       return json({ ok: true });
@@ -428,6 +440,15 @@ async function action(request: Request, env: BEnv, d: D1Database, body: Record<s
           audit(d, 'admin', 'move_date', r.id, { from: r.date, to: date }),
         ]);
       } catch (e) { if (/UNIQUE/i.test(String(e))) return fail('That boat already has a booking on the new date (use “Record second trip” if you can do two).'); throw e; }
+      return json({ ok: true });
+    }
+    case 'operator_ref': {
+      // booking evidence (2026-12-19): optional service-provider reference, typed by the owner only (no customer UI).
+      // Only on bookings that have an evidence row (from 2026-12-19); older bookings are never backfilled (use the note).
+      const v = String(body.operator_ref ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 80) || null;
+      const ok = await d.prepare(`UPDATE booking_consents SET operator_ref = ?, updated_at = ? WHERE reservation_id = ? RETURNING reservation_id`).bind(v, now, r.id).first();
+      if (!ok) return fail('No booking evidence record for this booking (made before 2026-12-19): use the note instead.');
+      await audit(d, 'admin', 'operator_ref', r.id, { operator_ref: v }).run();
       return json({ ok: true });
     }
     case 'resend_confirmation': {
@@ -481,10 +502,13 @@ async function secondTrip(request: Request, env: BEnv, d: D1Database, b: Record<
     await d.batch([
       d.prepare(`INSERT INTO reservations (id, ref, token, boat_id, date, hours, slot, holds_slot, hold_expires_at, status, payment_method, total_usd, deposit_usd, balance_usd,
         fee_cents, charge_cents, first_name, last_name, email, phone, people, message, consent_at, terms_version, lang, is_test, source, created_at, updated_at)
-        VALUES (?,?,?,?,?,?,?,1,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'en',?,'override',?,?)`)
+        VALUES (?,?,?,?,?,?,?,1,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,'en',?,'override',?,?)`)
         .bind(id, ref, token, boat.id, date, hours, slot, new Date(Date.now() + s.override_hold_hours * 3600e3).toISOString(), b.payment === 'stripe' ? 'AWAITING_PAYMENT' : 'AWAITING_PAYMENT_VERIFICATION',
-          b.payment, total, boat.deposit_usd, total - boat.deposit_usd, fee, boat.deposit_usd * 100 + fee, f.first, f.last, f.email, f.phone, people, f.message, now, TERMS_VERSION, isTest, now, now),
+          b.payment, total, boat.deposit_usd, total - boat.deposit_usd, fee, boat.deposit_usd * 100 + fee, f.first, f.last, f.email, f.phone, people, f.message, now, isTest, now, now),
       audit(d, 'admin', 'second_trip_override', id, { boat: boat.id, date, hours, slot, existing_status: first.status, payment: b.payment, total }),
+      // booking evidence (2026-12-19): recorded by the owner — the customer saw no booking page: no texts presented, no acceptance
+      // (consent_at above = record time; terms_version NULL). Wise: transfer instructions are issued now.
+      consentInsert(d, { reservationId: id, via: 'owner_second_trip', pageLang: null, at: now, paymentInitiated: b.payment === 'wise' }),
     ]);
   } catch (e) { if (/UNIQUE/i.test(String(e))) return json({ ok: false, error: 'Conflict, please retry' }, 409); throw e; }
   const r = (await loadRes(d, 'r.id = ?', id)) as Res;
@@ -542,10 +566,13 @@ async function phoneBooking(request: Request, env: BEnv, d: D1Database, b: Recor
     const stmts = [
       d.prepare(`INSERT INTO reservations (id, ref, token, boat_id, date, hours, slot, holds_slot, hold_expires_at, status, payment_method, total_usd, deposit_usd, balance_usd,
         fee_cents, charge_cents, first_name, last_name, email, phone, people, message, consent_at, terms_version, lang, is_test, source, created_at, updated_at)
-        VALUES (?,?,?,?,?,?,0,1,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'en',?,'phone',?,?)`)
+        VALUES (?,?,?,?,?,?,0,1,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,'en',?,'phone',?,?)`)
         .bind(id, ref, token, boat.id, date, hours, method === 'other' ? null : new Date(Date.now() + holdH * 3600e3).toISOString(), status, method,
-          total, boat.deposit_usd, total - boat.deposit_usd, fee, boat.deposit_usd * 100 + fee, f.first, f.last, f.email, f.phone, people, f.message, now, TERMS_VERSION, isTest, now, now),
+          total, boat.deposit_usd, total - boat.deposit_usd, fee, boat.deposit_usd * 100 + fee, f.first, f.last, f.email, f.phone, people, f.message, now, isTest, now, now),
       audit(d, 'admin', 'phone_booking', id, { boat: boat.id, date, hours, payment: b.payment }),
+      // booking evidence (2026-12-19): telephone booking — no page shown, no simulated customer acceptance (consent_at above =
+      // record time, terms_version NULL). "Deposit received": verified by the owner now (VERIFIED + amount) → confirmed.
+      consentInsert(d, { reservationId: id, via: 'owner_phone', pageLang: null, at: now, paymentInitiated: method !== 'stripe', verifiedBy: method === 'other' ? 'owner_received' : undefined, confirmed: method === 'other' }),
     ];
     if (method === 'other') {
       stmts.push(d.prepare(`INSERT INTO payments (reservation_id, provider, amount_cents, currency, status, external_id, created_at) VALUES (?, 'other', ?, 'usd', 'verified', ?, ?)`).bind(id, amountCents, str('payRef', 100) || 'received by owner', now));
@@ -567,7 +594,7 @@ async function phoneBooking(request: Request, env: BEnv, d: D1Database, b: Recor
 async function readiness(env: BEnv, d: D1Database, u: URL) {
   const e = env as BEnv & { TURNSTILE_SECRET?: string; SITE_ENV?: string; BOOKING_LIVE?: string };
   const tables = (await d.prepare(`SELECT name FROM sqlite_master WHERE type IN ('table','index') ORDER BY name`).all<{ name: string }>()).results.map((r) => r.name);
-  const need = ['meta', 'boats', 'prices', 'settings', 'blocked_dates', 'reservations', 'payments', 'payment_events', 'audit_log', 'email_log', 'rate_limits', 'res_active_slot', 'res_stripe_session', 'balance_policy_acceptances'];
+  const need = ['meta', 'boats', 'prices', 'settings', 'blocked_dates', 'reservations', 'payments', 'payment_events', 'audit_log', 'email_log', 'rate_limits', 'res_active_slot', 'res_stripe_session', 'balance_policy_acceptances', 'booking_consents'];
   const blocks = (await d.prepare(`SELECT boat_id, date, reason FROM blocked_dates WHERE reason LIKE 'MANUAL BOOKING%' ORDER BY date`).all<{ boat_id: string; date: string; reason: string }>()).results;
   const counts = await d.prepare(`SELECT (SELECT COUNT(*) FROM reservations) reservations, (SELECT COUNT(*) FROM payments) payments, (SELECT COUNT(*) FROM reservations WHERE is_test = 1) test_reservations`).first();
   const prices = (await d.prepare(`SELECT b.number n, p.hours h, p.price_usd price, b.deposit_usd deposit FROM prices p JOIN boats b ON b.id = p.boat_id WHERE p.price_usd IS NOT NULL ORDER BY b.number, p.hours`).all<{ n: number; h: number; price: number; deposit: number }>()).results;

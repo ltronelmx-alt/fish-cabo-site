@@ -669,7 +669,7 @@ const VT = (await import('node:crypto')).createHash('sha1').update((await import
         if (c.status === 'AWAITING_PAYMENT_VERIFICATION') { msg.innerHTML = t('You already have a reservation waiting for your Wise transfer. <a href="{url}">See your Wise instructions</a>.', { url: go }); btn.disabled = false; return; }
         save({ pending: null });
       }
-      const fd = new FormData(f); fd.set('lang', lang() !== 'en' ? lang() : (navigator.language || 'en').slice(0, 2)); // translated page: its language; English page: browser language (as before)
+      const fd = new FormData(f); fd.set('lang', lang() !== 'en' ? lang() : (navigator.language || 'en').slice(0, 2)); fd.set('page_lang', lang()); // lang (e-mails): translated page = its language, English page = browser language (as before); page_lang = language of THIS page (booking evidence, 2026-12-19)
       const r = await fetch('/api/booking/reserve', { method: 'POST', body: fd });
       const j = await r.json().catch(() => ({}));
       if (j.ok && j.redirect) {
