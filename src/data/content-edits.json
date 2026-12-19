@@ -1,5 +1,5 @@
 {
- "_doc": "Owner-approved text corrections (2026-11-04). Applied once to src/data/original/*.json by scripts/apply_content_edits.py and applied to the Squarespace export by scripts/verify-original.py, so the verbatim check accepts exactly these edits and nothing else. 2026-11-08 (owner, master prompt §3.1 + answer of 2026-11-08): per-boat prices removed from the 10 boat pages — visible text, <title>, og/twitter titles and meta descriptions. Customers get their price on /book-now (SHOW MY PRICE). 2026-11-08 homepage SEO audit (master prompt §10): owner-approved reputation wording added as the first H3 of 'Why Choose Exotic Fish Cabo?'; one About sentence that repeated 'Why Choose' removed. (No export_find: the Squarespace export is not in this environment — see docs/BOOKING-AND-SEO-REPORT.md.) 2026-11-11 (owner): home 'Private Fishing Charter Options' button goes to /fishing-charters (label 'Fishing Charters'); each species card of 'What Fish Can You Catch in Cabo?' links to its species page; 'Family-Friendly Fishing Charters in Los Cabos' links to the family charters page; section 5 of /tuna-fishing-cabo removed. 2026-12-02 (SEO parity pass vs the competitor): rewrote placeholder titles (privacy, terms, wahoo) and promotional/vague meta descriptions (home, privacy, terms, 6 boat pages) using facts already on the site; added 11 contextual internal links inside existing paragraphs toward weakly linked pages.",
+ "_doc": "Owner-approved text corrections (2026-11-04). Applied once to src/data/original/*.json by scripts/apply_content_edits.py and applied to the Squarespace export by scripts/verify-original.py, so the verbatim check accepts exactly these edits and nothing else. 2026-11-08 (owner, master prompt §3.1 + answer of 2026-11-08): per-boat prices removed from the 10 boat pages — visible text, <title>, og/twitter titles and meta descriptions. Customers get their price on /book-now (SHOW MY PRICE). 2026-11-08 homepage SEO audit (master prompt §10): owner-approved reputation wording added as the first H3 of 'Why Choose Exotic Fish Cabo?'; one About sentence that repeated 'Why Choose' removed. (No export_find: the Squarespace export is not in this environment — see docs/BOOKING-AND-SEO-REPORT.md.) 2026-11-11 (owner): home 'Private Fishing Charter Options' button goes to /fishing-charters (label 'Fishing Charters'); each species card of 'What Fish Can You Catch in Cabo?' links to its species page; 'Family-Friendly Fishing Charters in Los Cabos' links to the family charters page; section 5 of /tuna-fishing-cabo removed. 2026-12-02 (SEO parity pass vs the competitor): rewrote placeholder titles (privacy, terms, wahoo) and promotional/vague meta descriptions (home, privacy, terms, 6 boat pages) using facts already on the site; added 11 contextual internal links inside existing paragraphs toward weakly linked pages. 2026-12-19 LOT 6 (owner facts: Exotic Fish Cabo owns no boat, does not operate them and does not employ the captains; it presents a selection of 10 boats with independent local captains, books and accompanies the guest): commercial sentences that claimed an owned fleet or vessel operation, or a safety/certification guarantee, rewritten with the same tone, length, keywords, links and headings (decision table kept privately by the owner).",
  "edits": [
   {
    "page": "contact",
@@ -2949,6 +2949,192 @@
    "find": "We believe guests should know where they are departing from, what their charter includes, and what to expect before arriving at the marina.",
    "replace": "Before you arrive, you know where you depart from (Puerto Los Cabos Marina, 6:30 AM), what your charter includes and what to expect on board.",
    "note": "2026-12-15 design audit (owner GO): generic phrase replaced by concrete, verified facts; headings unchanged."
+  },
+  {
+   "page": "home",
+   "find": "a boat matched to your group from our ten private boats (23 to 44 ft)",
+   "replace": "a boat matched to your group from our selection of ten private boats (23 to 44 ft)",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our ten private boats\" read as an owned fleet."
+  },
+  {
+   "page": "cabo-fishing",
+   "find": "a boat matched to your group from our ten private boats (23 to 44 ft)",
+   "replace": "a boat matched to your group from our selection of ten private boats (23 to 44 ft)",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our ten private boats\" read as an owned fleet."
+  },
+  {
+   "page": "home",
+   "find": "Exotic Fish Cabo is a locally operated private sportfishing charter service based at",
+   "replace": "Exotic Fish Cabo is a local private sportfishing charter service based at",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"locally operated\" read as vessel operation."
+  },
+  {
+   "page": "cabo-fishing",
+   "find": "Exotic Fish Cabo is a locally operated private sportfishing charter service based at",
+   "replace": "Exotic Fish Cabo is a local private sportfishing charter service based at",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"locally operated\" read as vessel operation."
+  },
+  {
+   "page": "home",
+   "find": "Larger group options are available on our bigger boats;",
+   "replace": "Larger group options are available on the bigger boats of our selection;",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our bigger boats\" read as owned boats."
+  },
+  {
+   "page": "cabo-fishing",
+   "find": "Larger group options are available on our bigger boats;",
+   "replace": "Larger group options are available on the bigger boats of our selection;",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our bigger boats\" read as owned boats."
+  },
+  {
+   "page": "deep-sea-fishing-cabo",
+   "find": "<li><p>Safe, well-maintained fleet with all required certifications</p></li>",
+   "replace": "<li><p>A selection of private boats with experienced local captains</p></li>",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). safety/compliance guarantee on boats Exotic does not own or operate."
+  },
+  {
+   "page": "cabo-fishing-faq",
+   "find": "Operating a private fishing charter in Los Cabos involves fuel,",
+   "replace": "A private fishing charter in Los Cabos involves fuel,",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). presented Exotic as bearing vessel operating costs."
+  },
+  {
+   "page": "cabo-fishing-faq",
+   "find": "Our prices reflect these operating costs and the exclusive use",
+   "replace": "Charter prices reflect these costs and the exclusive use",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). presented Exotic as bearing vessel operating costs."
+  },
+  {
+   "page": "fishing-guide-for-newbies",
+   "find": "I'm based in San José del Cabo, captain and owner of Exotic Fish Cabo. I've had hundreds of first-timers on my boat, and I've been answering",
+   "replace": "I'm based in San José del Cabo, owner of Exotic Fish Cabo. As a captain on my own boat, I had hundreds of first-timers aboard, and I've been answering",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). founder experience kept (E-E-A-T), told in the past tense."
+  },
+  {
+   "page": "fishing-guide-for-newbies",
+   "find": "(the owner), a French-Canadian captain who's been fishing the waters of Los Cabos since 2014",
+   "replace": "(the owner), a French-Canadian who captained his own boat and has been fishing the waters of Los Cabos since 2014",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). founder experience kept (E-E-A-T), told in the past tense."
+  },
+  {
+   "page": "fishing-reports/redsnapper-fishing-san-jose-del-cabo-october",
+   "find": "<strong>Operator:</strong> Exotic Fish Cabo",
+   "replace": "<strong>Booked with:</strong> Exotic Fish Cabo",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"Operator\" named Exotic as the vessel operator."
+  },
+  {
+   "page": "cabo-fishing-videos",
+   "find": "Exotic Fish Cabo operates out of San Jose del Cabo, focusing on",
+   "replace": "Exotic Fish Cabo is based in San Jose del Cabo, focusing on",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"operates out of\" read as vessel operation."
+  },
+  {
+   "page": "cabo-fishing-videos/v/can-tv-fishing-show-2",
+   "find": "Exotic Fish Cabo runs private sportfishing charters, 6 or 8 hours,",
+   "replace": "Exotic Fish Cabo offers private sportfishing charters, 6 or 8 hours,",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"runs\" read as vessel operation."
+  },
+  {
+   "page": "cabo-fishing-videos/v/can-tv-fishing-show-2",
+   "find": "compare our <a href=\"/fishing-boats\">ten private boats</a>",
+   "replace": "compare our selection of <a href=\"/fishing-boats\">ten private boats</a>",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our ten private boats\" read as an owned fleet (link and its text unchanged)."
+  },
+  {
+   "page": "gordo-banks-fishing",
+   "find": "Exotic Fish cabo operates from San Jose del Cabo",
+   "replace": "Exotic Fish cabo is based in San Jose del Cabo",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"operates from\" read as vessel operation."
+  },
+  {
+   "page": "what-to-bring-fishing-cabo",
+   "find": "No. Exotic Fish Cabo provides fishing rods, reels, and basic tackle with private charters.",
+   "replace": "No. Fishing rods, reels, and basic tackle are included with private charters.",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). on-board equipment is supplied with the charter, not by Exotic itself."
+  },
+  {
+   "page": "fishing-boats/23ft-panga",
+   "find": "Of our ten private boats, the 23ft Panga is the smallest",
+   "replace": "Of the ten private boats in our selection, the 23ft Panga is the smallest",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our fleet\" read as an owned fleet; \"our selection\" keeps the comparison."
+  },
+  {
+   "page": "fishing-boats/23ft-panga",
+   "find": "compare the boats on our fleet page.",
+   "replace": "compare the boats on our fishing boats page.",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our fleet\" read as an owned fleet; \"our selection\" keeps the comparison."
+  },
+  {
+   "page": "fishing-boats/26ft-super-panga",
+   "find": "one of the two pangas of our fleet.",
+   "replace": "one of the two pangas of our selection.",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our fleet\" read as an owned fleet; \"our selection\" keeps the comparison."
+  },
+  {
+   "page": "fishing-boats/27ft-premium-center-console",
+   "find": "the smallest boat of our fleet whose page lists",
+   "replace": "the smallest boat of our selection whose page lists",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our fleet\" read as an owned fleet; \"our selection\" keeps the comparison."
+  },
+  {
+   "page": "fishing-boats/29-ft-catamaran-center-console",
+   "find": "Our fleet has two catamarans:",
+   "replace": "Our selection has two catamarans:",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our fleet\" read as an owned fleet; \"our selection\" keeps the comparison."
+  },
+  {
+   "page": "fishing-boats/31ft-premium-center-console",
+   "find": "is the boat of our fleet sized for five guests.",
+   "replace": "is the boat of our selection sized for five guests.",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our fleet\" read as an owned fleet; \"our selection\" keeps the comparison."
+  },
+  {
+   "page": "fishing-boats/35ft-premium-cuddy-cabin",
+   "find": "one of the two boats of our fleet for eight guests,",
+   "replace": "one of the two boats of our selection for eight guests,",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our fleet\" read as an owned fleet; \"our selection\" keeps the comparison."
+  },
+  {
+   "page": "fishing-boats/37ft-ultimate-fishing-machine",
+   "find": "is the only boat of our fleet with four outboard engines,",
+   "replace": "is the only boat of our selection with four outboard engines,",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our fleet\" read as an owned fleet; \"our selection\" keeps the comparison."
+  },
+  {
+   "page": "fishing-boats/38ft-flybridge",
+   "find": "Two boats of our fleet take eight guests:",
+   "replace": "Two boats of our selection take eight guests:",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our fleet\" read as an owned fleet; \"our selection\" keeps the comparison."
+  },
+  {
+   "page": "fishing-boats/38ft-flybridge",
+   "find": "is the only boat of our fleet that takes 10.",
+   "replace": "is the only boat of our selection that takes 10.",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our fleet\" read as an owned fleet; \"our selection\" keeps the comparison."
+  },
+  {
+   "page": "fishing-boats/44ft-premium-flybridge",
+   "find": "is the largest private option of our fleet and",
+   "replace": "is the largest private option of our selection and",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our fleet\" read as an owned fleet; \"our selection\" keeps the comparison."
+  },
+  {
+   "page": "fishing-boats/44ft-premium-flybridge",
+   "find": "is the largest boat of our fleet and the only one",
+   "replace": "is the largest boat of our selection and the only one",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our fleet\" read as an owned fleet; \"our selection\" keeps the comparison."
+  },
+  {
+   "page": "fishing-boats/44ft-premium-flybridge",
+   "find": "In our fleet, the 44ft Premium Flybridge,",
+   "replace": "In our selection, the 44ft Premium Flybridge,",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our fleet\" read as an owned fleet; \"our selection\" keeps the comparison."
+  },
+  {
+   "page": "fishing-boats/44ft-premium-flybridge",
+   "find": "Our fleet has two flybridge boats:",
+   "replace": "Our selection has two flybridge boats:",
+   "note": "2026-12-19 LOT 6 commercial corrections (owner facts: Exotic Fish Cabo owns and operates no boat; it presents a selection of 10 boats with independent local captains, books and accompanies the guest). \"our fleet\" read as an owned fleet; \"our selection\" keeps the comparison."
   }
  ],
  "_doc_agent01_2026_12_01": "Audit 360 fixes, agent 01 SEO (2026-12-01): boat pages enriched from facts already on the site (SEO-001) and their \"contact for pricing\" line replaced by the online price link (CRO-007); heading levels fixed without changing any heading text or any H1 (SEO-003); titles/meta rewritten (SEO-004/005/013/014); booking CTA and internal links inside content pages (CRO-008); 3 stock hero photos replaced by authentic site photos (SEO-019). Entries are tagged \"by\": \"agent01 audit 2026-12-01 (...)\". Report: docs/audit-2026-12-01/agent01-fixes.md"

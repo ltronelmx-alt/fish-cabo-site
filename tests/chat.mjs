@@ -62,7 +62,7 @@ const Q = {
   booking: { en: 'How do I book?', es: '¿Cómo reservar?', fr: 'Comment réserver ?', re: { en: /3\/4 day/, es: /3\/4 de día/, fr: /3\/4 de journée/ } },
   family: { en: 'Is it good for kids?', es: '¿Es bueno para niños?', fr: 'Bien pour les enfants ?', re: { en: /families|Families/, es: /Familias|familias/, fr: /Familles|familles/ } },
   location: { en: 'Where do you depart from?', es: '¿Dónde es la salida?', fr: "D'où partez-vous ? Où ?", re: { en: /Puerto Los Cabos/, es: /Puerto Los Cabos/, fr: /Puerto Los Cabos/ } },
-  boats: { en: 'Tell me about your boats', es: 'Háblame de sus botes', fr: 'Parlez-moi de vos bateaux', re: { en: /Fleet/, es: /flota/, fr: /flotte/ } },
+  boats: { en: 'Tell me about your boats', es: 'Háblame de sus botes', fr: 'Parlez-moi de vos bateaux', re: { en: /Boat Selection/, es: /selección de botes/, fr: /sélection de bateaux/ } },
   season: { en: 'Best time of the year?', es: '¿Mejor época?', fr: 'Quelle saison ?', re: { en: /year round/, es: /todo el año/, fr: /toute l'année/ } },
   fish: { en: 'What fish can we catch?', es: '¿Qué peces hay?', fr: 'Quels poissons ?', re: { en: /Main Targets/, es: /objetivos/, fr: /cibles/ } },
   contact: { en: 'How can I contact you?', es: '¿Cómo los contacto?', fr: 'Comment vous contacter ?', re: { en: /contact form/, es: /formulario de contacto/, fr: /formulaire de contact/ } },
