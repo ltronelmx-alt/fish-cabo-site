@@ -1,0 +1,29 @@
+{
+  "_doc": "Single source of the legal identity shown on the site (Terms, Privacy, checkout privacy notice, emails) and recorded with each booking. Owner decision 2026-12-19: the current operator is the individual (persona fisica); a future company may take over. To switch: add a new entity with its own id, set its effectiveFrom, then point 'current' to it. NEVER edit or delete a past entity: bookings keep the entity id that applied when the deposit was paid. Null fields are not published yet (owner validation pending); a production build refuses to publish placeholders (scripts/legal-guard.mjs).",
+  "current": "pf-2014",
+  "entities": {
+    "pf-2014": {
+      "status": "active",
+      "kind": "persona_fisica",
+      "tradeName": "Exotic Fish Cabo",
+      "legalName": null,
+      "legalForm": {
+        "es": "persona física con actividades empresariales",
+        "en": "an individual registered for business activities in Mexico"
+      },
+      "rfc": null,
+      "publishRfc": false,
+      "address": { "line": null, "city": "San José del Cabo", "state": "Baja California Sur", "zip": null, "country": "México" },
+      "phone": null,
+      "email": "contact@fish-cabo.com",
+      "rnt": null,
+      "dataController": "self",
+      "effectiveFrom": null
+    }
+  },
+  "documents": {
+    "terms": { "version": "2027-01", "effectiveFrom": null },
+    "privacy": { "version": "2027-01", "effectiveFrom": null },
+    "acceptanceLine": { "version": "2027-01", "effectiveFrom": null }
+  }
+}
