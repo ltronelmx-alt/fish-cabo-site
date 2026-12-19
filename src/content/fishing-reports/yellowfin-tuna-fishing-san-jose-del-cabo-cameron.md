@@ -21,7 +21,7 @@ Some fishing trips are good, some are great, and then there are those you rememb
 Cameron came all the way from **Calgary, Canada**, to fish with us in **San Jose del Cabo, Mexico**, and ended up catching **the biggest fish of his life!**
 
 ## A Massive Yellowfin Tuna at El 95
-Fishing aboard one of our Exotic Fish Cabo boats in the area known locally as **El 95**, Cameron hooked an absolutely massive **yellowfin tuna** using a chunk of squid as bait.
+Fishing on an Exotic Fish Cabo private charter in the area known locally as **El 95**, Cameron hooked an absolutely massive **yellowfin tuna** using a chunk of squid as bait.
 
 Anyone who has ever fought a big yellowfin tuna knows how incredibly powerful these fish are. They put your strength, patience, and determination to the test.
 
