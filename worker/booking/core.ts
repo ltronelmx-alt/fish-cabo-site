@@ -470,7 +470,7 @@ export async function createCheckout(env: BEnv, d: D1Database, r: Res, origin: s
     'line_items[0][price_data][currency]': 'usd',
     'line_items[0][price_data][unit_amount]': String(r.charge_cents),
     'line_items[0][price_data][product_data][name]': tl(r.lang, 'Deposit — {boat}, {date}, {h}-hour trip — {ref}', { boat: boatLabel(r), date: r.date, h: r.hours, ref: r.ref }),
-    'line_items[0][price_data][product_data][description]': tl(r.lang, 'Deposit only, for your private charter (card price). Remaining balance {amount}: payable in cash directly to your captain on the day of your trip.', { amount: `$${r.balance_usd} USD` }),
+    'line_items[0][price_data][product_data][description]': tl(r.lang, 'Booking deposit for your private charter, paid to Exotic Fish Cabo (card price). Remaining balance {amount}: payable in cash directly to your captain on the day of your trip.', { amount: `$${r.balance_usd} USD` }),
     // owner rule 2026-12-14: the same information next to Stripe's pay button (custom_text.submit.message, max 1200 characters)
     'custom_text[submit][message]': `${tl(r.lang, 'Online payments by Stripe or Wise are for the deposit only.')} ${tl(r.lang, 'Your deposit secures your fishing trip. The remaining balance is payable in cash directly to your captain on the day of your trip.')} ${tl(r.lang, 'Please do not send additional payments via Wise, Stripe or bank transfer without our prior written approval.')}`,
     // EXOTIC International 2026-12-13: Stripe Checkout in the customer's language (Hindi is not offered by Stripe → auto)

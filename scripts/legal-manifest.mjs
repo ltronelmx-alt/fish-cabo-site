@@ -56,7 +56,7 @@ function docText(doc, L) {
 /** "Last updated: March 2026" of the English page → "2026-03" (the date the owner publishes). */
 function lastUpdated(path) {
   const t = page(path)?.querySelector('main')?.text || '';
-  const m = t.match(/Last updated:?\s*([A-Za-z]+)\s+(\d{4})/);
+  const m = t.match(/Last updated:?\s*([A-Za-z]+)\s+(?:\d{1,2},\s*)?(\d{4})/); // 2026-12-19: also "December 19, 2026"
   return m && MONTHS[m[1].toLowerCase()] ? `${m[2]}-${String(MONTHS[m[1].toLowerCase()]).padStart(2, '0')}` : null;
 }
 
@@ -87,6 +87,15 @@ for (const doc of ['terms', 'privacy', 'acceptance_line', 'balance_clause']) {
   else if (doc === 'balance_clause') entry.version = BALANCE_VERSION;
   else entry.version = en ? `accept-line:${en.slice(0, 12)}` : null; // no date on this line: the English hash names its version
   out[doc] = entry;
+}
+// 2026-12-19 (owner): the Spanish versions are the contractual reference (LFPC art. 85) and the legal entity is pinned
+// per booking, so a later change of operator never rewrites the identity of past bookings.
+{
+  const esText = (f) => { const h = page(f)?.querySelector('main'); return h ? textOf(h) : null; };
+  const t = esText('/terminos-y-condiciones'), p = esText('/aviso-de-privacidad');
+  out.spanish_reference = { terms: { served: '/terminos-y-condiciones', sha256: t ? sha(t) : null }, privacy: { served: '/aviso-de-privacidad', sha256: p ? sha(p) : null } };
+  const ent = JSON.parse(readFileSync('src/data/legal-entity.json', 'utf8'));
+  out.legal_entity = { id: ent.current, sha256: sha(JSON.stringify(ent.entities[ent.current])) };
 }
 const json = JSON.stringify(out, null, 1) + '\n';
 const before = existsSync(OUT) ? readFileSync(OUT, 'utf8') : '';

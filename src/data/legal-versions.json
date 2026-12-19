@@ -10,7 +10,7 @@
   "ja"
  ],
  "terms": {
-  "version": "terms:2026-03",
+  "version": "terms:2026-12",
   "served": {
    "en": "/terms-conditions",
    "fr": "/fr/terms-conditions",
@@ -20,16 +20,16 @@
    "ja": "/ja/terms-conditions"
   },
   "sha256": {
-   "en": "5ce1fbe1c6bc94720a3a54c392c1b3416127f5505c9ed837f661fdf23158cf9f",
-   "fr": "dc5a35fb011c96b2eabe00f710ec4d276727345040bfb8ff454234619dccaf8c",
-   "de": "83201e2568c5e4d70a24af0fd8d05b4c096d52433c41b2cc9b7f8b8c201dc66b",
-   "zh": "b4e87d3b1cc216bdd3b1ef88958611b0822df47e9cfa93901e560a2a0ffe5fe6",
-   "hi": "ae6bd62456235338c4edd7fb522a83f553f79707402f2a3743a31aace3d468b4",
-   "ja": "92b78c7b599f75a504d0e3b971fe5b7b2a91899a94e9efb8e2ddfe3965c3444d"
+   "en": "65b3c20e98df8f16ddc35328278f5d9b77532824ef28837fce10089e09657690",
+   "fr": "2145ee65a7d53ed7afdea01322d1ea28fb2158f3bfc8fb2c654ac6df53bbcd0f",
+   "de": "228849306da3d7066a16768b9470349078d3fcd41e4cab7fa676404b0df1cadf",
+   "zh": "53050d31400fd755d8a01150d251dbc55d3445336cf47073ef6fd9c1c0ccfa7f",
+   "hi": "d4e063afb0db4b35385bac6e3d487db8da0514426461cf528ce1e7c70b868644",
+   "ja": "f946b8e952ef4cbcd52529e563c6e988ceccfa1417c0f1e5f4357eec33a67843"
   }
  },
  "privacy": {
-  "version": "privacy:2026-02",
+  "version": "privacy:2026-12",
   "served": {
    "en": "/privacy-policy",
    "fr": "/fr/privacy-policy",
@@ -39,16 +39,16 @@
    "ja": "/ja/privacy-policy"
   },
   "sha256": {
-   "en": "7e2953267d8b0141a2f09201c3b3a228cefeced9a6e240614e7e7467285785a6",
-   "fr": "7569ae47f82646604fd8bb3260e9f1ce3dfdc590825b5bb8ea9164fd1f19b677",
-   "de": "2532176e4fc6e652ccca090200ed159cd99fab6ca28806dd298d9a685ac64872",
-   "zh": "7aff4147e67c61eb13493ec0d87e7f3a343ab993451f99bf68ece647a5e14ba4",
-   "hi": "9ca73efca0d6ac589b3473f2d902b010a91f1545aa44748a756a9648b40af0cc",
-   "ja": "fbfdd89529f6ea7a1f59d4cee9f6e54d055b7017b210f982e0c6cae0d2822a9b"
+   "en": "1a851f2afbd0c19e70ebd5b96e82ff668b0f76d260ddd66b6919f1a898af453f",
+   "fr": "81ca66fb9b7b821089d7928a137a522729813569017c709bd4ba2b77c51905d0",
+   "de": "4c52e3d05b17c17945aa27f82299d99f791cc7c230ad55a314d3d9c57cb6c442",
+   "zh": "70d91481240a118ff9591f2922aae58a6662c01d3c31ed6d4a2645bd83be9720",
+   "hi": "d26cc9b6cadf97f0d8d5139466c523762b5b056556dbd7f0faa42216aa2e400f",
+   "ja": "c96440bb465f7ea78630dac1f8036c957a85ded1d000e20a6056daeee6c0a2c0"
   }
  },
  "acceptance_line": {
-  "version": "accept-line:8b4c24a8424f",
+  "version": "accept-line:0a2da9583f44",
   "served": {
    "en": "/book-now",
    "fr": "/fr/book-now",
@@ -58,12 +58,12 @@
    "ja": "/ja/book-now"
   },
   "sha256": {
-   "en": "8b4c24a8424ff1745c9ee0ce20287c95ebba536b03ede0981fb1877b004fd12c",
-   "fr": "17746711d08f6e277fcc94bccca5f3a505056ef3c85f2f1cb85a7d26963eb780",
-   "de": "9c9faa689ab793e15b9729b27b1f258daf7f5a39230d8e367b6d8a4bd85e9179",
-   "zh": "2280adfe3a13e26e655af39b387652c71c7e6f60bbd873ddabf981e85c844c48",
-   "hi": "daa291c104e3298dd2818e9a60d21fefb262ad0d8cc913fdd7356ab2404c7843",
-   "ja": "71b85473abdfe706d051fd5205cdbaa575c07f5eb3add9b75516d9c641e54fce"
+   "en": "0a2da9583f44d9e1c256a884d155a6b5cd3845064f3c1680d6c0365b513fcc64",
+   "fr": "05849e7ea130ccddd0e726fd3edd95001803fc3afd0a87c221e031686b5fe764",
+   "de": "565305712bab50f17ae75e7ce259d6a0b68af9c7e6cdbc72c5f0f5dd618b70bf",
+   "zh": "4c246d0de0acc8072460cc39deb55ea652f1d256ff3315cd475cb528a95fc886",
+   "hi": "93fe3f574a1af5ddb1a5f53ae56fcf23e9e076b3aaf745244fb54c130073a2aa",
+   "ja": "afb5ee09a990f99695da2f63c6cd8d0c87400f4a599c84e42bac898feb3f7e53"
   }
  },
  "balance_clause": {
@@ -84,5 +84,19 @@
    "hi": "d56bcefba3e2c7e7cce024bffe673e76dcfffbdde947cb0980d7ba304fad6dff",
    "ja": "7c87f1aef556bcd775567e3935f77b9158a25dd08fc65792a80cf5aca60251e2"
   }
+ },
+ "spanish_reference": {
+  "terms": {
+   "served": "/terminos-y-condiciones",
+   "sha256": "1e3f6575040f544d04e513003f9e98feac10210a436698845f7514ce9d77b0f9"
+  },
+  "privacy": {
+   "served": "/aviso-de-privacidad",
+   "sha256": "3aee145c9a49cd3ccf911b5c545c9436732cc72773d112929ffe360bc4db9b15"
+  }
+ },
+ "legal_entity": {
+  "id": "pf-2014",
+  "sha256": "a88d645ad257e0665bb904296c2a84d551f374d166d5bb9ec20aedc62007ac9c"
  }
 }

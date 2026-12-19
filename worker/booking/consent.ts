@@ -26,6 +26,9 @@ export type ConsentVia = 'booking_form' | 'owner_phone' | 'owner_second_trip';
 export type VerifiedBy = 'stripe_webhook' | 'paypal_capture' | 'owner_wise_check' | 'owner_received';
 type Doc = { version: string | null; sha256: Record<string, string> };
 const L = LEGAL as unknown as Record<'terms' | 'privacy' | 'acceptance_line' | 'balance_clause', Doc>;
+const X = LEGAL as unknown as { spanish_reference?: { terms?: { sha256: string | null }; privacy?: { sha256: string | null } }; legal_entity?: { id: string; sha256: string } };
+/** Contracting entity + Spanish contractual texts in force at build time (same for every way of booking). */
+const pinned = () => ({ terms_es_sha256: X.spanish_reference?.terms?.sha256 ?? null, privacy_es_sha256: X.spanish_reference?.privacy?.sha256 ?? null, legal_entity_id: X.legal_entity?.id ?? null, legal_entity_sha256: X.legal_entity?.sha256 ?? null });
 
 /** Language of the page the customer saw (client field page_lang), white-listed; anything else = unknown (null). */
 export const pageLangOf = (v: unknown) => { const s = String(v ?? '').trim().toLowerCase(); return (PAGE_LANGS as readonly string[]).includes(s) ? s : null; };
@@ -48,11 +51,12 @@ export function consentInsert(d: D1Database, o: { reservationId: string; via: Co
   const stage = o.confirmed ? 'confirmed' : o.verifiedBy ? 'payment_verified' : o.paymentInitiated ? 'payment_initiated' : 'request_created';
   return d.prepare(`INSERT INTO booking_consents (reservation_id, via, stage, presented_lang, terms_version, terms_sha256, privacy_version, privacy_sha256,
       acceptance_line_version, acceptance_line_sha256, balance_clause_sha256_presented, created_at, payment_initiated_at, payment_verified_at, payment_verified_by,
-      accepted_at, confirmed_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(reservation_id) DO NOTHING`)
+      accepted_at, confirmed_at, updated_at, terms_es_sha256, privacy_es_sha256, legal_entity_id, legal_entity_sha256) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(reservation_id) DO NOTHING`)
     .bind(o.reservationId, o.via, stage, p.presented_lang, p.terms_version, p.terms_sha256, p.privacy_version, p.privacy_sha256,
       p.acceptance_line_version, p.acceptance_line_sha256, p.balance_clause_sha256_presented, o.at,
       o.paymentInitiated ? o.at : null, o.verifiedBy ? o.at : null, o.verifiedBy ?? null,
-      o.verifiedBy && o.via === 'booking_form' ? o.at : null, o.confirmed ? o.at : null, o.at);
+      o.verifiedBy && o.via === 'booking_form' ? o.at : null, o.confirmed ? o.at : null, o.at,
+      ...Object.values((() => { const q = pinned(); return { a: o.via === 'booking_form' ? q.terms_es_sha256 : null, b: o.via === 'booking_form' ? q.privacy_es_sha256 : null, c: q.legal_entity_id, d: q.legal_entity_sha256 }; })()));
 }
 
 /** A payment channel was opened (Stripe session / PayPal order). Writes only the first time. */
@@ -71,5 +75,6 @@ export const consentPaid = (d: D1Database, reservationId: string, by: VerifiedBy
 
 export type ConsentRow = { via: string; stage: string; presented_lang: string | null; terms_version: string | null; terms_sha256: string | null; privacy_version: string | null; privacy_sha256: string | null;
   acceptance_line_version: string | null; acceptance_line_sha256: string | null; balance_clause_sha256_presented: string | null; created_at: string; payment_initiated_at: string | null;
-  payment_verified_at: string | null; payment_verified_by: string | null; accepted_at: string | null; confirmed_at: string | null; operator_ref: string | null };
+  payment_verified_at: string | null; payment_verified_by: string | null; accepted_at: string | null; confirmed_at: string | null; operator_ref: string | null;
+  terms_es_sha256?: string | null; privacy_es_sha256?: string | null; legal_entity_id?: string | null; legal_entity_sha256?: string | null };
 export const consentOf = (d: D1Database, reservationId: string) => d.prepare(`SELECT * FROM booking_consents WHERE reservation_id = ?`).bind(reservationId).first<ConsentRow>();

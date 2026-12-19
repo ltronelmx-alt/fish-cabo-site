@@ -97,6 +97,7 @@ CREATE TABLE IF NOT EXISTS booking_consents (
   acceptance_line_version TEXT, acceptance_line_sha256 TEXT, balance_clause_sha256_presented TEXT,
   created_at TEXT NOT NULL, payment_initiated_at TEXT, payment_verified_at TEXT, payment_verified_by TEXT,
   accepted_at TEXT, confirmed_at TEXT, operator_ref TEXT, updated_at TEXT NOT NULL,
+  terms_es_sha256 TEXT, privacy_es_sha256 TEXT, legal_entity_id TEXT, legal_entity_sha256 TEXT, -- 2026-12-19: Spanish contractual texts + contracting entity
   CHECK (accepted_at IS NULL OR (via = 'booking_form' AND payment_verified_at IS NOT NULL))
 );
 `;
