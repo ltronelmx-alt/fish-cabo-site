@@ -156,12 +156,14 @@ const VT = (await import('node:crypto')).createHash('sha1').update((await import
             <ul>
               <li>Once your deposit has been verified, your date is reserved and you receive a deposit receipt by email. Our team will then personally send your official booking confirmation, including your departure time, meeting point and marina directions.</li>
               <li>The remaining balance is payable in cash directly to your captain on the day of your trip (there is no ATM at the marina).</li>
-              <li>Deposits are not refunded if you cancel or do not show up. If bad weather or a port closure prevents your trip, it is rescheduled, or you receive a voucher for a future trip if rescheduling is not possible (<a href="/terms-conditions" target="_blank" rel="noopener">Terms &amp; Conditions</a>, section 10).</li>
+              <li>Deposits are not refunded if you cancel or do not show up, except during the legal withdrawal period for trips booked more than 10 business days ahead. If bad weather or a port closure prevents your trip, it is rescheduled, or you receive a voucher for a future trip if rescheduling is not possible (<a href="/terms-conditions" target="_blank" rel="noopener">Terms &amp; Conditions</a>, sections 11 and 12).</li>
             </ul>
           </div>
           <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
           <div class="cf-turnstile" data-sitekey={siteKey}></div>
-          <p class="bk-legal">By completing your booking, you agree to our <a href="/terms-conditions" target="_blank" rel="noopener">Terms &amp; Conditions</a> and acknowledge our <a href="/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+          <p class="bk-legal">By paying your deposit, you confirm that you have read and agree to our <a href="/terms-conditions" target="_blank" rel="noopener">Terms &amp; Conditions</a> and acknowledge our <a href="/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+          {/* Simplified privacy notice (LFPDPPP 2025 art. 16-II: identity and address, data, purposes, how to limit, link). Text only: no box, no click. */}
+          <p class="bk-legal bk-privacy">Privacy notice: Exotic Fish Cabo ([legal name], [address], San José del Cabo) uses your name, contact and booking details to manage your booking, your payment and your trip with your captain. Only with your permission, we send you news or share photos of you. To limit this, write to <a href="mailto:contact@fish-cabo.com">contact@fish-cabo.com</a>. <a href="/privacy-policy" target="_blank" rel="noopener">Full Privacy Policy</a>.</p>
           {/* Balance payment policy (owner rule 2026-12-14, calm wording): payment information + a SEPARATE mandatory checkbox
               (never pre-checked, not saved in the tab), checked again by the server (balance_policy + version) for every method. */}
           <section class="bk-bpol" id="bpol" aria-labelledby="bpol-h">
@@ -781,6 +783,7 @@ const VT = (await import('node:crypto')).createHash('sha1').update((await import
   .bk-cond { font-family: var(--font-ui); font-size: 14px; margin: 0 0 14px; }
   .bk-cond p { margin: 0 0 6px; } .bk-cond ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
   .bk-legal { font-family: var(--font-ui); font-size: 14px; margin: 12px 0 0; }
+  .bk-privacy { font-size: 13px; line-height: 1.5; margin-top: 6px; } /* simplified privacy notice: same style, slightly smaller */
   #s-price { display: grid; gap: 4px; }
   #s-price[hidden] { display: none; }
   .bk-help { display: flex; flex-wrap: wrap; align-items: stretch; /* 2026-12-14: equal heights when a translated label wraps */ gap: 8px 10px; margin-top: 18px; font-family: var(--font-ui); font-size: 13px; color: var(--muted); }
