@@ -58,7 +58,18 @@ société) sont conservés hors du dépôt public, dans le dossier privé du pro
 - Toute modification d'un texte juridique : nouvelle version datée, nouvelles traductions, manifeste commité, tag Git.
 - Contrôle LA POLICE obligatoire avant publication.
 
-## 5. Sauvegarde et rollback
-Version précédente : `40152ec`. Rollback : `git revert` du commit de fusion de cette publication (redéploiement
-automatique Cloudflare) ou retour de version dans Cloudflare. La table `booking_consents` est additive : un rollback
-du code la laisse intacte et sans effet.
+## 5. Publication, sauvegarde et rollback
+- Publié le 20/12/2026 : `main` = `c456ce4` (avance rapide depuis `40152ec`), Workers Builds « success »,
+  `deploy-info.json` = `c456ce4`.
+- Sauvegarde vérifiée de la version précédente : bundle Git de `40152ec` (vérifié par `git bundle verify`), conservé
+  hors dépôt public ; `40152ec` reste aussi dans l'historique de `main` et dans Cloudflare.
+- Rollback : `git revert --no-edit 40152ec..c456ce4` puis push sur `main` (redéploiement automatique), ou retour de
+  version dans Cloudflare. La table `booking_consents` est additive : un rollback du code la laisse intacte et sans effet.
+
+## 6. Actions du propriétaire (hors site)
+- Fournir le nom légal complet et l'adresse professionnelle à publier (LFPC art. 76 Bis III ; LFPDPPP art. 15-I),
+  puis les inscrire dans `src/data/legal-entity.json` : ils s'affichent automatiquement dans les CGV, la Privacy et
+  l'avis du checkout.
+- Indiquer dans chaque confirmation officielle le nom du prestataire (capitaine ou propriétaire du bateau qui fournit la
+  sortie), comme le prévoient les CGV §3.3 et la NOM-010-TUR-2001.
+- Mineurs : à l'embarquement, vérifier le document officiel de l'adulte accompagnant (LGT art. 58 X Ter).
