@@ -71,5 +71,12 @@ société) sont conservés hors du dépôt public, dans le dossier privé du pro
   puis les inscrire dans `src/data/legal-entity.json` : ils s'affichent automatiquement dans les CGV, la Privacy et
   l'avis du checkout.
 - Indiquer dans chaque confirmation officielle le nom du prestataire (capitaine ou propriétaire du bateau qui fournit la
-  sortie), comme le prévoient les CGV §3.3 et la NOM-010-TUR-2001.
+  sortie), comme le prévoient les CGV §2.3 et la NOM-010-TUR-2001.
 - Mineurs : à l'embarquement, vérifier le document officiel de l'adulte accompagnant (LGT art. 58 X Ter).
+
+## 7. Ajustements du propriétaire (20/12/2026)
+- Téléphone retiré de tous les textes juridiques (CGV, Privacy, versions espagnoles et traductions) : contact unique
+  contact@fish-cabo.com. (Les données structurées LocalBusiness du site, invisibles, gardent le téléphone.)
+- CGV : la section « Our role / Nuestro papel » est placée en dernier (section 21) ; les autres sections sont
+  renumérotées (clause du solde = §3.2 ; nom du prestataire dans la confirmation = §2.3 ; météo §10 ; annulation et
+  rétractation §11). Les renvois du checkout et de /book-now indiquent les sections 10 et 11.

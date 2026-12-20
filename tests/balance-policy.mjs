@@ -222,7 +222,7 @@ try {
 
   // ---------- 8. six languages ----------
   const enTerms = await (await fetch(`${BASE}/terms-conditions`)).text();
-  const EN_CLAUSE = (enTerms.match(/<p>(4\.2 [\s\S]*?)<\/p>/) || [])[1] || ''; // Terms 2026-12: the balance clause is section 4.2
+  const EN_CLAUSE = (enTerms.match(/<p>(3\.2 [\s\S]*?)<\/p>/) || [])[1] || ''; // Terms 2026-12: the balance clause is section 3.2 (section "Our role" moved to 21 by the owner)
   for (const l of ['fr', 'de', 'zh', 'hi', 'ja']) {
     const tr = JSON.parse(readFileSync(new URL(`../i18n/${l}.json`, import.meta.url), 'utf8'));
     const key = (s) => createHash('sha1').update(s).digest('hex').slice(0, 14);
