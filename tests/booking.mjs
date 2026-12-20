@@ -128,7 +128,7 @@ try {
     const tiers = scale.join(' ').replace(/<[^>]+>/g, ' ').match(/\$[\d,]+(?:\s*[–-]\s*[\d,]+)?\+?/g) || [];
     const approved = [1, 2, 3, 4].map((n) => String(sc[n])).join(' ');
     t('/book-now HTML contains no price or deposit amount (only the approved $ price scale)', scale.length === 1 && tiers.length > 0 && tiers.every((x) => approved.includes(x)) && !/\$\s?\d/.test(html.replace(scale[0], '')) && !/depositUsd|price6|price8/.test(html), JSON.stringify(tiers)); }
-  t('/book-now: SHOW MY PRICE, exact card label, legal statement (no checkbox), request availability opens the chat (no WhatsApp)', html.includes('SHOW MY PRICE') && html.includes('<b>Card via Stripe</b><small class="bk-wallets">Apple Pay &amp; Google Pay accepted</small>') && !/\+ ?6 ?%|6% processing|processing fee/i.test(html) && html.includes('By completing your booking, you agree to our <a href="/terms-conditions"') && html.includes('acknowledge our <a href="/privacy-policy"') && !/name="consent"/.test(html) && /id="req" href="\/contact" data-efc-chat-open/.test(html) && !/wa\.me|api\.whatsapp|6241223506/.test(html) && html.includes('Bookings close at 3:00 PM (Los Cabos local time) the day before your fishing trip.') && !html.includes('Book at least 24 hours'));
+  t('/book-now: SHOW MY PRICE, exact card label, legal statement (no checkbox), request availability opens the chat (no WhatsApp)', html.includes('SHOW MY PRICE') && html.includes('<b>Card via Stripe</b><small class="bk-wallets">Apple Pay &amp; Google Pay accepted</small>') && !/\+ ?6 ?%|6% processing|processing fee/i.test(html) && html.includes('By paying your deposit, you confirm that you have read and agree to our <a href="/terms-conditions"') && html.includes('acknowledge our <a href="/privacy-policy"') && !/name="consent"/.test(html) && /id="req" href="\/contact" data-efc-chat-open/.test(html) && !/wa\.me|api\.whatsapp|6241223506/.test(html) && html.includes('Bookings close at 3:00 PM (Los Cabos local time) the day before your fishing trip.') && !html.includes('Book at least 24 hours'));
   [ps, html, hd] = await get('/book-now/confirmation');
   t('/book-now/confirmation noindex (meta + header)', ps === 200 && html.includes('content="noindex, nofollow"') && /noindex/.test(hd.get('x-robots-tag') || ''));
   [ps, html, hd] = await get('/book-now/canceled');
@@ -276,7 +276,7 @@ try {
     if (hours === 6) confirmed[id] = { date, sess, url: sess.params.success_url, ref: st2.ref };
   }
   t('refused same-day attempts created no reservation', sql(`SELECT COUNT(*) n FROM reservations`)[0].n === 19);
-  t('terms acceptance recorded (version + time), no checkbox', sql(`SELECT COUNT(*) n FROM reservations WHERE terms_version = 'terms:2026-03;privacy:2026-02' AND consent_at IS NOT NULL`)[0].n === 19);
+  t('terms acceptance recorded (version + time), no checkbox', sql(`SELECT COUNT(*) n FROM reservations WHERE terms_version = 'terms:2026-12;privacy:2026-12' AND consent_at IS NOT NULL`)[0].n === 19);
 
   section = 'Webhook';
   const c1 = confirmed['boat-01'];

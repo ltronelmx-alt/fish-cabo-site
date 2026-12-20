@@ -63,7 +63,7 @@ async function run(label, ctxOpts, boatId, number, hours, total, deposit) {
   sum = await p.locator('#sum').innerText();
   t(`${label}: Wise summary — Wise price ${$(total)}, deposit ${$(deposit)}, paid online now = deposit, same balance, no provision`, sn().includes(`Total charter price (Wise price) ${$(total)} USD Deposit ${$(deposit)} USD Paid online now ${$(deposit)}.00 USD Balance in cash on the day ${$(total - deposit)} USD Payment method Wise`) && !/fee|6 ?%/i.test(sum) && !sum.includes($(cardTotal)), sum);
   const legal = await p.locator('.bk-legal').innerText();
-  t(`${label}: legal statement next to the pay button, no checkbox`, legal.startsWith('By completing your booking, you agree to our Terms & Conditions and acknowledge our Privacy Policy.') && (await p.locator('input[type=checkbox]:not([name=balance_policy])').count()) === 0); // 2026-12-14: the only checkbox allowed is the separate cash-balance acceptance (owner rule) — still no Terms checkbox
+  t(`${label}: legal statement next to the pay button, no checkbox`, legal.startsWith('By paying your deposit, you confirm that you have read and agree to our Terms & Conditions and acknowledge our Privacy Policy.') && (await p.locator('input[type=checkbox]:not([name=balance_policy])').count()) === 0); // 2026-12-14: the only checkbox allowed is the separate cash-balance acceptance (owner rule) — still no Terms checkbox
   if (ctxOpts.isMobile) await p.screenshot({ path: `${SHOTS}/${label}-summary.png`, fullPage: false });
   await tickPolicy(p); await p.locator('.bk-go').click(); await p.waitForURL(/\/book-now\/confirmation/, { timeout: 15000 });
   // wait for the real status heading, not the loading one ("Checking your booking…") — avoids a timing race
