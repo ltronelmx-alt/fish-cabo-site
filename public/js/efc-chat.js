@@ -75,7 +75,7 @@ const I18N = {
     balanceNote: "💵 Votre acompte réserve votre sortie de pêche. Le solde restant se paie en espèces, directement à votre capitaine, le jour de votre sortie — il n'y a pas de distributeur à la marina, prévoyez donc suffisamment d'espèces. Merci de ne pas envoyer de paiement supplémentaire par Wise, Stripe ou virement bancaire sans notre accord écrit préalable.", // owner rule 2026-12-14: balance in cash to the captain, never another way
     paymentDesc: "Réservation en ligne (Réserver maintenant) : acompte par carte via Stripe (Apple Pay, Google Pay) ou Wise (sans frais de carte, prix plus bas). Le paiement PayPal est actuellement indisponible.",
     cancelTitle: "📄 Annulation",
-    cancelDesc: "Selon nos conditions générales, l'acompte n'est pas remboursé (annulation de votre part, absence, mauvaise pêche), sauf pendant le délai légal de rétractation pour les sorties réservées plus de 10 jours ouvrables à l'avance.\n🌦️ Mauvais temps ou port fermé : votre sortie est reportée ; si le report est impossible, vous recevez un bon pour votre prochaine visite.",
+    cancelDesc: "Selon nos conditions générales, l'acompte n'est pas remboursé (annulation de votre part, absence, mauvaise pêche).\n🌦️ Mauvais temps ou port fermé : votre sortie est reportée ; si le report est impossible, vous recevez un bon pour votre prochaine visite.",
     reviewsTitle: "⭐ Avis clients",
     reviewsDesc: "Lisez les avis de nos clients sur Google et Tripadvisor.",
     contactTitle: "💬 Nous contacter",
@@ -147,7 +147,7 @@ const I18N = {
     balanceNote: "💵 Your deposit secures your fishing trip. The remaining balance is payable in cash directly to your captain on the day of your trip — there is no ATM at the marina, so please bring enough cash. Please do not send additional payments via Wise, Stripe or bank transfer without our prior written approval.", // owner rule 2026-12-14: balance in cash to the captain, never another way
     paymentDesc: "Online booking (Book Now): deposit by card via Stripe (Apple Pay, Google Pay) or Wise (no card processing, lower price). PayPal payments are currently unavailable.",
     cancelTitle: "📄 Cancellations",
-    cancelDesc: "Under our Terms & Conditions, deposits are not refunded (cancellation by the guest, no-show, poor fishing), except during the legal withdrawal period for trips booked more than 10 business days ahead.\n🌦️ Bad weather or port closure: your trip is rescheduled; if rescheduling is not possible, you receive a voucher for your next visit.",
+    cancelDesc: "Under our Terms & Conditions, deposits are not refunded (cancellation by the guest, no-show, poor fishing).\n🌦️ Bad weather or port closure: your trip is rescheduled; if rescheduling is not possible, you receive a voucher for your next visit.",
     reviewsTitle: "⭐ Guest reviews",
     reviewsDesc: "Read what our guests say on Google and Tripadvisor.",
     contactTitle: "💬 Contact us",
@@ -219,7 +219,7 @@ const I18N = {
     balanceNote: "💵 Tu depósito asegura tu viaje de pesca. El saldo restante se paga en efectivo, directamente a tu capitán, el día de tu viaje — no hay cajero automático en la marina, así que trae suficiente efectivo. Por favor no envíes pagos adicionales por Wise, Stripe o transferencia bancaria sin nuestra autorización previa por escrito.", // owner rule 2026-12-14: balance in cash to the captain, never another way
     paymentDesc: "Reserva en línea (Reservar ahora): depósito con tarjeta vía Stripe (Apple Pay, Google Pay) o Wise (sin procesamiento de tarjeta, precio más bajo). El pago con PayPal no está disponible actualmente.",
     cancelTitle: "📄 Cancelaciones",
-    cancelDesc: "Según nuestros términos y condiciones, el depósito no se reembolsa (cancelación del cliente, no presentarse, mala pesca), salvo durante el plazo legal de revocación para salidas reservadas con más de 10 días hábiles de anticipación.\n🌦️ Mal tiempo o puerto cerrado: tu salida se reprograma; si no es posible reprogramarla, recibes un vale para tu próxima visita.",
+    cancelDesc: "Según nuestros términos y condiciones, el depósito no se reembolsa (cancelación del cliente, no presentarse, mala pesca).\n🌦️ Mal tiempo o puerto cerrado: tu salida se reprograma; si no es posible reprogramarla, recibes un vale para tu próxima visita.",
     reviewsTitle: "⭐ Opiniones de clientes",
     reviewsDesc: "Lee lo que dicen nuestros clientes en Google y Tripadvisor.",
     contactTitle: "💬 Contáctanos",

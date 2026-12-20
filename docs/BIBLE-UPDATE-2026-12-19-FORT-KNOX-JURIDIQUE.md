@@ -80,3 +80,9 @@ société) sont conservés hors du dépôt public, dans le dossier privé du pro
 - CGV : la section « Our role / Nuestro papel » est placée en dernier (section 21) ; les autres sections sont
   renumérotées (clause du solde = §3.2 ; nom du prestataire dans la confirmation = §2.3 ; météo §10 ; annulation et
   rétractation §11). Les renvois du checkout et de /book-now indiquent les sections 10 et 11.
+- Décision du propriétaire (20/12/2026) : aucun remboursement, dans aucun cas. Météo ou fermeture du port : report, sinon
+  bon (voucher) pour une sortie lors de la prochaine visite. Défaillance du prestataire ou bateau refusé : autre bateau,
+  autre date ou bon pour la prochaine visite. La clause de rétractation (LFPC art. 51 et 56) et toutes les mentions
+  de remboursement sont retirées des CGV (6 langues + espagnol), du checkout, du chatbot et des pages FAQ, About et prix,
+  qui reprennent leur formulation antérieure. Risque juridique signalé au propriétaire : la loi s'applique même si les
+  CGV ne la mentionnent pas.
