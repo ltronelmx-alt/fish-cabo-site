@@ -1,5 +1,5 @@
 // Pre-launch audit B2/B6: environment detection and admin links (pure functions). Usage: npx tsx tests/env-unit.ts
-import { isProductionEnv, isStagingEnv, adminUrl, isProductionHost, bookingOpen, cardEnabled, testNowFor } from '../worker/booking/envmode';
+import { isProductionEnv, isStagingEnv, adminUrl, isProductionHost, bookingOpen, cardEnabled, testNowFor, turnstileHostOk } from '../worker/booking/envmode';
 
 const results: boolean[] = [];
 const t = (name: string, ok: boolean) => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); };
@@ -44,4 +44,10 @@ t('test clock: local + TEST_CLOCK=1 → header honoured', testNowFor(R('http://1
 t('test clock: local without TEST_CLOCK → header ignored', testNowFor(R('http://127.0.0.1:8797/api/booking/boats', T0), { SITE_ENV: 'staging' }) === null);
 
 console.log(`\n${results.filter(Boolean).length}/${results.length} passed`);
+// Turnstile (2026-12-21): in production the siteverify hostname must be the site itself; off production the TEST pair is used.
+t('Turnstile production: fish-cabo.com accepted', turnstileHostOk(true, 'fish-cabo.com'));
+t('Turnstile production: www.fish-cabo.com accepted', turnstileHostOk(true, 'www.fish-cabo.com'));
+t('Turnstile production: another host refused', !turnstileHostOk(true, 'evil.example') && !turnstileHostOk(true, 'fish-cabo.com.evil.example') && !turnstileHostOk(true, 'xfish-cabo.com'));
+t('Turnstile production: missing hostname refused', !turnstileHostOk(true, undefined) && !turnstileHostOk(true, '') && !turnstileHostOk(true, null));
+t('Turnstile off production (TEST pair, placeholder host): accepted', turnstileHostOk(false, 'example.com') && turnstileHostOk(false, undefined));
 process.exit(results.every(Boolean) ? 0 : 1);
