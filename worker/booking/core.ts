@@ -41,7 +41,7 @@ export interface BEnv extends PayPalEnv, AlertEnv {
 
 export const HOLDING = ['HELD', 'AWAITING_PAYMENT', 'AWAITING_PAYMENT_VERIFICATION'] as const;
 const TEST_TURNSTILE_SECRET = '1x0000000000000000000000000000000AA'; // Cloudflare's public test secret (pairs with test site key 1x00000000000000000000AA)
-import { isProductionHost, isProductionEnv, isStagingEnv, isLocalHost as isLocal, adminUrl, bookingOpen, cardEnabled } from './envmode';
+import { isProductionHost, isProductionEnv, isStagingEnv, isLocalHost as isLocal, adminUrl, bookingOpen, cardEnabled, turnstileHostOk } from './envmode';
 export { isProductionHost, isProductionEnv, isStagingEnv, adminUrl, bookingOpen, cardEnabled };
 /** Terms & Privacy versions presented with the booking form ("Last updated" dates of the published pages), stored in
  * reservations.terms_version when the request is created. Since 2026-12-19 the full evidence (language of the page,
@@ -307,8 +307,8 @@ async function human(request: Request, env: BEnv, token: string) {
   const secret = prod ? env.TURNSTILE_SECRET! : TEST_TURNSTILE_SECRET;
   const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST', body: new URLSearchParams({ secret, response: token, remoteip: request.headers.get('cf-connecting-ip') || '' }),
-  }).then((x) => x.json() as Promise<{ success: boolean }>).catch(() => ({ success: false }));
-  return !!r.success;
+  }).then((x) => x.json() as Promise<{ success: boolean; hostname?: string }>).catch(() => ({ success: false, hostname: undefined }));
+  return !!r.success && turnstileHostOk(prod, r.hostname);
 }
 
 // Fort Knox 2026-12-13: an Origin header is REQUIRED (every browser sends it on a POST; its absence means a script).

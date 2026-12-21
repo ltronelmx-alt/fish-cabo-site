@@ -11,6 +11,9 @@ import launch from '../../src/data/launch.json';
 export type EnvLike = { SITE_ENV?: string; SITE_URL?: string };
 
 export const isProductionHost = (u: URL) => u.hostname === 'fish-cabo.com' || u.hostname === 'www.fish-cabo.com';
+/** Turnstile (2026-12-21): in production, the siteverify answer must name the site itself (a token issued on another host is
+ *  refused). Off production the public TEST pair answers a fixed placeholder host, so the check applies to production only. */
+export const turnstileHostOk = (prod: boolean, hostname: unknown) => !prod || hostname === 'fish-cabo.com' || hostname === 'www.fish-cabo.com';
 export const isLocalHost = (u: URL) => u.hostname === '127.0.0.1' || u.hostname === 'localhost';
 
 /** Production rules (never relaxed because of the hostname). */

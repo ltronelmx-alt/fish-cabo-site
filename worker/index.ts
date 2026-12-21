@@ -56,7 +56,7 @@ import { apiPaypalReturn, apiPaypalWebhook } from './booking/paypal';
 import { reconcile as gcalReconcile } from './booking/gcal';
 import { parse as parseRequest } from './booking/assist';
 import { localToday, addDays, cutoffPassed, setTestNow, CUTOFF_MSG, CUTOFF_RULE, hostOf } from './booking/util';
-import { testNowFor } from './booking/envmode';
+import { testNowFor, turnstileHostOk } from './booking/envmode';
 import { quotaWatch, type QuotaEnv } from './quota-watch';
 
 /** Contact form (2026-12-01): a request for a fishing date whose booking deadline has passed (tomorrow after 15:00
@@ -127,9 +127,11 @@ async function contact(request: Request, env: Env) {
   const token = String(fd.get('cf-turnstile-response') ?? '');
   const host = new URL(request.url).hostname;
   // local runtime (no network in tests): skipped; everywhere else the token is verified with the host's secret
-  const ver = (host === 'localhost' || host === '127.0.0.1') && !isProductionEnv(env, new URL(request.url)) ? { success: true, 'error-codes': [] as string[] } : await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+  const ver: { success: boolean; hostname?: string; 'error-codes'?: string[] } = (host === 'localhost' || host === '127.0.0.1') && !isProductionEnv(env, new URL(request.url)) ? { success: true, 'error-codes': [] as string[] } : await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST', body: new URLSearchParams({ secret: turnstileSecret(request, env), response: token, remoteip: request.headers.get('cf-connecting-ip') || '' }),
-  }).then((r) => r.json() as Promise<{ success: boolean; 'error-codes'?: string[] }>).catch(() => ({ success: false, 'error-codes': ['siteverify-unreachable'] }));
+  }).then((r) => r.json() as Promise<{ success: boolean; hostname?: string; 'error-codes'?: string[] }>).catch(() => ({ success: false, 'error-codes': ['siteverify-unreachable'] } as { success: boolean; hostname?: string; 'error-codes'?: string[] }));
+  // 2026-12-21: in production the token must have been issued on fish-cabo.com itself (siteverify "hostname")
+  if (ver.success && !turnstileHostOk(isProductionEnv(env, new URL(request.url)), ver.hostname)) { ver.success = false; ver['error-codes'] = ['hostname-mismatch']; }
   if (!ver.success) {
     const codes = ver['error-codes'] || [];
     console.log('turnstile failed', JSON.stringify({ codes, tokenLength: token.length })); // no personal data logged
