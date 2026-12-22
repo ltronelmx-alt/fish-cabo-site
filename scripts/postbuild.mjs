@@ -303,8 +303,11 @@ writeFileSync(join(DIST, 'sitemap.xml'), sitemapR2);
 // allowed on public content (permanent owner exception); search engines, AI search/citation crawlers and user-triggered
 // fetchers stay open (SEO/GEO). Only robots.txt is used: it does not block anything technically, well-behaved crawlers obey it.
 const AI_TRAINING_BLOCKED = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'CCBot', 'Applebot-Extended', 'Bytespider', 'Meta-ExternalAgent',
-  'FacebookBot', 'cohere-training-data-crawler', 'Diffbot', 'Omgili', 'omgilibot', 'Webzio-Extended', 'ImagesiftBot', 'AI2Bot',
-  'Ai2Bot-Dolma', 'PanguBot', 'img2dataset', 'SemrushBot-OCOB'];
+  'FacebookBot', 'cohere-training-data-crawler', 'Omgili', 'omgilibot', 'Webzio-Extended', 'ImagesiftBot', 'AI2Bot',
+  'Ai2Bot-Dolma', 'PanguBot', 'img2dataset'];
+// 2026-12-22 LA POLICE review: Diffbot (search engine and Knowledge Graph, officially "not used for AI training") and
+// SemrushBot-OCOB (Semrush Content Toolkit, no training documented) removed from the list; Timpibot and cohere-ai left open
+// (no official documentation of a training use).
 const robotsProd = `# Search engines, AI search and citation crawlers, user-triggered fetchers: allowed.
 # Google-Extended (Gemini / Vertex AI): allowed on public content (owner decision).
 User-agent: Google-Extended

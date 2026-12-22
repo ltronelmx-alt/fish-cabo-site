@@ -43,11 +43,11 @@ t('test clock: staging workers.dev ignores the header (local only), TEST_CLOCK u
 t('test clock: local + TEST_CLOCK=1 → header honoured', testNowFor(R('http://127.0.0.1:8797/api/booking/boats', T0), { SITE_ENV: 'staging', TEST_CLOCK: '1' }) === T0ms);
 t('test clock: local without TEST_CLOCK → header ignored', testNowFor(R('http://127.0.0.1:8797/api/booking/boats', T0), { SITE_ENV: 'staging' }) === null);
 
-console.log(`\n${results.filter(Boolean).length}/${results.length} passed`);
 // Turnstile (2026-12-21): in production the siteverify hostname must be the site itself; off production the TEST pair is used.
 t('Turnstile production: fish-cabo.com accepted', turnstileHostOk(true, 'fish-cabo.com'));
 t('Turnstile production: www.fish-cabo.com accepted', turnstileHostOk(true, 'www.fish-cabo.com'));
 t('Turnstile production: another host refused', !turnstileHostOk(true, 'evil.example') && !turnstileHostOk(true, 'fish-cabo.com.evil.example') && !turnstileHostOk(true, 'xfish-cabo.com'));
 t('Turnstile production: missing hostname refused', !turnstileHostOk(true, undefined) && !turnstileHostOk(true, '') && !turnstileHostOk(true, null));
 t('Turnstile off production (TEST pair, placeholder host): accepted', turnstileHostOk(false, 'example.com') && turnstileHostOk(false, undefined));
+console.log(`\n${results.filter(Boolean).length}/${results.length} passed`);
 process.exit(results.every(Boolean) ? 0 : 1);
