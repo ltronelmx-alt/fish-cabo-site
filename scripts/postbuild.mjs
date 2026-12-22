@@ -303,7 +303,7 @@ writeFileSync(join(DIST, 'sitemap.xml'), sitemapR2);
 // allowed on public content (permanent owner exception); search engines, AI search/citation crawlers and user-triggered
 // fetchers stay open (SEO/GEO). Only robots.txt is used: it does not block anything technically, well-behaved crawlers obey it.
 const AI_TRAINING_BLOCKED = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'CCBot', 'Applebot-Extended', 'Bytespider', 'Meta-ExternalAgent',
-  'FacebookBot', 'cohere-training-data-crawler', 'cohere-ai', 'Diffbot', 'Omgili', 'omgilibot', 'Webzio-Extended', 'Timpibot', 'ImagesiftBot', 'AI2Bot',
+  'FacebookBot', 'cohere-training-data-crawler', 'Diffbot', 'Omgili', 'omgilibot', 'Webzio-Extended', 'ImagesiftBot', 'AI2Bot',
   'Ai2Bot-Dolma', 'PanguBot', 'img2dataset', 'SemrushBot-OCOB'];
 const robotsProd = `# Search engines, AI search and citation crawlers, user-triggered fetchers: allowed.
 # Google-Extended (Gemini / Vertex AI): allowed on public content (owner decision).
