@@ -299,10 +299,27 @@ writeFileSync(join(DIST, 'sitemap.xml'), sitemapR2);
   console.log(`postbuild: JSON-LD added — BreadcrumbList on ${nb} pages, Service on ${ns} boat pages, VideoObject on ${nv} video pages`);
 }
 
-writeFileSync(
-  join(DIST, 'robots.txt'),
-  isProd ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n'
-);
+// Owner policy 2026-12-22 (all projects): AI TRAINING crawlers of other companies are blocked; Google-Extended stays
+// allowed on public content (permanent owner exception); search engines, AI search/citation crawlers and user-triggered
+// fetchers stay open (SEO/GEO). Only robots.txt is used: it does not block anything technically, well-behaved crawlers obey it.
+const AI_TRAINING_BLOCKED = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'CCBot', 'Applebot-Extended', 'Bytespider', 'Meta-ExternalAgent',
+  'FacebookBot', 'cohere-training-data-crawler', 'cohere-ai', 'Diffbot', 'Omgili', 'omgilibot', 'Webzio-Extended', 'Timpibot', 'ImagesiftBot', 'AI2Bot',
+  'Ai2Bot-Dolma', 'PanguBot', 'img2dataset', 'SemrushBot-OCOB'];
+const robotsProd = `# Search engines, AI search and citation crawlers, user-triggered fetchers: allowed.
+# Google-Extended (Gemini / Vertex AI): allowed on public content (owner decision).
+User-agent: Google-Extended
+Allow: /
+
+# AI training crawlers of other companies: not allowed (owner decision 2026-12-22).
+${AI_TRAINING_BLOCKED.map((b) => `User-agent: ${b}`).join('\n')}
+Disallow: /
+
+User-agent: *
+Allow: /
+
+Sitemap: ${SITE}/sitemap.xml
+`;
+writeFileSync(join(DIST, 'robots.txt'), isProd ? robotsProd : 'User-agent: *\nDisallow: /\n');
 console.log(`postbuild: ${pages.length} pages, mode=${isProd ? 'PRODUCTION' : 'staging (noindex)'}`);
 
 // Deployment proof for the publish-notification workflow: which commit this build comes from, in which mode,
