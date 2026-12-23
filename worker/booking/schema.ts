@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS booking_consents (
 `;
 
 /* Google review requests (owner GO 2026-12-22, worker/booking/review.ts): addresses that asked to stop receiving them.
- * Data minimisation: only a salted SHA-256 of the lowercased address and the date; never the address itself. */
+ * Data minimisation: only a SHA-256 of the lowercased address with a fixed public prefix (pseudonymisation, not a secret salt) and the date; never the address itself. */
 const M4 = `
 CREATE TABLE IF NOT EXISTS review_optout (email_sha256 TEXT PRIMARY KEY, at TEXT NOT NULL);
 `;

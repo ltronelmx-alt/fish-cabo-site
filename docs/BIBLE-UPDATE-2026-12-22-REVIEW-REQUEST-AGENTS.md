@@ -11,7 +11,7 @@
   no rating request, no filtering of unhappy guests (Google policy). No em dash.
 - Unsubscribe: signed link (HMAC with the reservation token) to a confirmation page; GET changes nothing (mail scanners), POST
   records it. RFC 8058 headers `List-Unsubscribe` + `List-Unsubscribe-Post` (one click in Gmail / Apple Mail). Table
-  `review_optout` (migration M4) keeps only a SHA-256 of the lowercased address and a date. The opt-out route is handled
+  `review_optout` (migration M4) keeps only a SHA-256 of the lowercased address with a fixed public prefix (pseudonymisation, not a secret salt) and a date. The opt-out route is handled
   before the booking-open gate, so it works even if online booking is closed.
 - Production only (`SITE_ENV=production`); the local test harness with a mock Resend on 127.0.0.1 is the single exception.
 - Operating rule for the owner: a trip that did not take place must be canceled or moved in /booking-admin the same day,
