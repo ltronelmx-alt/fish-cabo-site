@@ -102,7 +102,13 @@ CREATE TABLE IF NOT EXISTS booking_consents (
 );
 `;
 
-const MIGRATIONS = [M1, M2, M3];
+/* Google review requests (owner GO 2026-12-22, worker/booking/review.ts): addresses that asked to stop receiving them.
+ * Data minimisation: only a salted SHA-256 of the lowercased address and the date; never the address itself. */
+const M4 = `
+CREATE TABLE IF NOT EXISTS review_optout (email_sha256 TEXT PRIMARY KEY, at TEXT NOT NULL);
+`;
+
+const MIGRATIONS = [M1, M2, M3, M4];
 
 const DEFAULT_SETTINGS: Record<string, string> = {
   min_lead_hours: '24', // UNUSED since 2026-12-01 (kept for old databases): the deadline is 15:00 the day before (util.ts cutoffPassed), not editable

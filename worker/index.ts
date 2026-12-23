@@ -49,6 +49,7 @@ import { publishNotify } from './notify';
 import { gscNotify } from './gsc-notify';
 import { apiAssist } from './booking/assist';
 import { db, type BEnv } from './booking/core';
+import { apiReviewOptout } from './booking/review';
 import { rateLimit } from './booking/util';
 import { apiBoats, apiAvailability, apiOptions, apiQuote, apiSummary, apiReserve, apiStatus, apiCancelCheckout, apiPay, apiAcceptPolicy, apiStripeWebhook, cron, isProductionEnv, isStagingEnv, adminUrl, bookingOpen } from './booking/core';
 import { adminPage, adminApi } from './booking/admin';
@@ -259,6 +260,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
           case '/api/booking/pay': return await apiPay(request, env);
           case '/api/booking/accept-policy': return await apiAcceptPolicy(request, env); // balance payment policy (owner 2026-12-14)
           case '/api/booking/paypal/return': return await apiPaypalReturn(request, env);
+          case '/api/booking/review-optout': return request.method === 'GET' || request.method === 'POST' ? await apiReviewOptout(request, await db(env)) : json({ ok: false }, 405); // review request unsubscribe (2026-12-22)
           case '/booking-admin': return await adminPage(request, env);
         }
         if (url.pathname.startsWith('/api/admin/')) return await adminApi(request, env);

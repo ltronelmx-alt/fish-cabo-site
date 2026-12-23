@@ -22,6 +22,7 @@ import { notifyOwnerWhatsApp, OWNER_ALERT_KIND, type AlertEnv } from './owner-al
 import type { Res } from './emails';
 import { BALANCE_POLICY_VERSION, BALANCE_POLICY_CLAUSE } from '../../src/lib/balance-policy';
 import { consentInsert, consentPaymentInitiated, consentPaid, pageLangOf } from './consent';
+import { sendReviewRequests } from './review';
 
 export interface BEnv extends PayPalEnv, AlertEnv {
   DB?: D1Database;
@@ -775,7 +776,7 @@ export async function apiAcceptPolicy(request: Request, env: BEnv) {
 
 // ---------- cron ----------
 export async function cron(env: BEnv) {
-  const summary = { expired: 0, customerExpiryEmails: 0, ownerExpiryEmails: 0, confirmationRetries: 0, emailRetries: 0 };
+  const summary = { expired: 0, customerExpiryEmails: 0, ownerExpiryEmails: 0, confirmationRetries: 0, emailRetries: 0, reviewRequests: 0 };
   if (!env.DB) return summary;
   const d = await db(env);
   const sw = await runSweep(d);
@@ -819,6 +820,8 @@ export async function cron(env: BEnv) {
        AND NOT EXISTS (SELECT 1 FROM email_log s WHERE s.reservation_id = r.id AND s.kind = ? AND s.status = 'sent') LIMIT 20`)
     .bind(OWNER_ALERT_KIND, since, new Date(Date.now() - 10 * 60e3).toISOString(), OWNER_ALERT_KIND).all<{ id: string }>();
   for (const { id } of waFailed) { const r = await loadRes(d, `r.id = ? AND r.status = 'CONFIRMED'`, id); if (r) await notifyOwnerWhatsApp(env, d, r, sendOnce); }
+  // Google review request the day after the trip (owner GO 2026-12-22): once per reservation, production only (review.ts)
+  try { summary.reviewRequests = await sendReviewRequests(env, d, env.SITE_ENV === 'production' ? 'https://fish-cabo.com' : (env.SITE_URL || 'https://fish-cabo.com')); } catch (e) { console.log('review requests', String(e)); }
   // housekeeping (free-plan friendly)
   await d.prepare(`DELETE FROM rate_limits WHERE window_start < ?`).bind(Math.floor(Date.now() / 1000) - 86400).run();
   return summary;

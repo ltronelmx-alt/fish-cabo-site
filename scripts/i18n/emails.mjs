@@ -3,7 +3,7 @@
 // 2) writes i18n/emails.json { fr: { "<English>": "<translation>" }, … } bundled into the Worker.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { LANGS, keyOf, norm } from './lib.mjs';
-const files = ['worker/booking/emails.ts', 'worker/booking/core.ts', 'worker/booking/i18n.ts'];
+const files = ['worker/booking/emails.ts', 'worker/booking/core.ts', 'worker/booking/i18n.ts', 'worker/booking/review.ts'];
 const set = new Set();
 for (const f of files) {
   const src = readFileSync(f, 'utf8');

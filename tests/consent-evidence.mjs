@@ -91,7 +91,7 @@ try {
   const snapshot = JSON.stringify(sql(`SELECT * FROM reservations WHERE id LIKE 'old-%' ORDER BY id`)) + JSON.stringify(sql(`SELECT * FROM balance_policy_acceptances WHERE reservation_id LIKE 'old-%'`));
   await stop();
   await start(); // fresh Worker → ensureSchema applies M3 on the existing database
-  t('migration M3 applied on an existing database (schema_version 3, table booking_consents created)', sql(`SELECT v FROM meta WHERE k='schema_version'`)[0]?.v === '3' && sql(`SELECT name FROM sqlite_master WHERE name='booking_consents'`).length === 1);
+  t('migration M3 applied on an existing database (schema_version 4 since M4 review_optout 2026-12-22, table booking_consents created)', sql(`SELECT v FROM meta WHERE k='schema_version'`)[0]?.v === '4' && sql(`SELECT name FROM sqlite_master WHERE name='booking_consents'`).length === 1);
   t('existing bookings are NOT backfilled (no evidence row)', sql(`SELECT COUNT(*) n FROM booking_consents`)[0].n === 0);
   const cols = sql(`SELECT name FROM pragma_table_info('booking_consents')`).map((c) => c.name);
   t('data minimisation: no IP / user-agent / card / bank column', !cols.some((c) => /ip|agent|ua_|card|iban|bank|account/i.test(c)), cols.join(','));

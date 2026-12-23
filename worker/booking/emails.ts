@@ -302,3 +302,24 @@ export function ownerException(r: Res, problem: string, adminUrl = ADMIN_URL) {
   const rows: [string, string][] = [['CUSTOMER EMAIL', r.email || '(no email given)'], ['Status', `${r.status} — NOT CONFIRMED`], ['Payment reference', r.payment_ref || r.stripe_payment_intent || '(see Stripe)'], ...tripRows(r), ...customerRows(r)];
   return { subject: `${test(r)}⚠️ ACTION REQUIRED — payment received, booking NOT confirmed — ${r.ref}`, text: `${head}\n\n${problem}\n\n${lines(rows)}\n\n${adminUrl}`, html: wrap('ACTION REQUIRED — booking NOT confirmed', `<p style="padding:12px 14px;background:#fee2e2;border-left:5px solid #b42318;font-weight:700">${esc(head)}</p><p><strong>${esc(problem)}</strong></p>${table(rows)}<p><a href="${esc(adminUrl)}">${esc(adminUrl)}</a></p>`) };
 }
+
+/** Google review request, the day after the trip (owner GO 2026-12-22; worker/booking/review.ts decides who receives it).
+ * Same text and the same official link for every customer: no incentive, no request for a rating, no filtering. */
+export function reviewRequestEmail(r: Res, googleUrl: string, optoutUrl: string) {
+  const L = (s: string, v?: Record<string, string | number>) => tl(r.lang, s, v);
+  const hi = L('Hi {name},', { name: r.first_name });
+  const thanks = L('Thank you for fishing with Exotic Fish Cabo. If you have a minute, an honest Google review helps other anglers plan their trip:');
+  const honest = L('Every honest review is welcome, whatever your experience. Nothing is offered in exchange.');
+  const reply = L('If anything was not right, simply reply to this email: we read every answer.');
+  const bye = L('Thanks again, and tight lines!');
+  const team = L('The Exotic Fish Cabo team');
+  const why = L('You receive this one-time email because you fished with us on {date}.', { date: longDateIn(r.lang, r.date) });
+  const stop = L('To stop receiving review requests from us:');
+  const button = L('Leave a Google review');
+  const text = `${hi}\n\n${thanks}\n${googleUrl}\n\n${honest}\n${reply}\n\n${bye}\n${team}\n\n${why}\n${stop} ${optoutUrl}`;
+  const html = wrap(L('How was your fishing trip?'), `<p>${esc(hi)}</p><p>${esc(thanks)}</p>
+<p style="margin:18px 0"><a href="${esc(googleUrl)}" style="display:inline-block;background:#111;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:8px">${esc(button)}</a></p>
+<p>${esc(honest)}</p><p>${esc(reply)}</p><p>${esc(bye)}<br>${esc(team)}</p>
+<p style="font-size:12px;color:#666;margin-top:22px">${esc(why)} ${esc(stop)} <a href="${esc(optoutUrl)}" style="color:#666">${esc(L('Unsubscribe'))}</a></p>`, undefined, r.lang || 'en');
+  return { subject: `${test(r)}${L('How was your fishing trip with Exotic Fish Cabo?')}`, text, html };
+}
