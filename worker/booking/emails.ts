@@ -45,12 +45,12 @@ const policyLines = (r: Res, deposit = false) => [...(deposit ? [P_DEPOSIT_ONLY(
 const policyText = (r: Res, deposit = false) => `${tl(r.lang, 'Payment information')}\n${policyLines(r, deposit).join('\n')}`;
 const policyHtml = (r: Res, deposit = false) => `<div style="margin:16px 0;padding:12px 14px;background:#f4f1ea;border-left:5px solid #111"><p style="margin:0 0 6px;font-weight:700">${esc(tl(r.lang, 'Payment information'))}</p>${policyLines(r, deposit).map((x) => `<p style="margin:0 0 4px">${esc(x)}</p>`).join('')}</div>`;
 
-export async function sendEmail(env: Env, to: string, subject: string, text: string, html: string, replyTo?: string): Promise<{ ok: boolean; dryRun?: boolean; status?: number }> {
+export async function sendEmail(env: Env, to: string, subject: string, text: string, html: string, replyTo?: string, headers?: Record<string, string>): Promise<{ ok: boolean; dryRun?: boolean; status?: number }> {
   if (!env.RESEND_API_KEY) return { ok: true, dryRun: true }; // local tests / unconfigured: nothing is sent (callers record it)
   const r = await fetch(`${resendBase(env)}/emails`, {
     method: 'POST',
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: env.CONTACT_FROM || 'Exotic Fish Cabo <onboarding@resend.dev>', to: [to], subject, text, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
+    body: JSON.stringify({ from: env.CONTACT_FROM || 'Exotic Fish Cabo <onboarding@resend.dev>', to: [to], subject, text, html, ...(replyTo ? { reply_to: replyTo } : {}), ...(headers ? { headers } : {}) }),
   }).catch(() => null);
   return { ok: !!r?.ok, status: r?.status };
 }
@@ -310,16 +310,17 @@ export function reviewRequestEmail(r: Res, googleUrl: string, optoutUrl: string)
   const hi = L('Hi {name},', { name: r.first_name });
   const thanks = L('Thank you for fishing with Exotic Fish Cabo. If you have a minute, an honest Google review helps other anglers plan their trip:');
   const honest = L('Every honest review is welcome, whatever your experience. Nothing is offered in exchange.');
-  const reply = L('If anything was not right, simply reply to this email: we read every answer.');
+  const reply = L('You can also reply to this email with any question or concern: we read every answer.');
   const bye = L('Thanks again, and tight lines!');
   const team = L('The Exotic Fish Cabo team');
-  const why = L('You receive this one-time email because you fished with us on {date}.', { date: longDateIn(r.lang, r.date) });
+  const why = L('You receive this email once per trip because you fished with us on {date}.', { date: longDateIn(r.lang, r.date) });
   const stop = L('To stop receiving review requests from us:');
   const button = L('Leave a Google review');
   const text = `${hi}\n\n${thanks}\n${googleUrl}\n\n${honest}\n${reply}\n\n${bye}\n${team}\n\n${why}\n${stop} ${optoutUrl}`;
   const html = wrap(L('How was your fishing trip?'), `<p>${esc(hi)}</p><p>${esc(thanks)}</p>
-<p style="margin:18px 0"><a href="${esc(googleUrl)}" style="display:inline-block;background:#111;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:8px">${esc(button)}</a></p>
+<p style="margin:18px 0"><a href="${esc(googleUrl)}" style="display:inline-block;background:#111;color:#fff;text-decoration:none;font-weight:700;padding:13px 20px;line-height:20px;border-radius:8px">${esc(button)}</a></p>
 <p>${esc(honest)}</p><p>${esc(reply)}</p><p>${esc(bye)}<br>${esc(team)}</p>
 <p style="font-size:12px;color:#666;margin-top:22px">${esc(why)} ${esc(stop)} <a href="${esc(optoutUrl)}" style="color:#666">${esc(L('Unsubscribe'))}</a></p>`, undefined, r.lang || 'en');
-  return { subject: `${test(r)}${L('How was your fishing trip with Exotic Fish Cabo?')}`, text, html };
+  // RFC 8058 one-click unsubscribe (mail clients POST "List-Unsubscribe=One-Click" to this URL; review.ts reads r/s from the query)
+  return { subject: `${test(r)}${L('How was your fishing trip with Exotic Fish Cabo?')}`, text, html, headers: { 'List-Unsubscribe': `<${optoutUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
 }

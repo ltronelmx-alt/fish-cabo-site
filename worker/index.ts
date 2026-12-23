@@ -244,6 +244,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
     // /booking-admin = owner dashboard (Worker). /admin/ stays Sveltia CMS (static files) and is never handled here.
     if (url.pathname.startsWith('/api/booking/') || url.pathname.startsWith('/api/admin/') || url.pathname === '/booking-admin') {
       if (!env.DB) return json({ ok: false, error: 'Online booking is not available yet.' }, 503);
+      // review request unsubscribe (2026-12-22): must keep working even if online booking is ever closed again
+      if (url.pathname === '/api/booking/review-optout') { try { return request.method === 'GET' || request.method === 'POST' ? await apiReviewOptout(request, await db(env)) : json({ ok: false }, 405); } catch (e) { console.log('review optout', String(e)); return json({ ok: false, error: 'Something went wrong. Please try again.' }, 500); } }
       // before the owner-authorised public launch (src/data/launch.json): booking API closed on production
       if (url.pathname.startsWith('/api/booking/') && !bookingOpen(env)) return json({ ok: false, error: 'Online booking is not open yet. Please use our contact form.' }, 503);
       try {
@@ -260,7 +262,6 @@ async function handle(request: Request, env: Env): Promise<Response> {
           case '/api/booking/pay': return await apiPay(request, env);
           case '/api/booking/accept-policy': return await apiAcceptPolicy(request, env); // balance payment policy (owner 2026-12-14)
           case '/api/booking/paypal/return': return await apiPaypalReturn(request, env);
-          case '/api/booking/review-optout': return request.method === 'GET' || request.method === 'POST' ? await apiReviewOptout(request, await db(env)) : json({ ok: false }, 405); // review request unsubscribe (2026-12-22)
           case '/booking-admin': return await adminPage(request, env);
         }
         if (url.pathname.startsWith('/api/admin/')) return await adminApi(request, env);

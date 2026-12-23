@@ -65,6 +65,9 @@ try {
   t('no em dash in the English and French emails', ![m.subject, m.text, m.html, mf.subject, mf.text, mf.html].some((x) => x.includes('\u2014')));
   t('no booking price, phone or payment data in the email', !/\$|USD|\+1 555|wise|deposit/i.test(m.text));
 
+  t('RFC 8058 one-click headers (List-Unsubscribe + List-Unsubscribe-Post)', /^<http:\/\/127\.0\.0\.1:\d+\/api\/booking\/review-optout\?r=/.test(m.headers?.['List-Unsubscribe'] || '') && m.headers?.['List-Unsubscribe-Post'] === 'List-Unsubscribe=One-Click', JSON.stringify(m.headers));
+  t('honest wording: once per trip, private reply offered without replacing the public review', /once per trip/.test(m.text) && /any question or concern/.test(m.text) && !/one-time|If anything was not right/.test(m.text));
+
   section = 'Unsubscribe';
   const link = new URL(m.text.match(/http:\/\/127\.0\.0\.1:\d+\/api\/booking\/review-optout\?\S+/)[0]);
   const g = await fetch(link); const gh = await g.text();
@@ -79,6 +82,9 @@ try {
   t('valid POST records the opt-out: hash only, no address stored', /any more/.test(await p1.text()) && rows.length === 1 && /^[0-9a-f]{64}$/.test(rows[0].email_sha256) && !JSON.stringify(rows).includes('@'));
   await fetch(BASE + '/api/booking/review-optout', { method: 'POST', body: ok });
   t('second POST is idempotent', sql(`SELECT COUNT(*) n FROM review_optout`)[0].n === 1);
+  t('opt-out page sends nosniff + CSP frame-ancestors none', g.headers.get('x-content-type-options') === 'nosniff' && /frame-ancestors 'none'/.test(g.headers.get('content-security-policy') || ''));
+  const oc = await fetch(mf.headers['List-Unsubscribe'].slice(1, -1), { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'List-Unsubscribe=One-Click' });
+  t('mail-client one-click POST (no origin, body List-Unsubscribe=One-Click) records the opt-out', oc.status === 200 && sql(`SELECT COUNT(*) n FROM review_optout`)[0].n === 2);
   const B = await book('boat-03', 'GUEST@example.test'); set(B, `status='CONFIRMED', is_test=0, date='${localDay(-1)}'`);
   await job();
   t('a later trip with the same address (other case) gets no review request', reviewMails(B).length === 0 && logOf(B) === '');

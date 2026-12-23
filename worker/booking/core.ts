@@ -640,7 +640,7 @@ export async function sendLogged(env: BEnv, d: D1Database, r: Res | null, kind: 
 export const EMAIL_MAX_ATTEMPTS = 5;
 export const EMAIL_RETRY_WINDOW_MS = 3 * 864e5;
 const PERMANENT = (status?: number) => !!status && status >= 400 && status < 500 && status !== 408 && status !== 429;
-export async function sendOnce(env: BEnv, d: D1Database, r: Res, kind: string, to: string, m: { subject: string; text: string; html: string }, replyTo?: string): Promise<'sent' | 'failed' | 'skipped'> {
+export async function sendOnce(env: BEnv, d: D1Database, r: Res, kind: string, to: string, m: { subject: string; text: string; html: string; headers?: Record<string, string> }, replyTo?: string): Promise<'sent' | 'failed' | 'skipped'> {
   const stale = new Date(Date.now() - 10 * 60e3).toISOString();
   const claim = await d.prepare(`INSERT INTO email_log (reservation_id, kind, recipient, subject, status, at, body)
       SELECT ?1, ?2, ?3, ?4, 'sending', ?5, ?6
@@ -649,7 +649,7 @@ export async function sendOnce(env: BEnv, d: D1Database, r: Res, kind: string, t
         AND (SELECT COUNT(*) FROM email_log WHERE reservation_id = ?1 AND kind = ?2 AND (status LIKE 'failed%' OR status = 'sending')) < ?8
       RETURNING id`).bind(r.id, kind, to, m.subject, nowIso(), m.text, stale, EMAIL_MAX_ATTEMPTS).first<{ id: number }>();
   if (!claim) return 'skipped';
-  const res = await M.sendEmail(env, to, m.subject, m.text, m.html, replyTo);
+  const res = await M.sendEmail(env, to, m.subject, m.text, m.html, replyTo, m.headers);
   const status = res.dryRun ? 'dry_run' : res.ok ? 'sent' : `${PERMANENT(res.status) ? 'rejected' : 'failed'}_${res.status ?? 0}`;
   await d.prepare(`UPDATE email_log SET status = ?, at = ? WHERE id = ?`).bind(status, nowIso(), claim.id).run();
   return res.ok ? 'sent' : 'failed';
