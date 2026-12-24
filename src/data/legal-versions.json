@@ -39,12 +39,12 @@
    "ja": "/ja/privacy-policy"
   },
   "sha256": {
-   "en": "3c6b87cc2fe886765d335d292c44b37be47d8dead2aeb216024d19bd2992596c",
-   "fr": "4a2ab96e47dfb6147da3c7c5317bc87f66b3ddb1ed5d4636e1bff91b6685455e",
-   "de": "672caf562198f2913624117d6a6d50d72262dcbab25db500bf8a2e9dfe73a9ac",
-   "zh": "ac2aac126e980059a1d6ffc66c9e0d9b382880cdc3be9ee24f725f15cf85ddf1",
-   "hi": "5dd1e12ab9b8ae1fb3b15c32292a844aae1d7197f71d90307308d4fc9092f3c9",
-   "ja": "ad086c2d4d058104c296f6b29b9fd8a7986d2d96cb2ca55ad77c14ef95fb14f9"
+   "en": "90ff0c32847909f3113a8d98a06a703c717c6c17a1b82b8a19a39df1147aaae5",
+   "fr": "2f3e723618500a005d5d794b868fe9fced091944e26d831e3a1b4048f8da96fc",
+   "de": "5e7fb38ae8cb899708bea50f393deb746d89247f12e4e1950a36eff4c823eb6c",
+   "zh": "9505e529a2e924b4e1a99bd97f8fda969b9a82d02a18e9526aadf2b6d7e2c064",
+   "hi": "9607f2de1016b2300a1884e143ce08fa0fe3e6bea7d9aceed274be40dc22aa90",
+   "ja": "8f043db769ff3f901ec8cc55adcdb56734b8751dc5a72ff313528e636d322471"
   }
  },
  "acceptance_line": {
@@ -92,7 +92,7 @@
   },
   "privacy": {
    "served": "/aviso-de-privacidad",
-   "sha256": "a4c1dfb17744e5585b9b115aa25274b29a2b3a2bf6c0ef6914a996a7d04afa07"
+   "sha256": "fb6dd94658681f5f74273bb9f5e3c55e70864a484d3951faebb31d4c3c2dc9d5"
   }
  },
  "legal_entity": {
