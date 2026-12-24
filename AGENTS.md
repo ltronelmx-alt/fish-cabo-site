@@ -14,3 +14,8 @@ Instructions for any AI agent or developer working on this repository. Owner rul
    user-triggered crawlers allowed; robots.txt is never a security control.
 7. Codex is excluded. Kimi only for independent read-only audits.
 8. Details and history: `docs/BIBLE-UPDATE-*.md` (latest: BIBLE-UPDATE-2026-12-22-REVIEW-REQUEST-AGENTS.md).
+
+9. Single FORT KNOX location (owner's permanent rule, 2026-12-24, all projects): every local FORT KNOX file, kit, archive,
+   report and proof lives in the owner's one dedicated folder on his PC, one subfolder per project, and nothing is created at
+   the root of his Windows profile. The exact path is deliberately not written in this public repository: read the owner's
+   private instructions. Never delete or overwrite there. No key, recovery code, password or customer data on GitHub.
