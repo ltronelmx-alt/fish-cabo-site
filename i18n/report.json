@@ -1,42 +1,42 @@
 {
- "generatedAt": "2026-12-21T17:49:30.348Z",
- "pages": 134,
+ "generatedAt": "2026-12-29T02:50:22.686Z",
+ "pages": 135,
  "languages": {
   "fr": {
-   "published": 134,
-   "of": 134,
+   "published": 135,
+   "of": 135,
    "missingSegments": 0,
    "brokenSegments": 0,
    "brokenSample": [],
    "missingSample": []
   },
   "de": {
-   "published": 134,
-   "of": 134,
+   "published": 135,
+   "of": 135,
    "missingSegments": 0,
    "brokenSegments": 0,
    "brokenSample": [],
    "missingSample": []
   },
   "zh": {
-   "published": 134,
-   "of": 134,
+   "published": 135,
+   "of": 135,
    "missingSegments": 0,
    "brokenSegments": 0,
    "brokenSample": [],
    "missingSample": []
   },
   "hi": {
-   "published": 134,
-   "of": 134,
+   "published": 135,
+   "of": 135,
    "missingSegments": 0,
    "brokenSegments": 0,
    "brokenSample": [],
    "missingSample": []
   },
   "ja": {
-   "published": 134,
-   "of": 134,
+   "published": 135,
+   "of": 135,
    "missingSegments": 0,
    "brokenSegments": 0,
    "brokenSample": [],
@@ -44,6 +44,6 @@
   }
  },
  "sitemap": {
-  "translatedUrls": 510
+  "translatedUrls": 515
  }
 }
